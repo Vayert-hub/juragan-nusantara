@@ -6,12 +6,12 @@
 
   function alat(ctx, efek, keluar) {
     // Speaker HP bergetar sember di bawah 100 Hz, jadi nada serendah itu dibuang dari musik
-    const musik = ctx.createBiquadFilter(), potong = ctx.createBiquadFilter(); [musik, potong].forEach(f => { f.type = 'highpass'; f.frequency.value = 115; f.Q.value = .6; }); musik.connect(potong); potong.connect(keluar);
+    const musik = ctx.createBiquadFilter(), potong = ctx.createBiquadFilter(); [musik, potong].forEach(f => { f.type = 'highpass'; f.frequency.value = 115; f.Q.value = .6; }); const lembut = ctx.createBiquadFilter(); lembut.type = 'lowpass'; lembut.frequency.value = 4200; lembut.Q.value = .5; musik.connect(potong); potong.connect(lembut); lembut.connect(keluar);
     const derau = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), q = derau.getChannelData(0);
     for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1;
-    const gema = ctx.createConvolver(), ir = ctx.createBuffer(2, ctx.sampleRate * 1.6, ctx.sampleRate), basah = ctx.createGain();
-    for (let c = 0; c < 2; c++) { const a = ir.getChannelData(c); for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / a.length, 3); }
-    gema.buffer = ir; basah.gain.value = .22; gema.connect(basah); basah.connect(musik);
+    // Gema dari dua delay ringan. Konvolusi terlalu berat buat sebagian HP dan bisa bikin suara pecah.
+    const gema = ctx.createGain();
+    [[.19, .24], [.31, .17]].forEach(([d, g]) => { const l = ctx.createDelay(1), u = ctx.createGain(), w = ctx.createGain(), f = ctx.createBiquadFilter(); l.delayTime.value = d; u.gain.value = .22; w.gain.value = g; f.type = 'lowpass'; f.frequency.value = 1800; gema.connect(l); l.connect(f); f.connect(u); u.connect(l); f.connect(w); w.connect(musik); });
 
     const nada = (t, f, g, lama, tujuan, tipe = 'sine', serang = .004) => {
       const o = ctx.createOscillator(), v = ctx.createGain(); o.type = tipe; o.frequency.setValueAtTime(f, t);
@@ -25,19 +25,20 @@
     };
     const ruang = ctx.createGain(); ruang.connect(musik); ruang.connect(gema);
 
-    const saron = (t, f, g) => { nada(t, f, g, 1.3, ruang); nada(t, f * 2.76, g * .22, .45, ruang); nada(t, f * 5.4, g * .07, .16, ruang); };
-    const angklung = (t, f, lama, g) => { // tabung bambu digoyang: dentuman kecil beruntun
-      const v = ctx.createGain(), a = ctx.createOscillator(), b = ctx.createOscillator(), h = ctx.createGain(); a.type = 'triangle'; a.frequency.value = f; b.frequency.value = f * 2; h.gain.value = .45;
-      v.gain.setValueAtTime(0, t); const n = Math.max(2, Math.round(lama / .075));
-      for (let i = 0; i < n; i++) { const w = t + i * .075, k = g * (.75 + .25 * Math.sin(Math.PI * (i + 1) / n)); v.gain.linearRampToValueAtTime(k, w + .012); v.gain.linearRampToValueAtTime(k * .38, w + .07); }
-      v.gain.linearRampToValueAtTime(.0001, t + n * .075 + .22);
-      a.connect(v); b.connect(h); h.connect(v); v.connect(ruang); [a, b].forEach(o => { o.start(t); o.stop(t + n * .075 + .25); });
+    // Nada atas dibuat kelipatan bulat supaya nggak bentrok dengan melodi
+    const saron = (t, f, g) => { nada(t, f, g, 1.1, ruang, 'sine', .008); nada(t, f * 2, g * .16, .5, ruang, 'sine', .008); nada(t, f * 4, g * .035, .14, ruang, 'sine', .006); };
+    const angklung = (t, f, lama, g) => { // bambu digoyang pelan: ayunan volume halus, tanpa hentakan
+      const v = ctx.createGain(), goyang = ctx.createGain(), l = ctx.createOscillator(), d = ctx.createGain(), habis = lama + .35;
+      l.frequency.value = 6.2; d.gain.value = .14; goyang.gain.value = .86; l.connect(d); d.connect(goyang.gain);
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .018); v.gain.setTargetAtTime(g * .55, t + .018, .12); v.gain.setTargetAtTime(0, t + lama, .07);
+      const isi = [[1, 1], [2, .2], [3, .05]].map(([k, a]) => { const o = ctx.createOscillator(), h = ctx.createGain(); o.frequency.value = f * k; h.gain.value = a; o.connect(h); h.connect(goyang); return o; });
+      goyang.connect(v); v.connect(ruang); isi.concat(l).forEach(o => { o.start(t); o.stop(t + habis); });
     };
     const suling = (t, f, lama, g) => {
-      const o = ctx.createOscillator(), v = ctx.createGain(), l = ctx.createOscillator(), d = ctx.createGain(); o.frequency.setValueAtTime(f * .97, t); o.frequency.linearRampToValueAtTime(f, t + .07);
-      l.frequency.value = 5.2; d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(f * .009, t + Math.min(.4, lama)); l.connect(d); d.connect(o.frequency);
-      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .07); v.gain.setValueAtTime(g, t + lama * .7); v.gain.linearRampToValueAtTime(.0001, t + lama);
-      o.connect(v); v.connect(ruang); [o, l].forEach(x => { x.start(t); x.stop(t + lama + .02); }); desis(t, f * 2, 3, g * .1, lama * .6, ruang);
+      const o = ctx.createOscillator(), o2 = ctx.createOscillator(), h = ctx.createGain(), v = ctx.createGain(), l = ctx.createOscillator(), d = ctx.createGain(); o.frequency.value = f; o2.frequency.value = f * 2; h.gain.value = .08;
+      l.frequency.value = 4.6; d.gain.setValueAtTime(0, t); d.gain.linearRampToValueAtTime(5, t + Math.min(.5, lama)); l.connect(d); d.connect(o.detune); d.connect(o2.detune);
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .09); v.gain.setTargetAtTime(0, t + lama * .72, lama * .09);
+      o.connect(v); o2.connect(h); h.connect(v); v.connect(ruang); [o, o2, l].forEach(x => { x.start(t); x.stop(t + lama * 1.3 + .1); });
     };
     const dung = (t, g) => nada(t, 230, g, .2, musik, 'sine', .008).frequency.exponentialRampToValueAtTime(155, t + .1);
     const tak = (t, g) => { desis(t, 1500, 2.5, g, .05, musik); nada(t, 420, g * .5, .05, musik); };
@@ -84,7 +85,7 @@
       giliran(t) { [5, 8].forEach((d, i) => nada(t + i * .12, frek(d), .15, .5, efek)); },
       menang(t) { [5, 6, 7, 8, 10, 8, 10].forEach((d, i) => { nada(t + i * .13, frek(d), .2, .7, efek); nada(t + i * .13, frek(d - 5), .1, .5, efek, 'triangle'); }); }
     };
-    return { birama, FX };
+    return { birama, FX, uji: { saron, angklung, suling } };
   }
 
   // ---- pengendali di halaman ----
@@ -94,7 +95,7 @@
   function siap() { // browser cuma mengizinkan suara setelah layar disentuh
     if (!ctx) {
       const C = root.AudioContext || root.webkitAudioContext; if (!C) return false;
-      ctx = new C(); const tekan = ctx.createDynamicsCompressor(); tekan.threshold.value = -8; tekan.ratio.value = 3; tekan.knee.value = 12; tekan.connect(ctx.destination);
+      ctx = new C({ latencyHint: 'balanced' }); const tekan = ctx.createDynamicsCompressor(); tekan.threshold.value = -8; tekan.ratio.value = 3; tekan.knee.value = 12; tekan.connect(ctx.destination);
       gE = ctx.createGain(); gE.gain.value = .75; gE.connect(tekan); gM = ctx.createGain(); gM.gain.value = 0; gM.connect(tekan);
       A = alat(ctx, gE, gM); kapan = ctx.currentTime + .3; gM.gain.linearRampToValueAtTime(besar(), ctx.currentTime + 3);
       jam = setInterval(() => { if (ctx.state !== 'running' || !set.m || !set.v) { kapan = Math.max(kapan, ctx.currentTime + .1); return; } if (kapan < ctx.currentTime) kapan = ctx.currentTime + .1; while (kapan < ctx.currentTime + 1.2) kapan = A.birama(n++, kapan); }, 200);
