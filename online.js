@@ -1,9 +1,10 @@
-// Room online tanpa server sendiri. Pesan lewat dua relay MQTT publik sekaligus, jadi satu mati game tetap jalan.
+// Room online tanpa server sendiri. Pesan lewat beberapa relay MQTT publik sekaligus, jadi satu mati game tetap jalan.
+// Relay pertama di port 443 karena sebagian jaringan memblokir port lain.
 // Relay ini terbuka: jangan pernah kirim data pribadi lewat sini, cukup nama panggilan dan keadaan papan.
 window.claude = {
   use: async nama => {
     if (nama !== 'room' || !window.mqtt) return null;
-    const RELAY = window.JN_RELAY || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+    const RELAY = window.JN_RELAY || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
     const DETAK = 2500, HILANG = 9000, saya = Math.random().toString(36).slice(2, 12);
     return {
       join: kode => new Promise((beres, gagal) => {
