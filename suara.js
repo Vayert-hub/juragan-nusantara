@@ -4,7 +4,9 @@
   const DASAR = 293.66, NADA = [0, 2, 4, 7, 9]; // re mayor pentatonis, laras angklung diatonis
   const frek = d => DASAR * Math.pow(2, (NADA[((d % 5) + 5) % 5] + 12 * Math.floor(d / 5)) / 12);
 
-  function alat(ctx, efek, musik) {
+  function alat(ctx, efek, keluar) {
+    // Speaker HP bergetar sember di bawah 100 Hz, jadi nada serendah itu dibuang dari musik
+    const musik = ctx.createBiquadFilter(), potong = ctx.createBiquadFilter(); [musik, potong].forEach(f => { f.type = 'highpass'; f.frequency.value = 115; f.Q.value = .6; }); musik.connect(potong); potong.connect(keluar);
     const derau = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), q = derau.getChannelData(0);
     for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1;
     const gema = ctx.createConvolver(), ir = ctx.createBuffer(2, ctx.sampleRate * 1.6, ctx.sampleRate), basah = ctx.createGain();
@@ -37,9 +39,11 @@
       v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .07); v.gain.setValueAtTime(g, t + lama * .7); v.gain.linearRampToValueAtTime(.0001, t + lama);
       o.connect(v); v.connect(ruang); [o, l].forEach(x => { x.start(t); x.stop(t + lama + .02); }); desis(t, f * 2, 3, g * .1, lama * .6, ruang);
     };
-    const dung = (t, g) => nada(t, 170, g, .24, musik).frequency.exponentialRampToValueAtTime(78, t + .14);
+    const dung = (t, g) => nada(t, 230, g, .2, musik, 'sine', .008).frequency.exponentialRampToValueAtTime(155, t + .1);
     const tak = (t, g) => { desis(t, 1500, 2.5, g, .05, musik); nada(t, 420, g * .5, .05, musik); };
-    const gong = (t, g) => { nada(t, 73.4, g, 4.5, ruang, 'sine', .03); nada(t, 110.6, g * .35, 3, ruang, 'sine', .03); nada(t, 148, g * .18, 2, ruang, 'sine', .03); };
+    // Semua nada rendah pas kelipatannya. Selisih tipis antar nada bikin bunyi bergoyang kayak speaker kendor.
+    const gong = (t, g) => { nada(t, frek(-5), g, 3.2, ruang, 'sine', .05); nada(t, frek(0), g * .5, 2.2, ruang, 'sine', .05); nada(t, frek(3), g * .16, 1.4, ruang, 'sine', .05); };
+    const bas = (t, f, g, lama) => { nada(t, f, g, lama, musik, 'sine', .035); nada(t, f * 2, g * .4, lama * .7, musik, 'sine', .035); };
 
     // ---- perangkai musik: bentuk A A B A, tiap bagian 8 birama ----
     const R = n => Math.floor(Math.random() * n), IRAMA = [[0, 2, 3, 4, 6], [0, 1, 2, 4, 6], [0, 3, 4, 6, 7], [0, 2, 4, 5, 6], [0, 4, 6]];
@@ -59,9 +63,9 @@
         if (tiup) suling(w, frek(d + 5), Math.min(sisa * .95, 1.3), .13); else if (form === 1) saron(w, frek(d + 5), .15); else angklung(w, frek(d), Math.min(sisa * .8, .6), .13);
       });
       const ak = AKOR[b]; for (let k = 0; k < 8; k++) if (k % 2 || form !== 0) saron(t + k * D8 + (k % 2 ? D8 * .12 : 0), frek(ak[(k + b) % 3] + (k % 4 === 3 ? 5 : 0)), k % 2 ? .035 : .022);
-      nada(t, frek(BAS[b] - 5), .2, 1.1, ruang, 'sine', .02); nada(t + 4 * D8, frek(BAS[b] - 5), .13, .8, ruang, 'sine', .02);
-      dung(t, .22); dung(t + 5 * D8, .13); tak(t + 2 * D8, .05); tak(t + 6 * D8, .06); if (b % 2) tak(t + 7 * D8 + D8 * .12, .035);
-      if (b === 0) gong(t, .2);
+      const fb = frek(BAS[b] < 0 ? BAS[b] : BAS[b] - 5); if (b) bas(t, fb, .1, 1.1); bas(t + 4 * D8, fb, .07, .8);
+      dung(t, .11); dung(t + 5 * D8, .07); tak(t + 2 * D8, .05); tak(t + 6 * D8, .06); if (b % 2) tak(t + 7 * D8 + D8 * .12, .035);
+      if (b === 0) gong(t, .09);
       return t + 8 * D8;
     }
 
@@ -90,7 +94,7 @@
   function siap() { // browser cuma mengizinkan suara setelah layar disentuh
     if (!ctx) {
       const C = root.AudioContext || root.webkitAudioContext; if (!C) return false;
-      ctx = new C(); const tekan = ctx.createDynamicsCompressor(); tekan.connect(ctx.destination);
+      ctx = new C(); const tekan = ctx.createDynamicsCompressor(); tekan.threshold.value = -8; tekan.ratio.value = 3; tekan.knee.value = 12; tekan.connect(ctx.destination);
       gE = ctx.createGain(); gE.gain.value = .75; gE.connect(tekan); gM = ctx.createGain(); gM.gain.value = 0; gM.connect(tekan);
       A = alat(ctx, gE, gM); kapan = ctx.currentTime + .3; gM.gain.linearRampToValueAtTime(besar(), ctx.currentTime + 3);
       jam = setInterval(() => { if (ctx.state !== 'running' || !set.m || !set.v) { kapan = Math.max(kapan, ctx.currentTime + .1); return; } if (kapan < ctx.currentTime) kapan = ctx.currentTime + .1; while (kapan < ctx.currentTime + 1.2) kapan = A.birama(n++, kapan); }, 200);
