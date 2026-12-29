@@ -23,10 +23,10 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="engine.js?v=9fa6390d"></script>
+<script src="engine.js?v=dac99323"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="online.js?v=398d72b6"></script>
-<script src="suara.js?v=18e5a480"></script>
+<script src="suara.js?v=877f2015"></script>
 </head>
 <body>
 <style>
@@ -62,6 +62,7 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
   .kursi{display:flex;align-items:center;gap:10px;font-weight:700}.kursi svg{width:40px;height:40px;flex:none}.kursi>span{flex:1}
   .kursi input{flex:1}.kursi select{width:108px;padding-inline:8px}
   .daftar{display:grid;gap:8px}
+  .kotak small{font-size:13px;font-weight:400;color:#3b6069;line-height:1.35}
   .saklar{display:flex!important;justify-content:space-between;align-items:center;font-size:16px!important;min-height:46px}.saklar input{width:26px;min-height:26px;accent-color:#0b7285}input[type=range]{padding:0;border:0;accent-color:#0b7285}
   #kode{font-size:46px;letter-spacing:.12em;color:#c2321a}
   .err{color:#b3261e;font-weight:700}.err:empty,#tunggu:empty{display:none}
@@ -80,6 +81,7 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
   </div></section>
   <section id="atur" class="tabir" hidden><div class="kotak">
     <h2>Siapa yang main?</h2><div id="kursi" class="daftar"></div>
+    <label>Kemampuan bot<select id="bot1" data-bot><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">WNI</option></select><small></small></label>
     <label>Lama main<select id="ronde1"><option value="10">Cepat, 10 ronde</option><option value="15" selected>Sedang, 15 ronde</option><option value="25">Panjang, 25 ronde</option></select></label>
     <p id="pesan2" class="err" role="alert"></p>
     <div class="dua"><button data-pulang>Kembali</button><button id="mulai1" class="u">Mulai</button></div>
@@ -87,6 +89,7 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
   <section id="lobi" class="tabir" hidden><div class="kotak">
     <p>Kode room</p><h2 id="kode"></h2><p>Kirim link ini ke temen. Kodenya otomatis keisi.</p><button id="salin">Salin link undangan</button><input id="tautan" readonly aria-label="Link undangan">
     <div id="hadir" class="daftar"></div>
+    <label id="lbot">Kemampuan bot<select id="bot2" data-bot><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">WNI</option></select><small></small></label>
     <label id="lronde">Lama main<select id="ronde2"><option value="10">Cepat, 10 ronde</option><option value="15" selected>Sedang, 15 ronde</option><option value="25">Panjang, 25 ronde</option></select></label>
     <div class="dua" id="hostbtn"><button id="tbot">Tambah bot</button><button id="hbot">Kurangi bot</button></div>
     <button id="mulai2" class="u">Mulai</button><p id="tunggu"></p><button data-pulang>Keluar</button>
@@ -204,8 +207,8 @@ function tampil(){
   if(!S)return;
   document.body.className='main';
   if(S.f==='lobi'){bukaLayar('lobi');$('bawah').hidden=true;$('kode').textContent=kode;$('tautan').value=location.href.split(/[?#]/)[0]+'?room='+kode;$('info').textContent='';
-    $('hadir').innerHTML=S.pl.map((p,i)=>`<div class="kursi">${spr(i)}<span>${esc(p.n)}${p.id===aku?' (lo)':''}</span>${p.b?'bot':p.id===S.h?'tuan rumah':''}</div>`).join('');
-    const t=tuan();$('hostbtn').hidden=$('lronde').hidden=$('mulai2').hidden=!t;$('mulai2').disabled=S.pl.length<2;
+    $('hadir').innerHTML=S.pl.map((p,i)=>`<div class="kursi">${spr(i)}<span>${esc(p.n)}${p.id===aku?' (lo)':''}</span>${p.b?'bot '+G.TINGKAT[p.b-1]:p.id===S.h?'tuan rumah':''}</div>`).join('');
+    const t=tuan();$('hostbtn').hidden=$('lbot').hidden=$('lronde').hidden=$('mulai2').hidden=!t;$('mulai2').disabled=S.pl.length<2;
     $('tunggu').textContent=t?(S.pl.length<2?'Tunggu temen masuk atau tambah bot.':''):S.pl.some(p=>p.id===aku)?'Tunggu tuan rumah mulai.':'Belum kebagian kursi. Kalau room penuh, lo jadi penonton.';return}
   bukaLayar('');$('bawah').hidden=false;
   $('info').textContent=`Ronde ${S.r}/${S.max}`+(kode?` · ${kode}`:'');
@@ -294,7 +297,7 @@ function bersih(s){ // state dari pemain lain belum tentu bener, jadi disaring
     if(!s||!Array.isArray(s.pl)||s.pl.length>6||!Array.isArray(s.o)||!Array.isArray(s.l)||!['lobi','kocok','macet','beli','rebut','terbang','festival','loncat','akhir','tamat'].includes(s.f))return null;
     const n=s.pl.length,ar=x=>Array.isArray(x)?x:[];if(!n)return null;
     return{v:angka(s.v,1,1e9),e:angka(s.e,1,1e6),h:String(s.h).slice(0,20),f:s.f,max:angka(s.max,1,50),r:angka(s.r,1,50),t:angka(s.t,0,n-1),
-      pl:s.pl.map(p=>({id:String(p.id).slice(0,20),n:String(p.n).slice(0,14),b:p.b?1:0,m:angka(p.m,0,1e7),p:angka(p.p,0,N-1),k:p.k?1:0,j:angka(p.j,0,99),x:p.x?1:0})),
+      pl:s.pl.map(p=>({id:String(p.id).slice(0,20),n:String(p.n).slice(0,14),b:angka(p.b,0,4),m:angka(p.m,0,1e7),p:angka(p.p,0,N-1),k:p.k?1:0,j:angka(p.j,0,99),x:p.x?1:0})),
       o:T.map((t,i)=>t.p?angka(s.o[i],-1,n-1):-1),l:T.map((_,i)=>angka(s.l[i],0,3)),fs:angka(s.fs,-1,N-1),d:[angka(ar(s.d)[0],0,6),angka(ar(s.d)[1],0,6)],dd:angka(s.dd,0,2),bl:angka(s.bl,0,3),ks:angka(s.ks,0,1e7),cj:s.cj?1:0,
       mv:ar(s.mv).slice(0,6).map(m=>[angka(m[0],0,n-1),angka(m[1],0,N-1),angka(m[2],0,N-1),String(m[3])]),cd:String(s.cd||'').slice(0,120),lg:ar(s.lg).slice(-7).map(q=>String(q).slice(0,120))};
   }catch(e){return null}
@@ -363,7 +366,7 @@ function kartu(i){
 }
 function orang(i){const p=S.pl[i],m=G.milik(S,i);lembar(`<h2>${esc(p.n)}</h2><p>Tunai ${fmt(p.m)}, total harta ${fmt(G.harta(S,i))}.${p.j?` Kartu jalan tikus: ${p.j}.`:''}</p>${m.length?`<table class="tab"><tbody>${m.map(t=>`<tr><td>${T[t].n}${T[t].r?', '+LV[S.l[t]]:''}</td><td>sewa ${fmt(G.sewa(S,t))}</td></tr>`).join('')}</tbody></table>`:'<p>Belum punya kota.</p>'}`)}
 function hasil(){const u=S.pl.map((p,i)=>[p.x?-1:G.harta(S,i),i]).sort((a,b)=>b[0]-a[0]);lembar(`<h2>${esc(nm(u[0][1]))} menang!</h2><table class="tab"><tbody>${u.map(([h,i])=>`<tr><td><span class="kursi">${spr(i)}<span>${esc(nm(i))}</span></span></td><td>${S.pl[i].x?'bangkrut':fmt(h)}</td></tr>`).join('')}</tbody></table>`)}
-$('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Ambil alih:</b> habis bayar sewa, lo boleh beli paksa properti itu seharga dua kali nilainya. Komplek yang sudah ada bangunannya kebal.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> kota termurah otomatis dijual 60% dari nilainya. Kalau masih kurang, bangkrut.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Ketuk petak buat lihat detailnya.</p>`);
+$('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Ambil alih:</b> habis bayar sewa, lo boleh beli paksa properti itu seharga dua kali nilainya. Komplek yang sudah ada bangunannya kebal.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> kota termurah otomatis dijual 60% dari nilainya. Kalau masih kurang, bangkrut.</p><p><b>Kemampuan bot:</b> Easy, Medium, dan Hard main dengan modal yang sama kayak lo. WNI dapat modal ekstra dan gaji dobel.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Ketuk petak buat lihat detailnya.</p>`);
 
 /* ---------- suara ---------- */
 const ikon=()=>$('suara').classList.toggle('diam',!Suara.set.e&&(!Suara.set.m||!Suara.set.v));ikon();
@@ -389,11 +392,13 @@ $('gabung').onclick=()=>{const k=$('kodeIn').value.trim().toUpperCase();if(!/^[A
 $('kodeIn').onkeydown=e=>{if(e.key==='Enter')$('gabung').click()};
 const BOT=['Bu Sri','Bang Ucok','Teh Rina','Daeng Ali','Mama Yos'];
 $('satu').onclick=()=>{$('kursi').innerHTML=[0,1,2,3,4,5].map(i=>`<div class="kursi">${spr(i)}<input id="n${i}" maxlength="14" aria-label="Nama pemain ${i+1}" value="${esc(i?BOT[i-1]:$('nama').value||'Pemain 1')}"><select id="j${i}" aria-label="Jenis pemain ${i+1}"><option value="o">Orang</option><option value="b" ${i>0&&i<4?'selected':''}>Bot</option><option value="k" ${i>3?'selected':''}>Kosong</option></select></div>`).join('');$('pesan2').textContent='';bukaLayar('atur')};
-$('mulai1').onclick=()=>{const s=G.baru(aku,+$('ronde1').value);for(let i=0;i<6;i++){const j=$('j'+i).value;if(j!=='k')s.pl.push(G.mk('p'+i,namaUnik($('n'+i).value.trim().slice(0,14)||'Pemain '+(i+1),s.pl),j==='b'))}if(s.pl.length<2){$('pesan2').textContent='Minimal dua pemain.';return}mode='lokal';kode='';S=s;jalankan('mulai')};
+$('mulai1').onclick=()=>{const s=G.baru(aku,+$('ronde1').value);for(let i=0;i<6;i++){const j=$('j'+i).value;if(j!=='k')s.pl.push(G.mk('p'+i,namaUnik($('n'+i).value.trim().slice(0,14)||'Pemain '+(i+1),s.pl),j==='b'?+$('bot1').value:0))}if(s.pl.length<2){$('pesan2').textContent='Minimal dua pemain.';return}mode='lokal';kode='';S=s;jalankan('mulai')};
 $('mulai2').onclick=()=>{if(S&&tuan())jalankan('mulai')};
 const ubahLobi=f=>{if(!S||!tuan()||S.f!=='lobi')return;const n=JSON.parse(JSON.stringify(S));f(n);n.v++;S=n;siar();tampil()};
-$('tbot').onclick=()=>ubahLobi(n=>{if(n.pl.length<6)n.pl.push(G.mk('bot'+acak(),BOT.find(x=>!n.pl.some(p=>p.n===x))||namaUnik('Bot',n.pl),1))});
-$('hbot').onclick=()=>ubahLobi(n=>{const i=n.pl.map(p=>p.b).lastIndexOf(1);if(i>=0)n.pl.splice(i,1)});
+$('tbot').onclick=()=>ubahLobi(n=>{if(n.pl.length<6)n.pl.push(G.mk('bot'+acak(),BOT.find(x=>!n.pl.some(p=>p.n===x))||namaUnik('Bot',n.pl),+$('bot2').value))});
+$('hbot').onclick=()=>ubahLobi(n=>{const i=n.pl.map(p=>p.b?1:0).lastIndexOf(1);if(i>=0)n.pl.splice(i,1)});
+const KEMAMPUAN=['','Asal main. Cocok buat yang baru belajar.','Main wajar dan rajin melengkapi komplek.','Hitung risiko dulu dan jarang buang uang.',`Mikir sampai 7 ronde ke depan dan fokus jegal lo. Modal ditambah ${fmt(G.BEKAL)} dan gajinya dobel. Dadunya tetap jujur.`];
+document.querySelectorAll('[data-bot]').forEach(x=>{const isi=()=>{x.parentNode.querySelector('small').textContent=KEMAMPUAN[x.value];simpan('localStorage','jn-bot',+x.value)};const v=simpan('localStorage','jn-bot');if(v>=1&&v<=4)x.value=v;isi();x.addEventListener('change',()=>{document.querySelectorAll('[data-bot]').forEach(y=>{y.value=x.value;y.parentNode.querySelector('small').textContent=KEMAMPUAN[x.value]});isi();ubahLobi(n=>n.pl.forEach(p=>{if(p.b)p.b=+x.value}))})});
 $('ronde2').onchange=()=>ubahLobi(n=>n.max=+$('ronde2').value);
 function lanjutkan(d){const s=bersih(d&&d.S);if(!s)return false;aku=String(d.aku);simpan('sessionStorage','jn-id',aku);namaku=d.namaku||'';s.mv=[];if(d.mode==='online')masuk(d.kode,false,s);else{mode='lokal';S=s;tampil();jadwal()}return true}
 function tawar(){const d=simpan('localStorage','jn-papan'),b=$('lagi');b.hidden=!d||!d.S;if(b.hidden)return;b.textContent=d.mode==='online'?`Balik ke room ${d.kode}`:'Lanjutin main terakhir';b.onclick=()=>{if(!lanjutkan(d)){simpan('localStorage','jn-papan',null);b.hidden=true}}}
