@@ -34,7 +34,7 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
 <script src="engine.js?v=6fb7906a"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="online.js?v=398d72b6"></script>
-<script src="suara.js?v=d5a68797"></script>
+<script src="suara.js?v=f0f115dd"></script>
 <script src="iso.js?v=dde757b4"></script>
 </head>
 <body>
@@ -73,7 +73,7 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
   .kursi input{flex:1}.kursi select{width:108px;padding-inline:8px}
   .daftar{display:grid;gap:8px}
   .kotak small{font-size:13px;font-weight:400;color:#3b6069;line-height:1.35}
-  .saklar{display:flex!important;justify-content:space-between;align-items:center;font-size:16px!important;min-height:46px}.saklar input{width:26px;min-height:26px;accent-color:#0b7285}input[type=range]{padding:0;border:0;accent-color:#0b7285}
+  .saklar{display:flex!important;justify-content:space-between;align-items:center;font-size:16px!important;min-height:46px}.saklar input{width:26px;min-height:26px;accent-color:#0b7285}input[type=range]{padding:0;border:0;accent-color:#0b7285}.vol{margin:0 0 14px}.vol>div{display:flex;align-items:center;gap:12px}.vol input[type=range]{flex:1;min-width:0;min-height:44px}.vol input:disabled{opacity:.4}.vol output{width:3.2em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   #kode{font-size:46px;letter-spacing:.12em;color:#c2321a}
   .err{color:#b3261e;font-weight:700}.err:empty,#tunggu:empty{display:none}
   @media(min-width:760px){.tabir{place-items:center}}
@@ -419,9 +419,11 @@ function hasil(){const u=S.pl.map((p,i)=>[p.x?-1:G.harta(S,i),i]).sort((a,b)=>b[
 $('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Nawar aset lawan:</b> habis bayar sewa, lo boleh nawar properti yang lo injak. Pemiliknya bisa setuju, nolak, atau minta harga lain. Bot Easy gampang dilobi, WNI minta harga selangit. Nawar kelewat rendah ke Hard dan WNI bikin mereka tersinggung dan harganya naik.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> lo pilih sendiri aset yang dijual, dibayar 60% dari nilainya. Kalau semua aset dijual tetap nggak cukup, lo bangkrut.</p><p><b>Kemampuan bot:</b> Easy dan Medium main dengan modal yang sama kayak lo. Hard dapat modal ekstra ${fmt(G.BEKAL[3])}. WNI dapat modal ekstra ${fmt(G.BEKAL[4])} dan gaji dobel.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Ketuk petak buat lihat detailnya.</p>`);
 
 /* ---------- suara ---------- */
-const ikon=()=>$('suara').classList.toggle('diam',!Suara.set.e&&(!Suara.set.m||!Suara.set.v));ikon();
-$('suara').onclick=()=>{const q=Suara.set;lembar(`<h2>Suara</h2><label class="saklar">Musik latar<input type="checkbox" id="sm" ${q.m?'checked':''}></label><label>Volume musik<input type="range" id="sv" min="0" max="100" step="5" value="${+q.v}"></label><label class="saklar">Efek dadu dan bidak<input type="checkbox" id="se" ${q.e?'checked':''}></label>`);
-  $('sm').onchange=e=>{Suara.atur({m:e.target.checked});ikon()};$('sv').oninput=e=>{Suara.atur({v:+e.target.value});ikon()};$('se').onchange=e=>{Suara.atur({e:e.target.checked});ikon();Suara.main('jatuh')}};
+const ikon=()=>$('suara').classList.toggle('diam',(!Suara.set.e||!Suara.set.s)&&(!Suara.set.m||!Suara.set.v));ikon();
+$('suara').onclick=()=>{const q=Suara.set,baris=(k,v,judul,nyala,nilai)=>`<section class="vol"><label class="saklar">${judul}<input type="checkbox" id="${k}" ${nyala?'checked':''}></label><div><input type="range" id="${v}" min="0" max="100" step="5" value="${+nilai}" aria-label="Volume ${judul.toLowerCase()}" ${nyala?'':'disabled'}><output id="${v}o">${+nilai}%</output></div></section>`;
+  lembar('<h2>Suara</h2>'+baris('sm','sv','Musik latar',q.m,q.v)+baris('se','ss','Efek suara',q.e,q.s));
+  const pasang=(k,v,kunciNyala,kunciNilai,contoh)=>{$(k).onchange=e=>{Suara.atur({[kunciNyala]:e.target.checked});$(v).disabled=!e.target.checked;ikon();contoh()};$(v).oninput=e=>{Suara.atur({[kunciNilai]:+e.target.value});$(v+'o').textContent=e.target.value+'%';ikon()};$(v).onchange=contoh};
+  pasang('sm','sv','m','v',()=>{});pasang('se','ss','e','s',()=>setTimeout(()=>Suara.main('jatuh'),60))};
 
 /* ---------- tampilan 3D ---------- */
 const ketuk=t=>$('k'+t).classList.contains('pilih')&&S.f!=='utang'?main(S.f,t):kartu(t);
