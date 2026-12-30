@@ -74,6 +74,7 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
   .kotak label{font-weight:700;font-size:14px;display:grid;gap:4px}
   .kursi{display:flex;align-items:center;gap:10px;font-weight:700}.kursi svg{width:40px;height:40px;flex:none}.kursi>span{flex:1}
   .kursi input{flex:1}.kursi select{width:108px;padding-inline:8px}
+  .jdl{font-size:14px;display:block;margin-bottom:4px}#pilihbidak{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#pilihbidak button{padding:3px;min-height:48px;display:grid;place-items:center;background:var(--pudar);border:3px solid transparent;border-radius:13px}#pilihbidak button[aria-checked=true]{background:#fff;border-color:#07222a}#pilihbidak svg{width:36px;height:36px;display:block}#versi{text-align:center}
   .daftar{display:grid;gap:8px}
   .kotak small{font-size:13px;font-weight:400;color:#3b6069;line-height:1.35}
   .saklar{display:flex!important;justify-content:space-between;align-items:center;font-size:16px!important;min-height:46px}.saklar input{width:26px;min-height:26px;accent-color:#0b7285}input[type=range]{padding:0;border:0;accent-color:#0b7285}.vol{margin:0 0 14px}.vol>div{display:flex;align-items:center;gap:12px}.vol input[type=range]{flex:1;min-width:0;min-height:44px}.vol input:disabled{opacity:.4}.vol output{width:3.2em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -88,11 +89,13 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
   <section id="awal" class="tabir"><div class="kotak">
     <h2>Beli kota, tarik sewa, jadi juragan</h2>
     <label>Nama lo<input id="nama" maxlength="14" autocomplete="off" placeholder="Contoh: Juragan Kopi"></label>
+    <div><b class="jdl" id="jdlbidak">Bidak lo</b><div id="pilihbidak" role="radiogroup" aria-labelledby="jdlbidak"></div></div>
     <button id="lagi" hidden></button>
     <button id="buat" class="u">Buat room online</button>
     <div class="dua"><input id="kodeIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Kode room" aria-label="Kode room"><button id="gabung">Gabung</button></div>
     <button id="satu">Main di satu layar / lawan bot</button>
     <p id="pesan" class="err" role="alert"></p>
+  <small id="versi"></small>
   </div></section>
   <section id="atur" class="tabir" hidden><div class="kotak">
     <h2>Siapa yang main?</h2><div id="kursi" class="daftar"></div>
@@ -142,7 +145,7 @@ const SPRITE=[ // perahu, becak, pesawat, komodo, angkot, burung
  c=>`<path d="M4 13q0-4 4-4h19q3 0 5 5l4 6v9H4z" fill="${c}"/><path d="M4 23h32v6H4z" fill="#0002"/><path d="M8 13h7v7H8zM18 13h7v7h-7zM28 13l4 7h-4z" fill="#dff6ff"/><circle cx="12" cy="30" r="4.5" fill="#222"/><circle cx="29" cy="30" r="4.5" fill="#222"/>`,
  c=>`<path d="M8 22c0-8 6-13 13-13 6 0 9 4 9 8 0 9-7 14-13 14-5 0-9-4-9-9z" fill="${c}"/><path d="M12 24L2 34l12-3z" fill="${c}"/><path d="M12 20c4-3 10-2 11 2-2 5-8 6-11 3z" fill="#0003"/><path d="M29 13l8 3-8 3z" fill="#ffb300"/><circle cx="25" cy="14" r="2" fill="#fff"/><path d="M20 9l-2-6 6 5z" fill="${c}"/>`];
 // Bidak dan warna ikut pemain. Simpanan lama yang belum punya nomor bidak pakai urutan main.
-const rupa=i=>S&&S.pl[i]&&S.pl[i].w>=0?S.pl[i].w:i%6,bidakKosong=pl=>[0,1,2,3,4,5].find(w=>!pl.some(p=>p.w===w))||0;
+const rupa=i=>S&&S.pl[i]&&S.pl[i].w>=0?S.pl[i].w:i%6,bidakKosong=(pl,mau=0)=>[mau,0,1,2,3,4,5].find(w=>!pl.some(p=>p.w===w))||0;
 const lencana=i=>`<span class="ik" style="--w:${WARNA[i%6]}">${tiga()?`<img src="${tiga().ikon[i%6]}" alt="">`:spr(i)}</span>`;
 const spr=i=>`<svg viewBox="0 0 40 40" aria-hidden="true">${SPRITE[i%6](WARNA[i%6])}</svg>`;
 // Peta hiasan di tengah papan. Jawa sengaja dilebarin.
@@ -198,6 +201,8 @@ $('peta').innerHTML=`<defs><linearGradient id="air" x2="0" y2="1"><stop stop-col
 +T.map(petak).join('')+'<g id="bidak"></g>';
 const mata=n=>`<svg viewBox="0 0 50 54"><rect y="4" width="50" height="50" rx="11" fill="#07414d"/><rect width="50" height="50" rx="11" fill="#fff"/>${[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n].map(q=>`<circle cx="${12+q%3*13}" cy="${12+(q/3|0)*13}" r="4.8" fill="#c2321a"/>`).join('')}</svg>`;
 
+// Naikkan angka ketiga buat perbaikan bug, kedua buat fitur baru, pertama kalau nggak bisa main bareng versi lama
+const VERSI='1.0.0',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
 /* ---------- keadaan ---------- */
 let S=null,mode=null,sibuk=false,skala=1,utuh=false,room=null,rumahan=null,kode='',lihat={},botT=0,kabT=0,offs=[],ulang=0,namaku='';
 let aku=simpan('sessionStorage','jn-id')||simpan('sessionStorage','jn-id',acak())||acak();
@@ -231,7 +236,7 @@ function tampil(){
   if(S.f==='lobi'){if(tiga())tiga().state(null);bukaLayar('lobi');$('bawah').hidden=true;$('kode').textContent=kode;$('tautan').value=location.href.split(/[?#]/)[0]+'?room='+kode;$('info').textContent='';
     $('hadir').innerHTML=S.pl.map((p,i)=>`<div class="kursi">${spr(rupa(i))}<span>${esc(p.n)}${p.id===aku?' (lo)':''}</span>${p.b?'bot '+G.TINGKAT[p.b-1]:p.id===S.h?'tuan rumah':''}</div>`).join('');
     const t=tuan();$('hostbtn').hidden=$('lbot').hidden=$('lronde').hidden=$('mulai2').hidden=!t;$('mulai2').disabled=S.pl.length<2;
-    $('tunggu').textContent=t?(S.pl.length<2?'Tunggu temen masuk atau tambah bot.':''):S.pl.some(p=>p.id===aku)?'Tunggu tuan rumah mulai.':'Belum kebagian kursi. Kalau room penuh, lo jadi penonton.';return}
+    $('tunggu').textContent=t?(S.pl.length<2?'Tunggu temen masuk atau tambah bot.':''):S.pl.some(p=>p.id===aku)?'Tunggu tuan rumah mulai.':'Belum kebagian kursi. Kalau room penuh, lo jadi penonton.';if(bedaVersi)$('tunggu').textContent='Versi game di HP kalian beda. Refresh semua HP dulu, baru mulai.';return}
   bukaLayar('');$('bawah').hidden=false;
   $('info').textContent=`Ronde ${S.r}/${S.max}`+(kode?` · ${kode}`:'');
   const m=giliranku()&&!sibuk;
@@ -373,9 +378,9 @@ async function masuk(k,buat,saved){
   if(!room)return gagal('Browser ini nggak bisa main online. Main satu layar tetap bisa.');
   try{rumahan=await room.join('jnp-'+k.toLowerCase())}catch(e){return gagal('Gagal nyambung. Coba lagi, atau ganti jaringan (misalnya dari WiFi ke data).')}
   mode='online';kode=k;lihat={[aku]:1};S=saved||null;
-  if(buat){S=G.baru(aku,15);S.pl=[G.mk(aku,namaku)]}
+  if(buat){S=G.baru(aku,15);S.pl=[G.mk(aku,namaku,0,bidakku)]}
   const mulai=Date.now();let hilang=0,bangkit=!saved;
-  rumahan.presence({id:aku,n:namaku}).catch(()=>{});
+  rumahan.presence({id:aku,n:namaku,w:bidakku,ver:VERSI}).catch(()=>{});
   if(S){tombolAwal(false);$('pesan').textContent='';if(buat)siar();tampil()}
   offs=[rumahan.onPeers(c=>dengar(c.peers),()=>kabar('Balik ke menu, lalu masuk room lagi.','Koneksi putus'))];
   ulang=setInterval(()=>{
@@ -393,7 +398,7 @@ function dengar(peers){
   if(!rumahan)return;
   const l={[aku]:1};let baik=null;
   for(const p of peers){const q=p.presence||{};if(typeof q.id==='string')l[q.id]=1;if(p.sameTab||!q.s)continue;const s=utuhState(bersih(q.s));if(s&&s.h===q.id&&(!baik||s.e>baik.e||s.e===baik.e&&s.v>baik.v))baik=s}
-  const ubah=Object.keys(l).sort().join()!==Object.keys(lihat).sort().join();lihat=l;
+  const beda=peers.some(p=>{const q=p.presence||{};return !p.sameTab&&typeof q.id==='string'&&seri(q.ver)!==seri(VERSI)}),ubah=beda!==bedaVersi||Object.keys(l).sort().join()!==Object.keys(lihat).sort().join();lihat=l;bedaVersi=beda;
   if(baik&&(!S||baik.e>S.e||baik.e===S.e&&baik.v>S.v)){
     if(baik.h!==aku)rumahan.presence({s:null,a:null}).catch(()=>{});
     tombolAwal(false);$('pesan').textContent='';terima(baik);return;
@@ -402,7 +407,7 @@ function dengar(peers){
   if(tuan()){
     if(S.f==='lobi'){
       const pl=S.pl.filter(p=>p.b||p.id===aku||l[p.id]);
-      for(const p of peers){const q=p.presence||{};if(typeof q.id==='string'&&q.id.length<21&&!pl.some(x=>x.id===q.id)&&pl.length<6)pl.push(G.mk(q.id,namaUnik(String(q.n||'Tamu').slice(0,14),pl),0,bidakKosong(pl)))}
+      for(const p of peers){const q=p.presence||{};if(typeof q.id==='string'&&q.id.length<21&&!pl.some(x=>x.id===q.id)&&pl.length<6)pl.push(G.mk(q.id,namaUnik(String(q.n||'Tamu').slice(0,14),pl),0,bidakKosong(pl,Number.isInteger(q.w)&&q.w>=0&&q.w<6?q.w:0)))}
       if(pl.length!==S.pl.length||pl.some((p,i)=>p.id!==S.pl[i].id)){S={...S,pl,v:S.v+1};siar();tampil()}
     }else if(!sibuk&&S.f!=='tamat')for(const p of peers){const q=p.presence||{},a=q.a,g=S.pl[G.pelaku(S)];if(!p.sameTab&&a&&a.e===S.e&&a.v===S.v&&g.id===q.id&&!g.b){jalankan(String(a.a),a.g===null?undefined:a.g);break}}
   }
@@ -475,12 +480,18 @@ document.addEventListener('click',e=>{
 });
 const ambilNama=()=>{namaku=$('nama').value.trim().slice(0,14);if(!namaku){$('pesan').textContent='Isi nama dulu.';$('nama').focus();return false}simpan('localStorage','jn-nama',namaku);return true};
 $('nama').value=simpan('localStorage','jn-nama')||'';
+$('versi').textContent='Versi '+VERSI;
+const NAMABIDAK=['Perahu','Becak','Pesawat','Komodo','Angkot','Burung'];let bidakku=Math.min(5,Math.max(0,simpan('localStorage','jn-bidak')|0));
+const gambarPilihan=()=>$('pilihbidak').innerHTML=NAMABIDAK.map((n,i)=>`<button type="button" role="radio" aria-checked="${i===bidakku}" aria-label="${n}" data-w="${i}">${spr(i)}</button>`).join('');gambarPilihan();
+$('pilihbidak').onclick=e=>{const b=e.target.closest('button');if(!b)return;bidakku=+b.dataset.w;simpan('localStorage','jn-bidak',bidakku);gambarPilihan();$('pilihbidak').children[bidakku].focus()};
+// Kursi pertama pakai bidak pilihan; yang tadinya punya bidak itu dapat perahu
+const bidakKursi=i=>i===0?bidakku:i===bidakku?0:i;
 $('buat').onclick=()=>{if(ambilNama())masuk(Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.random()*23|0]).join(''),true)};
 $('gabung').onclick=()=>{const k=$('kodeIn').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(k)){$('pesan').textContent='Kode room isinya 4 huruf.';return}if(ambilNama())masuk(k,false)};
 $('kodeIn').onkeydown=e=>{if(e.key==='Enter')$('gabung').click()};
 const BOT=['Bu Sri','Bang Ucok','Teh Rina','Daeng Ali','Mama Yos'];
-$('satu').onclick=()=>{$('kursi').innerHTML=[0,1,2,3,4,5].map(i=>`<div class="kursi">${spr(i)}<input id="n${i}" maxlength="14" aria-label="Nama pemain ${i+1}" value="${esc(i?BOT[i-1]:$('nama').value||'Pemain 1')}"><select id="j${i}" aria-label="Jenis pemain ${i+1}"><option value="o">Orang</option><option value="b" ${i>0&&i<4?'selected':''}>Bot</option><option value="k" ${i>3?'selected':''}>Kosong</option></select></div>`).join('');$('pesan2').textContent='';bukaLayar('atur')};
-$('mulai1').onclick=()=>{const s=G.baru(aku,+$('ronde1').value);for(let i=0;i<6;i++){const j=$('j'+i).value;if(j!=='k')s.pl.push(G.mk('p'+i,namaUnik($('n'+i).value.trim().slice(0,14)||'Pemain '+(i+1),s.pl),j==='b'?+$('bot1').value:0,i))}if(s.pl.length<2){$('pesan2').textContent='Minimal dua pemain.';return}mode='lokal';kode='';S=s;jalankan('mulai')};
+$('satu').onclick=()=>{$('kursi').innerHTML=[0,1,2,3,4,5].map(i=>`<div class="kursi">${spr(bidakKursi(i))}<input id="n${i}" maxlength="14" aria-label="Nama pemain ${i+1}" value="${esc(i?BOT[i-1]:$('nama').value||'Pemain 1')}"><select id="j${i}" aria-label="Jenis pemain ${i+1}"><option value="o">Orang</option><option value="b" ${i>0&&i<4?'selected':''}>Bot</option><option value="k" ${i>3?'selected':''}>Kosong</option></select></div>`).join('');$('pesan2').textContent='';bukaLayar('atur')};
+$('mulai1').onclick=()=>{const s=G.baru(aku,+$('ronde1').value);for(let i=0;i<6;i++){const j=$('j'+i).value;if(j!=='k')s.pl.push(G.mk('p'+i,namaUnik($('n'+i).value.trim().slice(0,14)||'Pemain '+(i+1),s.pl),j==='b'?+$('bot1').value:0,bidakKursi(i)))}if(s.pl.length<2){$('pesan2').textContent='Minimal dua pemain.';return}mode='lokal';kode='';S=s;jalankan('mulai')};
 $('mulai2').onclick=()=>{if(S&&tuan())jalankan('mulai')};
 const ubahLobi=f=>{if(!S||!tuan()||S.f!=='lobi')return;const n=JSON.parse(JSON.stringify(S));f(n);n.v++;S=n;siar();tampil()};
 $('tbot').onclick=()=>ubahLobi(n=>{if(n.pl.length<6){const w=bidakKosong(n.pl);n.pl.push(G.mk('bot'+acak(),namaUnik(BOT[w-1]||'Mas Jali',n.pl),+$('bot2').value,w))}});
