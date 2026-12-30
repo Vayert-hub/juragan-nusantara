@@ -55,7 +55,7 @@
   const rnd = n => Math.floor(Math.random() * n), r5 = n => Math.round(n / 5) * 5;
   // w = nomor bidak (0..5), nempel di pemain, bukan di urutan main
   const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0 });
-  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: max || 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [] });
+  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: max || 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [], lb: 0 });
   const milik = (S, i) => T.map((_, t) => t).filter(t => S.o[t] === i);
   const lengkap = (S, t) => !!T[t].r && S.o[t] >= 0 && T.every((x, j) => x.r !== T[t].r || S.o[j] === S.o[t]);
   const nilai = (t, l) => T[t].p * (1 + l * .5);
@@ -72,7 +72,8 @@
   const hargaIncar = t => r5(T[t].p * 1.5);
   const bisaIncar = (S, t) => !!T[t].r && S.o[t] < 0 && T.every((x, j) => x.r !== T[t].r || j === t || S.o[j] === S.t) && S.pl[S.t].m >= hargaIncar(t);
   const fmt = n => n >= 1000 ? 'Rp' + String(Math.round(n) / 1000).replace('.', ',') + ' M' : 'Rp' + Math.round(n) + ' jt';
-  const log = (S, s) => { S.lg.push(s); if (S.lg.length > 7) S.lg.shift(); };
+  // lb = jumlah catatan milik giliran sekarang, supaya layar nggak nampilin kejadian giliran lama
+  const log = (S, s) => { S.lg.push(s); S.lb = Math.min(7, (S.lb | 0) + 1); if (S.lg.length > 7) S.lg.shift(); };
   const hidup = S => S.pl.filter(p => !p.x).length;
 
   // Satu-satunya pintu perubahan saldo. S.tr mencatat [pemain, jumlah, alasan] buat ditampilkan apa adanya.
@@ -180,7 +181,11 @@
   }
   // Balikin state baru, atau null kalau aksinya nggak sah.
   const salin = S => ({ ...S, pl: S.pl.map(p => ({ ...p })), o: S.o.slice(), l: S.l.slice(), d: S.d.slice(), ut: S.ut.map(u => u.slice()), tw: S.tw && { ...S.tw }, mv: [], tr: [], dk: [], lg: S.lg.slice() });
-  const aksi = (S, a, arg) => laku(salin(S), a, arg);
+  const aksi = (S, a, arg) => {
+    const n = laku(salin(S), a, arg); if (!n || n.f === 'tamat') return n;
+    if (a === 'mulai') n.lb = 0; else if (n.t !== S.t) n.lb = Math.max(0, n.lb - (S.lb | 0)); // ganti giliran: sisakan catatan dari aksi ini saja
+    return n;
+  };
   function laku(S, a, arg) { // mengubah S langsung, dipakai juga oleh simulasi bot
     const i = S.t, P = S.pl[i]; S.mv = []; S.tr = []; S.dk = []; S.cd = '';
     const t = Number.isInteger(arg) && arg >= 0 && arg < N ? arg : -1, sini = P && P.p, uang = Number.isInteger(arg) && arg > 0 && arg <= 1e6 ? arg : 0;
