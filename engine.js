@@ -17,7 +17,7 @@
     { k: 'terbang', n: 'Tiket Kejutan' }, c('Denpasar', 'bal', 300, 115.2, -8.7), uti('Air Bersih'), c('Bontang', 'ktm', 140, 117.5, .1), c('Samarinda', 'ktm', 160, 117.1, -.5),
     sim('Bandara Sentani'), c('Balikpapan', 'ktm', 180, 116.8, -1.2), gr, { k: 'oleh', n: 'Oleh-oleh' }
   ];
-  const N = T.length, GAJI = 200, MODAL = 1500, SUSUL = 100, WNI = 4, BEKAL = 500, TOL = 50, MULT = [.25, .9, 1.6, 2.6], MACET = 9, MAKS = 3;
+  const N = T.length, GAJI = 200, MODAL = 1500, SUSUL = 100, WNI = 4, BEKAL = [0, 0, 0, 300, 500], TOL = 50, MULT = [.25, .9, 1.6, 2.6], MACET = 9, MAKS = 3;
   const LV = ['Lahan', '1 rumah', '2 rumah', 'Hotel'];
   // m: uang, e: per pemain lain, s: langkah, g: tujuan, r: biaya per tingkat bangunan, j: kartu jalan tikus, mc: ke Macet Total, ks: ambil kas, sm: tiap pemain iuran ke kas
   const KABAR = [
@@ -54,18 +54,17 @@
   ];
   const rnd = n => Math.floor(Math.random() * n), r5 = n => Math.round(n / 5) * 5;
   const mk = (id, n, b) => ({ id, n, b: b | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0 });
-  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: max || 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, mv: [], cd: '', cj: 0, lg: [] });
+  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: max || 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, mv: [], cd: '', cj: 0, lg: [] });
   const milik = (S, i) => T.map((_, t) => t).filter(t => S.o[t] === i);
   const lengkap = (S, t) => !!T[t].r && S.o[t] >= 0 && T.every((x, j) => x.r !== T[t].r || S.o[j] === S.o[t]);
   const nilai = (t, l) => T[t].p * (1 + l * .5);
   const jual = (S, t) => r5(nilai(t, S.l[t]) * .6);
-  const rebut = (S, t) => r5(nilai(t, S.l[t]) * 2);
+  // Harga minimal pemilik mau lepas, per tingkat bot (indeks 0: orang yang kursinya digantiin bot)
+  const SUSAH = [1.7, 1.25, 1.7, 2.4, 3.4], PAKET = [1.3, 1.1, 1.3, 1.6, 2.2], MAKSBID = [3, 3, 3, 2, 2];
   const biaya = t => r5(T[t].p * .5);
   const bangunan = S => S.l.reduce((a, b) => a + b, 0);
   const sewa = (S, t, l = S.l[t]) => T[t].k === 'simpul' ? 75 : T[t].k === 'utilitas' ? 30 + 15 * bangunan(S)
     : r5(T[t].p * MULT[l] * (!l && lengkap(S, t) ? 2 : 1) * (S.fs === t ? 2 : 1));
-  // Komplek yang sudah ada bangunannya kebal ambil alih
-  const bisaRebut = (S, t) => !T.some((x, j) => (j === t || T[t].r && x.r === T[t].r) && S.l[j] > 0);
   const harta = (S, i) => S.pl[i].m + milik(S, i).reduce((a, t) => a + nilai(t, S.l[t]), 0);
   const bisaBangun = (S, t) => S.o[t] === S.t && S.bl < MAKS && S.l[t] < 3 && lengkap(S, t) && S.pl[S.t].m >= biaya(t);
   // Punya dua dari tiga kota: kota terakhir yang masih kosong bisa dibeli dari jauh seharga 1,5 kali
@@ -76,7 +75,22 @@
   const hidup = S => S.pl.filter(p => !p.x).length;
 
   function lepas(S, t) { S.o[t] = -1; S.l[t] = 0; if (S.fs === t) S.fs = -1; }
+  // Pemain yang lagi jalan dan masih sanggup nutup utang boleh milih sendiri aset yang dijual
   function bayar(S, i, n, ke) {
+    const P = S.pl[i];
+    if (n > 0 && i === S.t && !P.x && (S.ut.length || P.m < n)) {
+      const total = S.ut.reduce((a, u) => a + u[0], n);
+      if (P.m + milik(S, i).reduce((a, t) => a + jual(S, t), 0) >= total) { S.ut.push([n, ke]); return; }
+      const u = S.ut; S.ut = []; u.forEach(([a, b]) => tagih(S, i, a, b));
+    }
+    tagih(S, i, n, ke);
+  }
+  function lunasi(S) {
+    const P = S.pl[S.t];
+    while (S.ut.length && P.m >= S.ut[0][0]) { const [n, ke] = S.ut.shift(); tagih(S, S.t, n, ke); }
+    if (!S.ut.length) { S.f = 'akhir'; bukaTawar(S); }
+  }
+  function tagih(S, i, n, ke) {
     const P = S.pl[i];
     while (P.m < n) {
       const a = milik(S, i).sort((x, y) => nilai(x, S.l[x]) - nilai(y, S.l[y]))[0];
@@ -102,7 +116,7 @@
       if (o < 0) { if (P.m >= x.p) S.f = 'beli'; }
       else if (o !== i) {
         const s = sewa(S, t); log(S, `${P.n} bayar sewa ${x.n} ${fmt(s)} ke ${S.pl[o].n}`); bayar(S, i, s, o);
-        if (!P.x && bisaRebut(S, t) && P.m >= rebut(S, t)) S.f = 'rebut';
+        if (!P.x && !S.ut.length) bukaTawar(S);
       }
       else if (x.k === 'simpul' && milik(S, i).filter(q => T[q].k === 'simpul').length > 1) S.f = 'loncat';
     } else if (x.k === 'macet') { P.k = 1; log(S, `${P.n} kejebak macet`); }
@@ -123,6 +137,34 @@
       if (k.g !== undefined) jalan(S, i, (k.g - P.p + N) % N || N);
     }
   }
+  // ---------- tawar-menawar aset lawan ----------
+  const KAWAN = T.map((x, t) => x.r ? T.map((_, j) => j).filter(j => j !== t && T[j].r === x.r) : []);
+  const genap = (S, i, t) => KAWAN[t].length > 0 && KAWAN[t].every(j => S.o[j] === i);
+  function patokan(S, t, ke) {
+    const o = S.o[t], b = S.pl[o].b, punya = KAWAN[t].filter(j => S.o[j] === o).length; let x = nilai(t, S.l[t]) * SUSAH[b];
+    if (genap(S, ke, t)) x *= PAKET[b]; // tahu pembeli lagi ngincer komplek lengkap
+    if (punya) x *= 1 + (punya === KAWAN[t].length ? .2 : .06) * (b || 2);
+    return r5(x * (.93 + Math.random() * .14));
+  }
+  function bukaTawar(S) {
+    const i = S.t, t = S.pl[i].p, o = S.o[t];
+    if (T[t].p && o >= 0 && o !== i && S.pl[i].m >= nilai(t, S.l[t])) { S.f = 'tawar'; S.tw = { n: 0, h: 0, c: 0, r: patokan(S, t, i) }; }
+  }
+  const sisaBid = S => S.tw ? MAKSBID[S.pl[S.o[S.pl[S.t].p]].b] - S.tw.n : 0;
+  function jadi(S, h) {
+    const P = S.pl[S.t], t = P.p, O = S.pl[S.o[t]]; P.m -= h; O.m += h; S.o[t] = S.t; S.f = 'akhir'; S.tw = null; log(S, `${O.n} jual ${T[t].n} ke ${P.n} ${fmt(h)}`);
+  }
+  function ajukan(S, h) {
+    const P = S.pl[S.t], t = P.p, O = S.pl[S.o[t]], w = S.tw; w.n++; w.h = h; w.c = 0; log(S, `${P.n} nawar ${T[t].n} ${fmt(h)}`);
+    if (!O.b) { S.f = 'jawab'; return; }
+    if (h >= w.r) return jadi(S, h);
+    if (O.b >= 3 && h < w.r * .4) { w.r = r5(w.r * 1.12); log(S, `${O.n} tersinggung, harganya naik`); } // tawaran kelewat rendah
+    else if (O.b < 3) w.r = r5(w.r * .96);
+    w.c = Math.max(h + 5, r5(w.r * (1 + (.02 + .05 * O.b) * Math.random()))); log(S, `${O.n} minta ${fmt(w.c)}`);
+  }
+  // Siapa yang harus gerak sekarang. Waktu ditawar, giliran jawab ada di pemilik aset.
+  const pelaku = S => S.f === 'jawab' ? S.o[S.pl[S.t].p] : S.t;
+
   function selesai(S) { S.f = 'tamat'; log(S, 'Permainan selesai'); }
   function lanjut(S) {
     if (hidup(S) <= 1) return selesai(S);
@@ -134,29 +176,33 @@
     S.f = S.pl[S.t].k ? 'macet' : 'kocok';
   }
   // Balikin state baru, atau null kalau aksinya nggak sah.
-  const salin = S => ({ ...S, pl: S.pl.map(p => ({ ...p })), o: S.o.slice(), l: S.l.slice(), d: S.d.slice(), mv: [], lg: S.lg.slice() });
+  const salin = S => ({ ...S, pl: S.pl.map(p => ({ ...p })), o: S.o.slice(), l: S.l.slice(), d: S.d.slice(), ut: S.ut.map(u => u.slice()), tw: S.tw && { ...S.tw }, mv: [], lg: S.lg.slice() });
   const aksi = (S, a, arg) => laku(salin(S), a, arg);
   function laku(S, a, arg) { // mengubah S langsung, dipakai juga oleh simulasi bot
     const i = S.t, P = S.pl[i]; S.mv = []; S.cd = '';
-    const t = Number.isInteger(arg) && arg >= 0 && arg < N ? arg : -1, sini = P && P.p;
-    if (a === 'mulai' && S.f === 'lobi' && S.pl.length > 1) { S.f = 'kocok'; S.pl.forEach((q, j) => q.m += j * SUSUL + (q.b === WNI ? BEKAL : 0)); log(S, 'Permainan dimulai'); }
+    const t = Number.isInteger(arg) && arg >= 0 && arg < N ? arg : -1, sini = P && P.p, uang = Number.isInteger(arg) && arg > 0 && arg <= 1e6 ? arg : 0;
+    if (a === 'mulai' && S.f === 'lobi' && S.pl.length > 1) { S.f = 'kocok'; S.pl.forEach((q, j) => q.m += j * SUSUL + BEKAL[q.b]); log(S, 'Permainan dimulai'); }
     else if (a === 'kocok' && S.f === 'kocok') { S.d = [1 + rnd(6), 1 + rnd(6)]; jalan(S, i, S.d[0] + S.d[1]); }
     else if (a === 'tol' && S.f === 'macet' && P.m >= TOL) { P.m -= TOL; S.ks += TOL; P.k = 0; S.f = 'kocok'; log(S, `${P.n} lewat tol`); }
     else if (a === 'tikus' && S.f === 'macet' && P.j > 0) { P.j--; P.k = 0; S.f = 'kocok'; log(S, `${P.n} lolos lewat jalan tikus`); }
     else if (a === 'loncat' && S.f === 'loncat' && t >= 0 && t !== sini && S.o[t] === i && T[t].k === 'simpul') { pindah(S, i, t, 'terbang'); S.f = 'akhir'; log(S, `${P.n} loncat ke ${T[t].n}`); }
     else if (a === 'tunggu' && S.f === 'macet') { P.k = 0; log(S, `${P.n} nunggu macet reda`); S.d = [0, 0]; lanjut(S); }
     else if (a === 'beli' && S.f === 'beli' && P.m >= T[sini].p) { P.m -= T[sini].p; S.o[sini] = i; S.f = 'akhir'; log(S, `${P.n} beli ${T[sini].n}`); }
-    else if (a === 'rebut' && S.f === 'rebut' && P.m >= rebut(S, sini)) {
-      const h = rebut(S, sini), o = S.o[sini]; P.m -= h; S.pl[o].m += h; S.o[sini] = i; S.f = 'akhir'; log(S, `${P.n} ambil alih ${T[sini].n} dari ${S.pl[o].n}`);
-    }
-    else if (a === 'lewat' && ['beli', 'rebut', 'festival', 'terbang', 'loncat'].includes(S.f)) S.f = 'akhir';
+    else if (a === 'tawar' && S.f === 'tawar' && sisaBid(S) > 0 && uang && uang <= P.m) ajukan(S, uang);
+    else if (a === 'setuju' && S.f === 'tawar' && S.tw.c > 0 && P.m >= S.tw.c) jadi(S, S.tw.c);
+    else if (a === 'setuju' && S.f === 'jawab') jadi(S, S.tw.h);
+    else if (a === 'balas' && S.f === 'jawab' && uang > S.tw.h) { S.tw.c = uang; S.f = 'tawar'; log(S, `${S.pl[S.o[sini]].n} minta ${fmt(uang)}`); }
+    else if (a === 'tolak' && S.f === 'jawab') { log(S, `${S.pl[S.o[sini]].n} nolak tawaran ${P.n}`); S.f = 'akhir'; }
+    else if (a === 'lewat' && ['beli', 'tawar', 'festival', 'terbang', 'loncat'].includes(S.f)) S.f = 'akhir';
     else if (a === 'terbang' && S.f === 'terbang' && t >= 0 && T[t].k === 'kota') { log(S, `${P.n} terbang ke ${T[t].n}`); pindah(S, i, t, 'terbang'); mendarat(S, i); }
     else if (a === 'festival' && S.f === 'festival' && t >= 0 && S.o[t] === i && T[t].r) { S.fs = t; S.f = 'akhir'; log(S, `Pasar malam digelar di ${T[t].n}, sewa dobel`); }
     else if (a === 'bangun' && ['kocok', 'akhir'].includes(S.f) && t >= 0 && bisaBangun(S, t)) { P.m -= biaya(t); S.l[t]++; S.bl++; log(S, `${P.n} bangun ${LV[S.l[t]]} di ${T[t].n}`); }
     else if (a === 'incar' && ['kocok', 'akhir'].includes(S.f) && t >= 0 && bisaIncar(S, t)) { P.m -= hargaIncar(t); S.o[t] = i; log(S, `${P.n} beli ${T[t].n}, komplek ${REG[T[t].r].n} lengkap`); }
-    else if (a === 'jual' && ['kocok', 'akhir'].includes(S.f) && t >= 0 && S.o[t] === i) { P.m += jual(S, t); log(S, `${P.n} jual ${T[t].n}`); lepas(S, t); }
+    else if (a === 'jual' && ['kocok', 'akhir', 'utang'].includes(S.f) && t >= 0 && S.o[t] === i) { P.m += jual(S, t); log(S, `${P.n} jual ${T[t].n}`); lepas(S, t); if (S.f === 'utang') lunasi(S); }
     else if (a === 'akhiri' && S.f === 'akhir') lanjut(S);
     else return null;
+    if (S.ut.length && S.f !== 'tamat') S.f = 'utang';
+    if (S.f !== 'tawar' && S.f !== 'jawab') S.tw = null;
     if (S.f !== 'tamat' && S.f !== 'lobi' && (hidup(S) <= 1 || S.pl[S.t].x)) lanjut(S);
     S.v++; return S;
   }
@@ -164,8 +210,25 @@
   // ---------- otak bot ----------
   const TINGKAT = ['Easy', 'Medium', 'Hard', 'WNI'];
   const puncak = (a, f) => { let b, n = -Infinity; for (const x of a) { const v = f(x); if (v > n) { n = v; b = x; } } return b; };
-  const KOTA = T.map((_, t) => t).filter(t => T[t].r), KAWAN = T.map((x, t) => x.r ? KOTA.filter(j => j !== t && T[j].r === x.r) : []);
-  const genap = (S, i, t) => KAWAN[t].length > 0 && KAWAN[t].every(j => S.o[j] === i);
+  const KOTA = T.map((_, t) => t).filter(t => T[t].r);
+  // Batas harga yang rela dibayar bot, sebagai kelipatan nilai aset
+  const RELA = [0, 1.3, 1.8, 2, 2.3];
+  function umum(S) { // keputusan yang bentuknya sama di semua tingkat
+    if (S.f === 'jawab') return S.tw.h >= S.tw.r ? ['setuju'] : ['tolak'];
+    const i = S.t, P = S.pl[i], b = P.b || 2;
+    if (S.f === 'utang') {
+      const a = milik(S, i), kurang = S.ut[0][0] - P.m; if (b === 1) return ['jual', a[rnd(a.length)]];
+      const sayang = t => nilai(t, S.l[t]) + sewa(S, t) * 3 + (lengkap(S, t) ? 600 : 0) + KAWAN[t].filter(j => S.o[j] === i).length * 60, cukup = a.filter(t => jual(S, t) >= kurang);
+      return ['jual', puncak(cukup.length ? cukup : a, t => -sayang(t))];
+    }
+    if (S.f === 'tawar') {
+      const t = P.p, w = S.tw, v = nilai(t, S.l[t]), pas = genap(S, i, t), mau = pas ? S.max - S.r > 2 || b < 3 : b < 3 && P.m > v * 2.5 && P.m > 500;
+      const batas = mau ? Math.min(P.m - 40, r5(v * (pas ? RELA[b] : 1.15))) : 0;
+      if (w.c && w.c <= batas) return ['setuju'];
+      const h = r5(Math.min(batas, w.n ? w.h * 1.25 : v * (b === 1 ? 1.1 : 1.2)));
+      return batas > 0 && sisaBid(S) > 0 && h > w.h ? ['tawar', h] : ['lewat'];
+    }
+  }
 
   function mudah(S) { // asal main: sering lewatin kesempatan bagus
     const i = S.t, P = S.pl[i], r = Math.random();
@@ -183,7 +246,6 @@
     if (S.f === 'macet') return P.j ? ['tikus'] : P.m > 400 ? ['tol'] : ['tunggu'];
     if (S.f === 'kocok') return ['kocok'];
     if (S.f === 'beli') return P.m - T[t].p >= 80 ? ['beli'] : ['lewat'];
-    if (S.f === 'rebut') return P.m - rebut(S, t) >= (genap(S, i, t) ? 60 : 350) ? ['rebut'] : ['lewat'];
     if (S.f === 'festival') return ['festival', puncak(kota, x => sewa(S, x))];
     if (S.f === 'terbang') {
       const a = KOTA.filter(j => S.o[j] < 0 && T[j].p + 80 <= P.m), g = a.length ? puncak(a, x => T[x].p + (genap(S, i, x) ? 999 : 0)) : puncak(kota, x => T[x].p);
@@ -204,8 +266,6 @@
     if (S.f === 'macet') return P.j ? ['tikus'] : P.m >= TOL + 60 && ancaman(S, i) < 130 ? ['tol'] : ['tunggu'];
     if (S.f === 'kocok') return ['kocok'];
     if (S.f === 'beli') return P.m - T[t].p >= (genap(S, i, t) || jegal(t) ? 0 : Math.min(60, aman * .4)) ? ['beli'] : ['lewat'];
-    // Ambil alih itu mahal dan uangnya masuk ke lawan, jadi cuma sepadan kalau melengkapi komplek
-    if (S.f === 'rebut') return P.m - rebut(S, t) >= (genap(S, i, t) && S.max - S.r > 3 ? 40 : Infinity) ? ['rebut'] : ['lewat'];
     if (S.f === 'festival') return ['festival', puncak(kota, x => sewa(S, x) / (S.fs === x ? 2 : 1))];
     if (S.f === 'terbang') {
       const a = KOTA.filter(j => S.o[j] < 0 && T[j].p + 20 <= P.m), g = a.length ? puncak(a, bobot) : puncak(kota, x => T[x].p);
@@ -217,14 +277,20 @@
     return b === undefined ? ['akhiri'] : ['bangun', b];
   }
   function pilihan(S) { // langkah sah yang layak dipikirin
-    const i = S.t, P = S.pl[i], L = [['lewat']], usul = jago(S);
+    const i = S.t, P = S.pl[i], L = [['lewat']], usul = otakJago(S);
+    if (S.f === 'utang') return milik(S, i).sort((a, b) => nilai(a, S.l[a]) - nilai(b, S.l[b])).slice(0, 6).map(t => ['jual', t]);
+    if (S.f === 'tawar') {
+      const v = nilai(P.p, S.l[P.p]); if (S.tw.c && S.tw.c <= P.m) L.push(['setuju']);
+      if (sisaBid(S) > 0) [1.2, 1.7, 2.2].map(k => r5(v * k)).filter(h => h <= P.m && h > S.tw.h).forEach(h => L.push(['tawar', h]));
+      return L;
+    }
     if (S.f === 'kocok') return [['kocok']];
     if (S.f === 'macet') return P.j ? [['tikus'], ['tunggu']] : P.m >= TOL ? [['tol'], ['tunggu']] : [['tunggu']];
-    if (S.f === 'beli' || S.f === 'rebut') return [[S.f], ['lewat']];
+    if (S.f === 'beli') return [[S.f], ['lewat']];
     if (S.f === 'festival') return milik(S, i).filter(t => T[t].r).sort((a, b) => sewa(S, b) - sewa(S, a)).slice(0, 4).map(t => ['festival', t]);
     if (S.f === 'loncat') return L.concat(milik(S, i).filter(t => T[t].k === 'simpul' && t !== P.p).map(t => ['loncat', t]));
     if (S.f === 'terbang') {
-      const a = KOTA.filter(t => S.o[t] === i || S.o[t] < 0 && T[t].p <= P.m || genap(S, i, t) && bisaRebut(S, t) && P.m > sewa(S, t) + rebut(S, t));
+      const a = KOTA.filter(t => S.o[t] === i || S.o[t] < 0 && T[t].p <= P.m || genap(S, i, t) && P.m > sewa(S, t) + nilai(t, S.l[t]) * 2);
       return L.concat(a.sort((x, y) => T[y].p + (genap(S, i, y) ? 900 : 0) - T[x].p - (genap(S, i, x) ? 900 : 0)).slice(0, 5).map(t => ['terbang', t]));
     }
     const b = milik(S, i).filter(t => bisaBangun(S, t)).sort((x, y) => T[y].p - T[x].p).slice(0, 4).map(t => ['bangun', t]);
@@ -236,6 +302,7 @@
     for (let t = 0; t < N; t++) if (S.o[t] === i) v += nilai(t, S.l[t]) + sewa(S, t) * .19 * sisa;
     return v;
   }
+  const otakJago = S => umum(S) || jago(S);
   function wni(S, waktu = 260, maks = 900) { // coba tiap langkah, mainkan sampai jauh ke depan, ambil yang hasilnya terbaik
     const L = pilihan(S); if (L.length < 2) return L[0];
     const i = S.t, jam = () => root.performance ? root.performance.now() : Date.now(), henti = jam() + waktu, skor = L.map(() => 0);
@@ -243,7 +310,7 @@
     do {
       for (let c = 0; c < L.length; c++) {
         const Q = salin(S); if (!laku(Q, L[c][0], L[c][1])) { skor[c] = -1e9; continue; }
-        for (let g = 0; g < 700 && Q.f !== 'tamat' && Q.r <= sampai && !Q.pl[i].x; g++) { const m = jago(Q); laku(Q, m[0], m[1]); }
+        for (let g = 0; g < 700 && Q.f !== 'tamat' && Q.r <= sampai && !Q.pl[i].x; g++) { const m = otakJago(Q); laku(Q, m[0], m[1]); }
         const h = Q.pl.map((p, j) => p.x ? 0 : Q.f === 'tamat' ? harta(Q, j) : prospek(Q, j)), total = h.reduce((a, b) => a + b, 0) || 1;
         const lawan = Math.max(0, ...h.filter((_, j) => j !== i)), manusia = Math.max(0, ...orang.map(j => h[j]));
         skor[c] += h[i] / total + (h[i] > lawan ? .6 : 0) - (orang.length ? .5 * manusia / total + (manusia >= Math.max(...h) ? .5 : 0) : 0);
@@ -252,7 +319,7 @@
     } while (n < maks && jam() < henti);
     return L[skor.indexOf(Math.max(...skor))];
   }
-  const OTAK = [sedang, mudah, sedang, jago, wni];
-  const bot = S => OTAK[S.pl[S.t].b]?.(S) || sedang(S);
-  root.G = { REG, T, N, LV, GAJI, MODAL, SUSUL, BEKAL, TOL, MAKS, TINGKAT, mk, baru, aksi, bot, OTAK, wni, sewa, harta, nilai, jual, rebut, biaya, bisaBangun, bisaRebut, bisaIncar, hargaIncar, bangunan, lengkap, milik, fmt };
+  const OTAK = [sedang, mudah, sedang, jago, (S, ...x) => S.f === 'jawab' ? umum(S) : wni(S, ...x)].map((f, k) => (S, ...x) => k < 4 && umum(S) || f(S, ...x));
+  const bot = S => OTAK[S.pl[pelaku(S)].b](S);
+  root.G = { REG, T, N, LV, GAJI, MODAL, SUSUL, BEKAL, TOL, MAKS, TINGKAT, mk, baru, aksi, bot, OTAK, wni, sewa, harta, nilai, jual, biaya, bisaBangun, pelaku, sisaBid, MAKSBID, bisaIncar, hargaIncar, bangunan, lengkap, milik, fmt };
 })(typeof window === 'undefined' ? globalThis : window);
