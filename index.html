@@ -20,69 +20,19 @@
 <meta name="theme-color" content="#07414d">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
-<style>
-:root{color-scheme:light;--laut:#0b7285;--dalam:#07414d;--ink:#0a2f38;--kuning:#ffd43b;--pudar:#e3f4f5}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--laut);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
-h1,h2,h3{font-family:"Baloo 2",Figtree,sans-serif;font-weight:800;line-height:1.05;margin:0}
-button,input,select{font:inherit;font-weight:700;color:inherit;min-height:46px;border-radius:14px;border:0;padding:8px 16px}
-button{background:var(--pudar);cursor:pointer}button:active{transform:translateY(2px)}button:disabled{background:#dfe7e9;color:#5a7279;box-shadow:none;cursor:default}
-button.u:not(:disabled){background:#ffc917;color:#07222a;border:3px solid #07222a;box-shadow:0 4px 0 #07222a;font-family:"Baloo 2",Figtree,sans-serif;font-size:20px;font-weight:800;line-height:1.1}button.u:not(:disabled):active{transform:translateY(4px);box-shadow:none}
-input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;font-weight:600}
-:focus-visible{outline:3px solid #ff5d3a;outline-offset:2px}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-<script src="engine.js?v=3ab32928"></script>
+<link rel="stylesheet" href="gaya.css?v=66d13077">
+<script src="engine.js?v=e448a024"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="online.js?v=398d72b6"></script>
 <script src="suara.js?v=f0f115dd"></script>
-<script src="iso.js?v=a79501d5"></script>
+<script src="iso.js?v=bc99a89e"></script>
 </head>
 <body>
-<style>
-#atas{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--dalam);color:#fff;min-height:50px}
-#atas h1{font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#atas button{min-height:38px;padding:4px 11px;font-size:14px;background:#ffffff24;color:#fff;flex:none}
-#info{font-size:14px;font-weight:700;white-space:nowrap}
-#layar{flex:1;position:relative;overflow:hidden}
-#gulir{position:absolute;inset:0;overflow:auto;scrollbar-width:none;background:var(--laut)}
-#gulir::-webkit-scrollbar{display:none}
-#peta{display:block;margin:auto}
-.kota{cursor:pointer}.kota text{font:700 14px Figtree,sans-serif;fill:var(--ink);text-anchor:middle}.kota .hg{font-size:13px;font-weight:600}
-.pilih .cakram{stroke:var(--kuning);stroke-width:9;animation:nyala 1s infinite alternate}
-.judul{font:800 58px "Baloo 2",sans-serif;fill:#fff;text-anchor:middle}.ks{font:700 21px Figtree,sans-serif;fill:#0a2f38;text-anchor:middle}
-@keyframes nyala{to{stroke:#fff}}
-.bidak{transition:transform .2s ease-in-out;pointer-events:none}
-#suara{display:grid;place-items:center;padding:4px 9px!important}.bisu{display:none}.diam .bisu{display:block}
-@media(max-width:480px){#atas{gap:6px;padding-inline:8px}#atas button{padding-inline:9px}#info{font-size:13px}#atas h1{font-size:17px}.main #atas h1{display:none}.main #info{flex:1}}
-</style>
 <header id="atas"><h1>Juragan Nusantara</h1><span id="info"></span><button id="zoom">Papan utuh</button><button id="aturan">Aturan</button><button id="suara" aria-label="Pengaturan suara"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.500q3 3.500 0 7M18.500 5.500q5.500 6.500 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="bisu" d="M3 3l18 18" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/></svg></button></header>
 <main id="layar">
   <div id="gulir" tabindex="0" aria-label="Papan"><svg id="peta" viewBox="-20 -20 1040 1040" role="img" aria-label="Papan persegi 36 petak"></svg></div>
-  <style>
-  #dadu{position:absolute;top:12px;right:12px;display:flex;gap:8px;pointer-events:none}
-  #dadu svg{width:50px;height:50px}#dadu.kecil svg{width:38px;height:42px}
-  #ganti{position:absolute;left:10px;top:10px;z-index:2;min-height:44px;padding:6px 14px;font-size:14px;background:#07414dd9;color:#fff}
-  .goyang svg{animation:goyang .16s infinite alternate}@keyframes goyang{from{transform:rotate(-14deg)}to{transform:rotate(16deg) translateY(-5px)}}
-  #kabar{position:absolute;left:50%;top:76px;transform:translateX(-50%);width:min(330px,calc(100% - 32px));background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 8px 0 #0003;font-weight:600;z-index:3}
-  #kabar h3{font-size:20px;color:#c2321a}
-  .tabir{position:absolute;inset:0;background:#07414d99;display:grid;place-items:end center;padding:16px;overflow:auto;z-index:4}
-  .kotak{background:#fff;border-radius:24px;padding:20px;width:min(460px,100%);display:grid;gap:12px;box-shadow:0 8px 0 #0003}
-  .kotak h2{font-size:32px}.kotak p{margin:0}.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .kotak label{font-weight:700;font-size:14px;display:grid;gap:4px}
-  .kursi{display:flex;align-items:center;gap:10px;font-weight:700}.kursi svg{width:40px;height:40px;flex:none}.kursi>span{flex:1}
-  .kursi input{flex:1}.kursi select{width:108px;padding-inline:8px}
-  .jdl{font-size:14px;display:block;margin-bottom:4px}#pilihbidak{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#pilihbidak button{padding:3px;min-height:48px;display:grid;place-items:center;background:var(--pudar);border:3px solid transparent;border-radius:13px}#pilihbidak button[aria-checked=true]{background:#fff;border-color:#07222a}#pilihbidak svg{width:36px;height:36px;display:block}#versi{text-align:center}
-  .daftar{display:grid;gap:8px}
-  .kotak small{font-size:13px;font-weight:400;color:#3b6069;line-height:1.35}
-  .saklar{display:flex!important;justify-content:space-between;align-items:center;font-size:16px!important;min-height:46px}.saklar input{width:26px;min-height:26px;accent-color:#0b7285}input[type=range]{padding:0;border:0;accent-color:#0b7285}.vol{margin:0 0 14px}.vol>div{display:flex;align-items:center;gap:12px}.vol input[type=range]{flex:1;min-width:0;min-height:44px}.vol input:disabled{opacity:.4}.vol output{width:3.2em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-  #kode{font-size:46px;letter-spacing:.12em;color:#c2321a}
-  .err{color:#b3261e;font-weight:700}.err:empty,#tunggu:empty{display:none}
-  @media(min-width:760px){.tabir{place-items:center}}
-  </style>
   <button id="ganti" hidden></button>
+  <button id="laju" hidden></button>
   <div id="dadu" hidden></div>
   <div id="nota" role="status"></div>
   <div id="kabar" role="status" hidden><h3>Kabar</h3><span></span></div>
@@ -114,19 +64,6 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
   </div></section>
   <section id="lembar" class="tabir" hidden><div class="kotak" id="isi" role="dialog" aria-modal="true"></div></section>
 </main>
-<style>
-#bawah{background:#fff;padding:8px 12px 10px;position:relative}
-#tahap{display:flex;gap:6px;margin:8px 2px 0}#tahap i{flex:1;font-style:normal;font-size:13px;line-height:22px;text-align:center;border-radius:7px;background:#e6eef0;color:#4d6a71}#tahap .x{background:#bfe0e4;color:var(--ink)}#tahap .y{background:var(--laut);color:#fff;font-weight:700}
-#nota{position:absolute;left:8px;bottom:8px;z-index:2;display:grid;gap:5px;justify-items:start;pointer-events:none;max-width:calc(100% - 16px)}.nt{display:flex;align-items:center;gap:7px;max-width:100%;background:#07222aeb;color:#fff;border-radius:10px;border-left:5px solid var(--w);padding:5px 11px 5px 8px;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden}.nt b{color:#ffb4ab}.nt.plus b{color:#8ce99a}.nt span{overflow:hidden;text-overflow:ellipsis}
-#orang{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
-.org{display:flex;align-items:center;gap:6px;flex:none;border-radius:14px;padding:3px 7px 3px 2px;background:var(--pudar);min-height:54px;text-align:left;font-size:14px;line-height:1.15}
-#orang{gap:6px!important}.org{gap:5px!important;border:2px solid transparent}.ik{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;border:3px solid var(--w);background:#fff;display:grid;place-items:center}.ik img{width:100%;height:100%;display:block}.ik svg{width:34px;height:34px;filter:drop-shadow(0 0 .7px #07222a) drop-shadow(0 0 .7px #07222a)}.org b{display:block}.org.aktif{background:#fff;border-color:#07222a;box-shadow:0 2px 0 #07222a}.org.mati{opacity:.45;text-decoration:line-through}
-#kata{margin:8px 2px;min-height:44px;font-weight:600}#kata small{display:block;font-size:13px;font-weight:400;color:#3b6069}
-#tombol{display:flex;gap:10px;min-height:52px}#tombol>button{flex:1;margin-bottom:4px;min-height:54px}#tombol>button:not(.u):not(:disabled){background:#fff;border:2px solid #0b7285}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.chips button{flex:none}
-@media(min-width:900px){#tahap{grid-column:1/-1;grid-row:1;margin:0}#bawah{row-gap:8px!important;display:grid;grid-template-columns:auto 1fr minmax(320px,420px);gap:20px;align-items:center;padding-inline:20px}#kata{margin:0}#orang{max-width:46vw}}
-.tab{width:100%;border-collapse:collapse}.tab td{padding:6px 0;border-bottom:1px solid #cfe3e6}.tab td:last-child{text-align:right;font-weight:700}.tab .kini td{color:#c2321a;font-weight:700}
-</style>
 <footer id="bawah" hidden><div id="orang"></div><div id="tahap" aria-hidden="true"><i>Kocok</i><i>Gerak</i><i>Aksi</i><i>Akhiri</i></div><div id="kata" aria-live="polite"></div><div id="tombol"></div></footer>
 <script>
 {
@@ -202,7 +139,7 @@ $('peta').innerHTML=`<defs><linearGradient id="air" x2="0" y2="1"><stop stop-col
 const mata=n=>`<svg viewBox="0 0 50 54"><rect y="4" width="50" height="50" rx="11" fill="#07414d"/><rect width="50" height="50" rx="11" fill="#fff"/>${[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n].map(q=>`<circle cx="${12+q%3*13}" cy="${12+(q/3|0)*13}" r="4.8" fill="#c2321a"/>`).join('')}</svg>`;
 
 // Naikkan angka ketiga buat perbaikan bug, kedua buat fitur baru, pertama kalau nggak bisa main bareng versi lama
-const VERSI='1.0.0',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
+const VERSI='1.1.0',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
 /* ---------- keadaan ---------- */
 let S=null,mode=null,sibuk=false,skala=1,utuh=false,room=null,rumahan=null,kode='',lihat={},botT=0,kabT=0,offs=[],ulang=0,namaku='';
 let aku=simpan('sessionStorage','jn-id')||simpan('sessionStorage','jn-id',acak())||acak();
@@ -232,7 +169,7 @@ const bukaLayar=id=>['awal','atur','lobi'].forEach(x=>$(x).hidden=x!==id);
 function tampil(){
   if(!S)return;
   document.body.className='main';
-  if(tiga())tiga().utuh(utuh||S.f==='lobi');$('ganti').hidden=S.f==='lobi';
+  if(tiga())tiga().utuh(utuh||S.f==='lobi');$('ganti').hidden=S.f==='lobi';$('laju').hidden=S.f==='lobi';
   if(S.f==='lobi'){if(tiga())tiga().state(null);bukaLayar('lobi');$('bawah').hidden=true;$('kode').textContent=kode;$('tautan').value=location.href.split(/[?#]/)[0]+'?room='+kode;$('info').textContent='';
     $('hadir').innerHTML=S.pl.map((p,i)=>`<div class="kursi">${spr(rupa(i))}<span>${esc(p.n)}${p.id===aku?' (lo)':''}</span>${p.b?'bot '+G.TINGKAT[p.b-1]:p.id===S.h?'tuan rumah':''}</div>`).join('');
     const t=tuan();$('hostbtn').hidden=$('lbot').hidden=$('lronde').hidden=$('mulai2').hidden=!t;$('mulai2').disabled=S.pl.length<2;
@@ -249,9 +186,9 @@ function tampil(){
     g.classList.toggle('pilih',m&&(S.f==='terbang'&&!!t.r||(S.f==='festival'&&!!t.r||S.f==='loncat'&&t.k==='simpul'&&i!==S.pl[S.t].p||S.f==='utang')&&o===S.t))});
   if(tiga())tiga().state(S,{pilih:[...document.querySelectorAll('.kota.pilih')].map(e=>+e.dataset.t)});
   gambarBidak();
-  $('orang').innerHTML=S.pl.map((p,i)=>`<button class="org ${i===S.t&&S.f!=='tamat'?'aktif':''} ${p.x?'mati':''}" data-o="${i}">${lencana(rupa(i))}<span><b>${esc(p.n)}${online()&&p.id===aku?' (lo)':''}</b><span class="sal">${p.x?'bangkrut':fmt(p.m)}</span>${online()&&!p.b&&!p.x&&!lihat[p.id]?' · putus':''}</span></button>`).join('');
-  const el=$('orang').querySelector('.aktif');if(el)$('orang').scrollLeft=el.offsetLeft-$('orang').offsetLeft-60;
-  selisih();tahap({kocok:0,macet:0,akhir:3,tamat:4}[S.f]??2);
+  $('orang').innerHTML=S.pl.map((p,i)=>`<button class="org ${i===S.t&&S.f!=='tamat'?'aktif':''} ${p.x?'mati':''}" data-o="${i}">${lencana(rupa(i))}<span><b>${online()&&p.id===aku?'Lo · ':''}${esc(p.n)}</b><span class="sal">${p.x?'bangkrut':fmt(p.m)}</span>${online()&&!p.b&&!p.x&&!lihat[p.id]?'<em>putus</em>':''}</span></button>`).join('');
+  const el=$('orang').querySelector('.aktif');if(el)$('orang').scrollLeft=el.offsetLeft-$('orang').firstElementChild.offsetLeft;
+  selisih();masukFase(G.fase(S));$('laju').hidden=false;$('laju').textContent=['','1x','2x','Kilat'][ritme];
   $('dadu').hidden=!S.d[0];$('dadu').className=tiga()?'kecil':'';if(S.d[0])$('dadu').innerHTML=S.d.map(mata).join('');
   if(!sibuk&&(S.f==='kocok'||tiga()))sorot(S.pl[S.t].p);
   const P=S.pl[S.t],t=P.p,x=T[t],bangun=S.f==='kocok'||S.f==='akhir'?G.milik(S,S.t).filter(q=>G.bisaBangun(S,q)):[],incar=S.f==='akhir'?T.map((_,q)=>q).filter(q=>G.bisaIncar(S,q)):[];let k='',b=[];
@@ -263,34 +200,43 @@ function tampil(){
   else if(S.f==='utang')k=`Uang lo kurang ${fmt(S.ut[0][0]-P.m)} buat bayar ${fmt(S.ut[0][0])}${S.ut[0][1]>=0?' ke '+esc(nm(S.ut[0][1])):''}. Mau jual aset yang mana?`;
   else if(S.f==='tawar'){const w=S.tw,sb=G.sisaBid(S),o=esc(nm(S.o[t]));
     k=w.c?`${o} minta ${fmt(w.c)} buat ${x.n}.${sb?` Sisa nawar ${sb} kali.`:' Itu harga mati.'}`:`Mau beli ${x.n} dari ${o}? Nilainya ${fmt(G.nilai(t,S.l[t]))}. Lo bisa nawar ${sb} kali.`;
-    b=[['lewat','Batal']];if(sb)b.unshift(['pbid',w.c?'Tawar lagi':'Ajukan harga',!w.c]);if(w.c)b.unshift(['setuju',`Setuju ${fmt(w.c)}`,1,P.m<w.c])}
+    b=[['lewat','Lewati',0,0,!w.n&&!w.c?'hitung':'']];if(sb)b.unshift(['pbid',w.c?'Tawar lagi':'Ajukan harga',!w.c]);if(w.c)b.unshift(['setuju',`Setuju ${fmt(w.c)}`,1,P.m<w.c])}
   else if(S.f==='jawab'){k=`${online()?'':esc(nm(S.o[t]))+', '}${esc(P.n)} nawar ${x.n} ${fmt(S.tw.h)}. Nilainya ${fmt(G.nilai(t,S.l[t]))}, sewanya ${fmt(G.sewa(S,t))}.`;b=[['setuju','Jual',1],['pbalas','Minta lebih'],['tolak','Tolak']]}
   else if(S.f==='terbang')k='Pilih kota tujuan. Bisa juga ketuk di peta.';
   else if(S.f==='festival')k='Pilih kota lo buat pasar malam. Sewanya jadi dobel.';
   else if(S.f==='loncat')k='Ini simpul lo. Mau loncat ke simpul lo yang lain?';
   else{k=bangun.length?`Komplek lengkap! Bisa bangun ${G.MAKS-S.bl} kali lagi giliran ini.`:'Giliran beres.';b=[['akhiri','Akhiri giliran',1]];if(incar.length)k='Kurang satu kota lagi buat komplek lengkap. Bisa lo beli sekarang.';if(bangun.length)b.unshift(['pbangun','Bangun']);if(incar.length)b.unshift(['pincar','Lengkapi'])}
-  if(S.f!=='tamat'&&giliranku()&&otomatis()){const lagi=S.f==='akhir'&&!P.k&&S.d[0]&&S.d[0]===S.d[1]&&S.dd<2;if(S.f==='akhir')k=lagi?'Dadu kembar, jalan lagi!':'Giliran beres.';b=[['oto',lagi?'Siap-siap kocok lagi':'Lanjut otomatis',0,1]]}
+  const oto=S.f!=='tamat'&&giliranku()&&G.otomatis(S);if(oto){const lagi=G.kembar(S);if(S.f==='akhir')k=lagi?'Dadu kembar, jalan lagi!':'Giliran beres.';b=lagi?'Siap-siap kocok lagi':`Lanjut ke ${esc(nm(G.berikut(S)))}`}
   $('kata').innerHTML=k+`<small>${esc(S.lg.slice(-2).reverse().join(' · '))}</small>`;
   const daftar=!giliranku()?[]:S.f==='terbang'?T.map((_,i)=>i).filter(i=>T[i].r):S.f==='festival'?G.milik(S,S.t).filter(i=>T[i].r):S.f==='loncat'?G.milik(S,S.t).filter(i=>T[i].k==='simpul'&&i!==t):S.f==='utang'?G.milik(S,S.t).sort((a,b)=>G.jual(S,a)-G.jual(S,b)):[];
   $('tombol').innerHTML=daftar.length?`<div class="chips">${S.f!=='festival'&&S.f!=='utang'?'<button data-a="lewat">Nggak jadi</button>':''}${daftar.map(i=>`<button data-a="${S.f==='utang'?'jual':S.f}" data-g="${i}">${T[i].n}${S.f==='utang'?(S.l[i]?', '+LV[S.l[i]]:'')+' +'+fmt(G.jual(S,i)):S.f==='terbang'?S.o[i]<0?' '+fmt(T[i].p):S.o[i]===S.t?' (punya lo)':' (sewa '+fmt(G.sewa(S,i))+')':''}</button>`).join('')}</div>`
-    :b.map(q=>`<button data-a="${q[0]}" class="${q[2]?'u':''}" ${sibuk||q[3]?'disabled':''}>${q[1]}</button>`).join('');
+    :typeof b==='string'?`<div class="sedang">${b}</div>`:b.map(q=>`<button data-a="${q[0]}" class="${q[2]?'u':''} ${q[4]||''}" ${sibuk||q[3]?'disabled':''}>${q[1]}</button>`).join('');
 }
 // Bar tahap dan potongan saldo: dua-duanya dibaca dari state, bukan dihitung ulang di layar
+let faseKini='',ritme=Math.min(3,Math.max(1,simpan('localStorage','jn-laju')|0||1));
 const tahap=n=>[...$('tahap').children].forEach((e,i)=>e.className=i===n?'y':i<n?'x':'');
 // Tiap transaksi dari engine ditampilkan sekali. Kalau ada langkah yang kelewat (online), pakai selisih bersihnya.
+// Pintu tunggal pindah fase: bar tahap ikut, dan semua yang nempel di fase lama wajib dibersihin di sini.
+function masukFase(n){const id=(S?S.t:'')+':'+n;if(id===faseKini)return;faseKini=id;tahap(n<0?4:n);bersihkan(n)}
+function bersihkan(n){
+  if(n!==G.FASE.RESOLVE)tutupKartu();
+  if(n===G.FASE.MOVE)$('nota').replaceChildren();
+  else if(tiga()){tiga().rute();tiga().langkah(0,0)}
+  if(!$('lembar').hidden&&$('isi').querySelector('[data-a]'))$('lembar').hidden=true;
+}
 let uang=null;
 function selisih(){
   const id=S.pl.map(p=>p.id).join(),l=uang;uang={id,v:S.v,m:S.pl.map(p=>p.m)};if(!l||l.id!==id||l.v===S.v)return;
   const beda=S.pl.map((p,i)=>p.m-l.m[i]),cek=beda.slice();S.tr.forEach(([i,n])=>cek[i]-=n);
   const tr=cek.some(x=>x)?beda.map((n,i)=>[i,n,'']).filter(q=>q[1]):S.tr;if(!tr.length)return;
-  const ku=q=>S.pl[q[0]].id===aku||!online()&&!S.pl[q[0]].b,L=tr.slice().sort((a,b)=>ku(b)-ku(a)).slice(0,4);$('nota').replaceChildren();
-  L.forEach(([i,n,w],k)=>{const e=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');e.className='nt'+(n>0?' plus':'');e.style.setProperty('--w',WARNA[rupa(i)]);b.textContent=(n>0?'+':'\u2212')+fmt(Math.abs(n));t.textContent=nm(i)+(w?' \u00b7 '+w:'');e.append(b,t);$('nota').append(e);
+  const ku=q=>S.pl[q[0]].id===aku||!online()&&!S.pl[q[0]].b,L=tr.slice().sort((a,b)=>ku(b)-ku(a)).slice(0,4);
+  L.forEach(([i,n,w],k)=>{const e=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');e.className='nt'+(n>0?' plus':'');e.style.setProperty('--w',WARNA[rupa(i)]);b.textContent=(n>0?'+':'\u2212')+fmt(Math.abs(n));t.textContent=nm(i)+(w?' \u00b7 '+w:'');e.append(b,t);$('nota').append(e);while($('nota').children.length>4)$('nota').firstElementChild.remove();
     e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none',offset:.08},{opacity:1,offset:.88},{opacity:0}],{duration:2600,delay:k*90,fill:'backwards'}).onfinish=()=>{e.remove();if(tiga())tiga().segar()}});if(tiga())tiga().segar();
 }
 // Saldo di kartu berubah di satu tempat ini, sekali per aksi
 function saldo(){const c=$('orang').children;S.pl.forEach((p,i)=>{const e=c[i]&&c[i].querySelector('.sal');if(e)e.textContent=p.x?'bangkrut':fmt(p.m)});selisih()}
 // Selama animasi jalan, teks dan tombol ngikutin fase yang lagi kejadian
-function fase(n,k,t){tahap(n);$('kata').innerHTML=`${k}<small></small>`;$('tombol').innerHTML=`<button disabled>${t}</button>`}
+function fase(n,k,t='',p){masukFase(n);$('kata').innerHTML=`${k}<small></small>`;$('tombol').innerHTML=`<div class="sedang">${t}${p===undefined?'':`<i style="--p:${p}"></i>`}</div>`}
 const kunci=()=>$('tombol').querySelectorAll('button').forEach(b=>b.disabled=true);
 function bunyi(a,b){ // suara dari selisih dua keadaan
   if(!a||a.f==='lobi'||a.pl.length!==b.pl.length)return;
@@ -299,33 +245,59 @@ function bunyi(a,b){ // suara dari selisih dua keadaan
   else if(b.o.some((x,i)=>x>=0&&x!==a.o[i]))Suara.main('beli');
   else if((b.t!==a.t||b.f==='jawab'||b.f==='utang')&&giliranku())Suara.main('giliran');
 }
-async function terima(baru){ // pasang state baru, putar animasinya kalau cuma beda satu langkah
-  const lama=S;S=baru;arsip();
-  if(sibuk)return;
-  if(!lama||lama.f==='lobi'||baru.v!==lama.v+1||!baru.mv.length){bunyi(lama,baru);tampil();jadwal();if(S.f==='tamat'&&lama&&lama.f!=='tamat')hasil();return}
-  sibuk=true;kunci();$('lembar').hidden=true;const {mv,cd,d}=baru,jd=baru.cj?'Gotong Royong':'Kabar';
-  try{
-    const D=$('dadu'),I=tiga(),nama=esc(nm(mv[0][0])),dd=baru.dk.length?baru.dk:d,langkahDadu=dd[0]+dd[1];
-    if(mv[0][3]!=='terbang'){fase(0,`${nama} ngocok dadu`,'Tunggu dadu berhenti');sorot(mv[0][1])}
-    if(I&&mv[0][3]!=='terbang'){D.hidden=true;Suara.main('kocok',.45);setTimeout(()=>Suara.main('jatuh'),480);await I.dadu(dd);D.className='kecil';D.innerHTML=dd.map(mata).join('');D.hidden=false;fase(0,`Dadu ${dd[0]} + ${dd[1]} = ${langkahDadu}`,`Siap jalan ${langkahDadu} petak`);await tunda(480);sorot(mv[0][1]);await tunda(320)}
-    else if(mv[0][3]!=='terbang'){D.hidden=false;D.className='goyang';Suara.main('kocok');for(let i=0;i<9;i++){D.innerHTML=mata(1+Math.random()*6|0)+mata(1+Math.random()*6|0);await tunda(80)}D.className='';D.innerHTML=dd.map(mata).join('');Suara.main('jatuh');await tunda(380)}
-    for(let n=0;n<mv.length&&S;n++){const[i,a,z,cara]=mv[n];
-      if(n&&cd){kabar(cd,jd);await tunda(1500)}
-      const tj=esc(T[z].n);
-      if(I&&cara==='terbang'){fase(2,`${nama} pergi ke ${tj}`,'Lagi di jalan');Suara.main('terbang');await I.lompat(i,z,750,2.4);await tunda(150);continue}
-      if(I){const maju=cara!=='mundur',jm=!n&&maju?langkahDadu:maju?((z-a+N)%N||N):(a-z+N)%N,ms=jm>13?130:330;I.rute(a,z,!maju);let p=a;for(let k=1;k<=jm;k++){p=(p+(maju?1:-1)+N)%N;fase(1,`${nama} ${maju?'jalan':'mundur'} ke ${tj}, langkah ${k} dari ${jm}`,'Bidak jalan');I.langkah(i,k,-1);await I.lompat(i,p,ms);I.langkah(i,k,p);k<jm&&Suara.main('langkah',k-1)}Suara.main('sampai');await tunda(260);I.rute();I.langkah(i,0);continue}
-      sorot(cara==='terbang'?z:a);fase(cara==='terbang'?2:1,`${nama} ${cara==='terbang'?'pergi':cara==='mundur'?'mundur':'jalan'} ke ${tj}`,'Bidak jalan');
-      if(cara==='terbang'){Suara.main('terbang');lompat(i,450,70);taruh(i,z,1);await tunda(520)}
-      else{let p=a,k=0;const arah=cara==='mundur'?-1:1,ms=(z-a+N)%N>13&&arah>0?110:230;do{p=(p+arah+N)%N;taruh(i,p,1);lompat(i,ms-20);sorot(p);await tunda(ms);if(p!==z)Suara.main('langkah',k++)}while(p!==z);Suara.main('sampai')}
-    }
-    if(cd&&mv.length===1)kabar(cd,jd);
-    if(S===baru&&baru.tr.length&&baru.f!=='tamat'){const w=baru.tr[baru.tr.length-1][2];fase(2,`${nama}: ${esc(w)}`,'Transaksi');saldo();Suara.main(baru.tr.some(q=>q[0]===mv[0][0]&&q[1]<0)?'bayar':'beli');await tunda(950)}
-  }finally{
-    sibuk=false;
-    if(S){bunyi(lama,baru);tampil();if(S.f==='tamat')hasil();jadwal();if(rumahan)dengar(rumahan.peers())}
-  }
+// State itu data final. Kalau animasi masih jalan, state berikutnya antre dan diputar berurutan.
+let antre=[],mauGanti=false;
+const terbaru=()=>antre.length?antre[antre.length-1]:S;
+const cepat=()=>antre.length>2?6:(ritme>1?2:1)*(S&&S.pl[S.t]&&S.pl[S.t].b?1.5:1),jeda=(ms,min=0)=>tunda(antre.length>2?ms/6:Math.max(min,ms/cepat()));
+function terima(baru){
+  if(!sibuk)return putar(baru);
+  antre.push(baru);if(antre.length>8)antre=[baru]; // ketinggalan jauh: langsung ke keadaan terakhir
 }
-function kabar(s,judul='Kabar'){Suara.main('kartu');$('kabar').hidden=false;$('kabar').firstElementChild.textContent=judul;$('kabar').lastElementChild.textContent=s;clearTimeout(kabT);kabT=setTimeout(()=>$('kabar').hidden=true,4500)}
+async function putar(baru){
+  const lama=S,L=lama&&lama.f!=='lobi'&&baru.v===lama.v+1?G.adegan(baru):[],jalan=L.some(q=>q.j==='jalan'||q.j==='terbang');S=baru;arsip();
+  if(jalan&&!(ritme===3&&baru.pl[baru.mv[0][0]].b)){
+    sibuk=true;kunci();
+    try{for(const q of L){if(!S)break;await ADEGAN[q.j](q,baru)}}finally{sibuk=false}
+  }
+  if(!S)return;
+  if(mauGanti){mauGanti=false;gantiTampilan()}
+  bunyi(lama,baru);tampil();if(S.f==='tamat'&&lama&&lama.f!=='tamat')hasil();
+  if(antre.length)return putar(antre.shift());
+  jadwal();if(rumahan)dengar(rumahan.peers());
+}
+const ku=i=>S&&S.pl[i]&&!S.pl[i].b&&(!online()||S.pl[i].id===aku);
+const ADEGAN={
+  async dadu(q,b){
+    const D=$('dadu'),I=tiga(),i=b.mv[0][0],aku=ku(i),muter=async(n,ms)=>{for(let k=0;k<n;k++){D.innerHTML=mata(1+Math.random()*6|0)+mata(1+Math.random()*6|0);await jeda(ms)}};
+    fase(q.f,`${esc(nm(i))} ngocok dadu`,'Dadu lagi muter');sorot(b.mv[0][1]);Suara.main('kocok',.45);
+    // Kamera cuma pindah ke nampan buat kocokan sendiri. Giliran lain cukup lihat dadu di pojok.
+    if(I&&aku){D.hidden=true;setTimeout(()=>Suara.main('jatuh'),480/cepat());await I.dadu(q.d)}
+    else{if(I)I.dadu(q.d,false);D.hidden=false;D.className=(I?'kecil ':'')+'goyang';await muter(7,75);Suara.main('jatuh')}
+    D.className=I?'kecil':'';D.innerHTML=q.d.map(mata).join('');D.hidden=false;
+  },
+  async jalan(q,b){
+    const I=tiga(),{i,a,z,m,n}=q,arah=m?-1:1,tj=esc(T[z].n),nama=esc(nm(i)),jauh=n>13,ms=I?jauh?130:300:jauh?110:230;
+    const awal=b.mv[0][1]===a&&b.dk.length?`Dadu ${b.dk[0]} + ${b.dk[1]}. `:'',teks=`${awal}${nama} ${m?'mundur':'jalan'} ke ${tj}`;
+    fase(q.f,teks,`Langkah 0 dari ${n}`,0);sorot(a);if(I){I.rute(a,z,m);await jeda(320)}
+    let p=a;for(let k=1;k<=n&&S;k++){p=(p+arah+N)%N;fase(q.f,teks,`Langkah ${k} dari ${n}`,k/n);
+      if(I){I.langkah(i,k,-1);I.fokus(p,arah);await I.lompat(i,p,ms);I.langkah(i,k,p)}else{taruh(i,p,1);lompat(i,(ms-20)/cepat());sorot(p);await jeda(ms)}
+      if(k<n)Suara.main('langkah',k-1)}
+    Suara.main('sampai');await jeda(200);
+  },
+  async terbang(q){
+    const I=tiga(),{i,z}=q;fase(q.f,`${esc(nm(i))} pergi ke ${esc(T[z].n)}`,'Lagi di jalan');Suara.main('terbang');
+    if(I){I.fokus(z);await I.lompat(i,z,750,2.4)}else{sorot(z);lompat(i,450,70);taruh(i,z,1);await jeda(520)}await jeda(120);
+  },
+  async kartu(q,b){
+    const jd=b.cj?'Gotong Royong':'Kabar',i=b.mv[0][0];fase(q.f,`${esc(nm(i))} dapat kartu ${jd}`);kabar(b.cd,jd,0);await jeda(ku(i)?2300:1500,ku(i)?1700:900);
+  },
+  async transaksi(q,b){
+    const w=b.tr[b.tr.length-1][2],i=b.mv[0][0];fase(q.f,`${esc(nm(i))}: ${esc(w)}`,'Saldo diperbarui');saldo();Suara.main(b.tr.some(x=>x[0]===i&&x[1]<0)?'bayar':'beli');await jeda(750,350);
+  }
+};
+// ms=0: kartu giliran, ditutup oleh bersihkan(). Selain itu pesan sistem dengan waktunya sendiri.
+function tutupKartu(){if(!kabT){$('kabar').hidden=true;if(tiga())tiga().segar()}}
+function kabar(s,judul='Kabar',ms=3500){Suara.main('kartu');clearTimeout(kabT);kabT=ms?setTimeout(()=>{kabT=0;tutupKartu()},ms):0;$('kabar').firstElementChild.textContent=judul;$('kabar').lastElementChild.textContent=s;$('kabar').hidden=false;if(tiga())tiga().segar()}
 function arsip(){if(S)simpan('localStorage','jn-papan',S.f==='tamat'?null:{mode,kode,aku,namaku,S})}
 
 /* ---------- aksi ---------- */
@@ -338,22 +310,16 @@ function main(a,g){
 }
 function jalankan(a,g){const n=G.aksi(S,a,g);if(!n)return;terima(n);siar()}
 function siar(){if(online()&&rumahan&&tuan())rumahan.presence({s:S}).catch(()=>{})}
-// Kalau pemain cuma punya satu jalan, giliran lanjut sendiri tanpa tombol
-function otomatis(){
-  if(!S)return null;const P=S.pl[S.t];
-  if(S.f==='akhir')return T.some((_,q)=>G.bisaBangun(S,q)||G.bisaIncar(S,q))?null:'akhiri';
-  if(S.f==='macet')return P.j||P.m>=G.TOL?null:'tunggu';
-  if(S.f==='tawar')return G.sisaBid(S)>0||S.tw.c&&P.m>=S.tw.c?null:'lewat';
-  return null;
-}
 function jadwal(){ // bot jalan otomatis; pemain yang putus digantiin bot setelah 20 detik
   clearTimeout(botT);
   // Tuan rumah yang jalanin; pemain lain cuma ngingetin kalau tuan rumahnya masih pakai versi lama
-  const oto=S&&!sibuk&&otomatis(),orang=oto&&S.pl[G.pelaku(S)];
-  if(oto&&!orang.b&&(tuan()?(!online()||orang.id===aku||lihat[orang.id]):orang.id===aku)){const v=S.v;botT=setTimeout(()=>{if(S&&S.v===v&&!sibuk)tuan()?jalankan(oto):main(oto)},(S.cd?2400:1300)+(tuan()?0:2500));return}
+  const oto=S&&!sibuk&&G.otomatis(S),orang=oto&&S.pl[G.pelaku(S)];
+  if(oto&&!orang.b&&(tuan()?(!online()||orang.id===aku||lihat[orang.id]):orang.id===aku)){const v=S.v;botT=setTimeout(()=>{if(S&&S.v===v&&!sibuk)tuan()?jalankan(oto):main(oto)},700/(ritme>1?2:1)+(tuan()?0:2500));return}
+  // Tawaran opsional: kalau didiemin 7 detik, dilewat. Selama lembar nawar kebuka, nggak dihitung.
+  if(S&&!sibuk&&S.f==='tawar'&&!S.tw.n&&!S.tw.c&&giliranku()){const v=S.v,cek=()=>{if(!S||S.v!==v||sibuk)return;if($('lembar').hidden)main('lewat');else botT=setTimeout(cek,1500)};botT=setTimeout(cek,7000);return}
   if(!S||sibuk||!tuan()||S.f==='lobi'||S.f==='tamat')return;
   const p=S.pl[G.pelaku(S)],v=S.v;if(p.b||online()&&p.id!==aku&&!lihat[p.id])
-    botT=setTimeout(()=>{if(S&&S.v===v&&!sibuk&&tuan()&&(p.b||!lihat[p.id]))jalankan(...G.bot(S))},p.b?850:20000);
+    botT=setTimeout(()=>{if(S&&S.v===v&&!sibuk&&tuan()&&(p.b||!lihat[p.id]))jalankan(...G.bot(S))},p.b?(ritme===3?450:600/cepat()):20000);
 }
 
 /* ---------- online: tuan rumah pegang state, lainnya kirim permintaan lewat presence ---------- */
@@ -391,7 +357,7 @@ async function masuk(k,buat,saved){
     if(!rumahan.connected()||lihat[S.h]){hilang=0;return}
     if(++hilang<5)return; // tuan rumah hilang 10 detik: pemain pertama yang masih ada ambil alih
     const calon=S.pl.find(p=>!p.b&&!p.x&&lihat[p.id]);
-    if(calon&&calon.id===aku){S={...S,h:aku,e:S.e+1,v:S.v+1,mv:[],tr:[],dk:[],cd:'',lg:[...S.lg.slice(-6),`${calon.n} jadi tuan rumah`]};hilang=0;arsip();rumahan.presence({a:null}).catch(()=>{});siar();if(!sibuk)tampil();jadwal()}
+    if(calon&&calon.id===aku){if(antre.length){S=terbaru();antre=[]}S={...S,h:aku,e:S.e+1,v:S.v+1,mv:[],tr:[],dk:[],cd:'',lg:[...S.lg.slice(-6),`${calon.n} jadi tuan rumah`]};hilang=0;arsip();rumahan.presence({a:null}).catch(()=>{});siar();if(!sibuk)tampil();jadwal()}
   },2000);
 }
 function dengar(peers){
@@ -399,7 +365,8 @@ function dengar(peers){
   const l={[aku]:1};let baik=null;
   for(const p of peers){const q=p.presence||{};if(typeof q.id==='string')l[q.id]=1;if(p.sameTab||!q.s)continue;const s=utuhState(bersih(q.s));if(s&&s.h===q.id&&(!baik||s.e>baik.e||s.e===baik.e&&s.v>baik.v))baik=s}
   const beda=peers.some(p=>{const q=p.presence||{};return !p.sameTab&&typeof q.id==='string'&&seri(q.ver)!==seri(VERSI)}),ubah=beda!==bedaVersi||Object.keys(l).sort().join()!==Object.keys(lihat).sort().join();lihat=l;bedaVersi=beda;
-  if(baik&&(!S||baik.e>S.e||baik.e===S.e&&baik.v>S.v)){
+  const kini=terbaru(); // bandingin dengan yang terakhir diterima, bukan yang lagi diputar
+  if(baik&&(!kini||baik.e>kini.e||baik.e===kini.e&&baik.v>kini.v)){
     if(baik.h!==aku)rumahan.presence({s:null,a:null}).catch(()=>{});
     tombolAwal(false);$('pesan').textContent='';terima(baik);return;
   }
@@ -416,7 +383,7 @@ function dengar(peers){
 const namaUnik=(n,pl)=>{let r=n||'Tamu',i=2;while(pl.some(p=>p.n===r))r=(n||'Tamu').slice(0,12)+i++;return r};
 function keluar(){
   clearInterval(ulang);clearTimeout(botT);offs.forEach(f=>f());offs=[];if(rumahan)rumahan.leave().catch(()=>{});
-  rumahan=null;S=null;mode=null;kode='';document.body.className='';$('bawah').hidden=$('dadu').hidden=true;$('info').textContent='';$('bidak').innerHTML='';uang=null;$('ganti').hidden=true;if(tiga()){tiga().state(null);tiga().utuh(true)}
+  rumahan=null;S=null;antre=[];faseKini='';clearTimeout(kabT);kabT=0;tutupKartu();$('nota').replaceChildren();$('laju').hidden=true;mode=null;kode='';document.body.className='';$('bawah').hidden=$('dadu').hidden=true;$('info').textContent='';$('bidak').innerHTML='';uang=null;$('ganti').hidden=true;if(tiga()){tiga().state(null);tiga().utuh(true)}
   T.forEach((t,i)=>{if(!t.p)return;const g=$('k'+i);g.classList.remove('pilih');g.querySelector('.lv').innerHTML='';const c=g.querySelector('.cakram');c.setAttribute('stroke','#07414d');c.setAttribute('stroke-width',2)});
   tombolAwal(false);bukaLayar('awal');tawar();
 }
@@ -439,7 +406,7 @@ function bid(balas){ // lembar buat masang harga
   const r=$('bs'),isi=()=>{$('bh').textContent=fmt(+r.value);$('bk').dataset.g=r.value};r.oninput=isi;$('bm').onclick=()=>{r.value=+r.value-10;isi()};$('bp').onclick=()=>{r.value=+r.value+10;isi()};isi();
 }
 function hasil(){const u=S.pl.map((p,i)=>[p.x?-1:G.harta(S,i),i]).sort((a,b)=>b[0]-a[0]);lembar(`<h2>${esc(nm(u[0][1]))} menang!</h2><table class="tab"><tbody>${u.map(([h,i])=>`<tr><td><span class="kursi">${spr(rupa(i))}<span>${esc(nm(i))}</span></span></td><td>${S.pl[i].x?'bangkrut':fmt(h)}</td></tr>`).join('')}</tbody></table>`)}
-$('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Nawar aset lawan:</b> habis bayar sewa, lo boleh nawar properti yang lo injak. Pemiliknya bisa setuju, nolak, atau minta harga lain. Bot Easy gampang dilobi, WNI minta harga selangit. Nawar kelewat rendah ke Hard dan WNI bikin mereka tersinggung dan harganya naik.</p><p><b>Akhir giliran:</b> kalau nggak ada lagi yang bisa dibangun atau dilengkapi, giliran pindah sendiri.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> lo pilih sendiri aset yang dijual, dibayar 60% dari nilainya. Kalau semua aset dijual tetap nggak cukup, lo bangkrut.</p><p><b>Kemampuan bot:</b> Easy dan Medium main dengan modal yang sama kayak lo. Hard dapat modal ekstra ${fmt(G.BEKAL[3])}. WNI dapat modal ekstra ${fmt(G.BEKAL[4])} dan gaji dobel.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Ketuk petak buat lihat detailnya.</p>`);
+$('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Nawar aset lawan:</b> habis bayar sewa, lo boleh nawar properti yang lo injak. Kalau didiemin 7 detik, otomatis dilewat. Pemiliknya bisa setuju, nolak, atau minta harga lain. Bot Easy gampang dilobi, WNI minta harga selangit. Nawar kelewat rendah ke Hard dan WNI bikin mereka tersinggung dan harganya naik.</p><p><b>Akhir giliran:</b> kalau nggak ada lagi yang bisa dibangun atau dilengkapi, giliran pindah sendiri.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> lo pilih sendiri aset yang dijual, dibayar 60% dari nilainya. Kalau semua aset dijual tetap nggak cukup, lo bangkrut.</p><p><b>Kemampuan bot:</b> Easy dan Medium main dengan modal yang sama kayak lo. Hard dapat modal ekstra ${fmt(G.BEKAL[3])}. WNI dapat modal ekstra ${fmt(G.BEKAL[4])} dan gaji dobel.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Ketuk petak buat lihat detailnya.</p>`);
 
 /* ---------- suara ---------- */
 const ikon=()=>$('suara').classList.toggle('diam',(!Suara.set.e||!Suara.set.s)&&(!Suara.set.m||!Suara.set.v));ikon();
@@ -452,17 +419,19 @@ $('suara').onclick=()=>{const q=Suara.set,baris=(k,v,judul,nyala,nilai)=>`<secti
 const ketuk=t=>$('k'+t).classList.contains('pilih')&&S.f!=='utang'?main(S.f,t):kartu(t);
 function mode2D(pesan){if(window.Iso&&Iso.x){Iso.x.tampil(false);Iso.aktif=false}$('gulir').style.visibility='';$('ganti').textContent='Tampilan 3D';if(S&&!sibuk)tampil();else if(!S)$('dadu').hidden=true;ukur();sorot(petakKini(),false);if(pesan)kabar(pesan,'Tampilan')}
 // Area tombol dan dadu di atas papan yang nggak boleh ketutup label
-function rintangan(){const o=$('layar').getBoundingClientRect();return['ganti','dadu','nota'].filter(i=>!$(i).hidden&&$(i).firstChild).map(i=>{const r=$(i).getBoundingClientRect();return[r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top]})}
+function rintangan(){const o=$('layar').getBoundingClientRect();return['ganti','laju','dadu','nota','kabar'].filter(i=>!$(i).hidden&&$(i).firstChild).map(i=>{const r=$(i).getBoundingClientRect();return[r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top]})}
 async function mode3D(){
   $('ganti').textContent='Nyiapin 3D...';$('ganti').disabled=true;
   try{
-    const x=await Iso.siap({T,REG,WARNA,WARNAI,XY,KOTAK,PULAU,X,Y,fmt,lembut:tenang,layar:$('layar'),ketuk,lengkap:G.lengkap,rupa,rintangan,gagal:p=>{simpan('localStorage','jn-tampil','2d');mode2D(p)}});
+    const x=await Iso.siap({T,REG,WARNA,WARNAI,XY,KOTAK,PULAU,X,Y,fmt,lembut:tenang,layar:$('layar'),ketuk,lengkap:G.lengkap,rupa,laju:cepat,rintangan,gagal:p=>{simpan('localStorage','jn-tampil','2d');mode2D(p)}});
     while(sibuk)await tunda(120);
     Iso.aktif=true;$('gulir').style.visibility='hidden';$('ganti').textContent='Tampilan 2D';x.state(null);x.tampil(true);if(S)tampil();else x.utuh(true);
   }catch(e){mode2D(S?'Tampilan 3D nggak bisa dibuka di browser ini.':'')}
   $('ganti').disabled=false;
 }
-$('ganti').onclick=()=>{if(sibuk)return kabar('Tunggu bidaknya berhenti dulu.','Tampilan');const ke3=!tiga();simpan('localStorage','jn-tampil',ke3?'3d':'2d');ke3?mode3D():mode2D()};
+function gantiTampilan(){const ke3=!tiga();simpan('localStorage','jn-tampil',ke3?'3d':'2d');ke3?mode3D():mode2D()}
+$('ganti').onclick=()=>{if(sibuk){mauGanti=!mauGanti;$('ganti').textContent=mauGanti?'Sebentar...':tiga()?'Tampilan 2D':'Tampilan 3D'}else gantiTampilan()};
+$('laju').onclick=()=>{ritme=ritme%3+1;simpan('localStorage','jn-laju',ritme);$('laju').textContent=['','1x','2x','Kilat'][ritme];kabar(['','Kecepatan normal.','Animasi dua kali lebih cepat.','Giliran bot langsung selesai, animasi lo 2x.'][ritme],'Kecepatan',1600)};
 $('ganti').textContent='Tampilan 3D';
 
 /* ---------- tombol ---------- */
