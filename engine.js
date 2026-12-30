@@ -53,7 +53,8 @@
     { t: 'Bank sampah kampung untung besar. Dapat 80 jt.', m: 80 }
   ];
   const rnd = n => Math.floor(Math.random() * n), r5 = n => Math.round(n / 5) * 5;
-  const mk = (id, n, b) => ({ id, n, b: b | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0 });
+  // w = nomor bidak (0..5), nempel di pemain, bukan di urutan main
+  const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0 });
   const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: max || 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [] });
   const milik = (S, i) => T.map((_, t) => t).filter(t => S.o[t] === i);
   const lengkap = (S, t) => !!T[t].r && S.o[t] >= 0 && T.every((x, j) => x.r !== T[t].r || S.o[j] === S.o[t]);
