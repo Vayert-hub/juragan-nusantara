@@ -113,7 +113,7 @@ let tw=[],kotor=true,bay=true,hidup=false,utuh=true,cubit=1,bebas=null,tuju=[0,0
 const gerak=(ms,f)=>new Promise(r=>{if(lembut()&&ms>300)ms=300;tw.push({a:now(),ms,f,r});kotor=true});
 const jalurB=(i,k=0,n=1)=>{const[x,z]=pus(i),{n:a,ps}=TP[i];if(ps){const q=n<2?0:.17;return[x+.35+(k%2?q:-q),z+.35+((k/2|0)%2?-q:q)-(k>3?.34:0)]}if(n<2)return[x+a[0]*.35,z+a[1]*.35];const u=(k%2?1:-1)*.2,v=.45-(k/2|0)*.3;return[x+a[0]*v+a[1]*u,z+a[1]*v+a[0]*u]};
 const arahB=i=>[0,-Math.PI/2,Math.PI,Math.PI/2][i%9===0?(sisi(i)+0)%4:sisi(i)];
-const BD=[];function bidak(i){if(!BD[i]){const g=new H.Group();pakai(gabung(BIDAK[i%6](WARNA[i%6])),g);sc.add(g);BD[i]={g,t:-1}}return BD[i]}
+const BD=[];function bidak(i){const w=D.rupa(i);if(BD[i]&&BD[i].w!==w){sc.remove(BD[i].g);BD[i]=null}if(!BD[i]){const g=new H.Group();pakai(gabung(BIDAK[w](WARNA[w])),g);sc.add(g);BD[i]={g,t:-1,w}}return BD[i]}
 function taruh(i,t,k=0,n=1){const b=bidak(i),[x,z]=jalurB(t,k,n);b.g.visible=true;b.g.position.set(x,ATAS+.02,z);b.g.rotation.y=arahB(t);b.g.scale.setScalar(n>1?.82:1.1);b.t=t;kotor=bay=true}
 function putar(a,b,u){let d=(b-a)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return a+d*u}
 function lompat(i,t,ms,tinggi=.55){const g=bidak(i).g,a=[g.position.x,g.position.z],b=jalurB(t),r0=g.rotation.y,r1=arahB(t);BD[i].t=t;tuju=b;bebas=null;return gerak(ms,u=>{const q=J(.1,.86,u),d=J(.86,1,u);g.position.set(lerp(a[0],b[0],q),ATAS+.02+4*q*(1-q)*tinggi,lerp(a[1],b[1],q));g.rotation.y=putar(r0,r1,E3(q));const s=1-.18*Math.sin(Math.PI*d);g.scale.set(1.1/Math.sqrt(s),1.1*s,1.1/Math.sqrt(s));bay=true})}
@@ -126,7 +126,7 @@ function label(){LB.forEach(l=>{l.e.classList.toggle('kini',l.i===kini);l.e.clas
 function state(S,o={}){const awal=!S||mulaiT!==S.pl.length+S.pl.map(p=>p.id).join();mulaiT=S?S.pl.length+S.pl.map(p=>p.id).join():0;
  // Petak yang dibeli cuma dapat bingkai dan pin. Bangunan baru muncul kalau komplek lengkap,
  // kecuali rumah yang sudah berdiri lalu petaknya pindah tangan: tetap tampil karena sewanya masih ikut rumah itu.
- PT.forEach((p,i)=>{const ow=S?S.o[i]:-1,l=S?S.l[i]:0,r=T[i].r,gb=S&&r&&D.lengkap(S,i)?1:0,pin=ow>=0&&!gb&&!l?1:0;
+ PT.forEach((p,i)=>{const pm=S?S.o[i]:-1,ow=pm>=0?D.rupa(pm):-1,l=S?S.l[i]:0,r=T[i].r,gb=S&&r&&D.lengkap(S,i)?1:0,pin=ow>=0&&!gb&&!l?1:0;
   if(p.o!==ow||p.pin!==pin){if(p.pita)TG[i].remove(p.pita);p.pita=null;if(ow>=0){const m=p.pita=pakai(milikGeo(ow%6,pin),TG[i]),y=ATAS-.005;m.position.y=y;if(!awal&&p.o!==ow)gerak(350,u=>{m.position.y=y+(1-u)*(1-u)*.4;bay=true})}if(p.o!==ow){const e=LB[i].b;e.textContent=T[i].n;if(ow>=0){const c=document.createElement('i');c.style.setProperty('--o',WARNA[ow%6]);e.prepend(c)}LB[i].w=0}p.o=ow;p.pin=pin}
   if(p.l!==l||p.g!==gb){const naik=l>p.l,baruG=gb>p.g;p.b.forEach(m=>{TG[i].remove(m);BANG.delete(m)});p.b=[];const sx=TP[i].n[0]?-1:1,pasang=(g,x,z,sk,jatuh)=>{const m=bangun3(g,TG[i]);m.position.set(x*sx,ATAS+.01,z);m.scale.setScalar(sk);p.b.push(m);if(jatuh&&!awal)gerak(520,u=>{const q=Math.min(1,u/.7),d=J(.7,1,u),s=1-.2*Math.sin(Math.PI*d);m.position.y=ATAS+.01+(1-q*q)*1.1;m.scale.set(sk/Math.sqrt(s),sk*s,sk/Math.sqrt(s));bay=true})};
    const inti=TENGAH[r]===i;if(gb)pasang(landmarkGeo(r),l?-.12:0,-.3,inti?.92:l?.55:.66,baruG);
