@@ -54,7 +54,7 @@
   ];
   const rnd = n => Math.floor(Math.random() * n), r5 = n => Math.round(n / 5) * 5;
   const mk = (id, n, b) => ({ id, n, b: b | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0 });
-  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: max || 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, mv: [], cd: '', cj: 0, lg: [] });
+  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: max || 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [] });
   const milik = (S, i) => T.map((_, t) => t).filter(t => S.o[t] === i);
   const lengkap = (S, t) => !!T[t].r && S.o[t] >= 0 && T.every((x, j) => x.r !== T[t].r || S.o[j] === S.o[t]);
   const nilai = (t, l) => T[t].p * (1 + l * .5);
@@ -74,31 +74,33 @@
   const log = (S, s) => { S.lg.push(s); if (S.lg.length > 7) S.lg.shift(); };
   const hidup = S => S.pl.filter(p => !p.x).length;
 
+  // Satu-satunya pintu perubahan saldo. S.tr mencatat [pemain, jumlah, alasan] buat ditampilkan apa adanya.
+  const kas = (S, i, n, w) => { if (!n) return; S.pl[i].m += n; S.tr.push([i, n, w]); };
   function lepas(S, t) { S.o[t] = -1; S.l[t] = 0; if (S.fs === t) S.fs = -1; }
   // Pemain yang lagi jalan dan masih sanggup nutup utang boleh milih sendiri aset yang dijual
-  function bayar(S, i, n, ke) {
+  function bayar(S, i, n, ke, w) {
     const P = S.pl[i];
     if (n > 0 && i === S.t && !P.x && (S.ut.length || P.m < n)) {
       const total = S.ut.reduce((a, u) => a + u[0], n);
-      if (P.m + milik(S, i).reduce((a, t) => a + jual(S, t), 0) >= total) { S.ut.push([n, ke]); return; }
-      const u = S.ut; S.ut = []; u.forEach(([a, b]) => tagih(S, i, a, b));
+      if (P.m + milik(S, i).reduce((a, t) => a + jual(S, t), 0) >= total) { S.ut.push([n, ke, w]); return; }
+      const u = S.ut; S.ut = []; u.forEach(([a, b, c]) => tagih(S, i, a, b, c));
     }
-    tagih(S, i, n, ke);
+    tagih(S, i, n, ke, w);
   }
   function lunasi(S) {
     const P = S.pl[S.t];
-    while (S.ut.length && P.m >= S.ut[0][0]) { const [n, ke] = S.ut.shift(); tagih(S, S.t, n, ke); }
+    while (S.ut.length && P.m >= S.ut[0][0]) { const [n, ke, w] = S.ut.shift(); tagih(S, S.t, n, ke, w); }
     if (!S.ut.length) { S.f = 'akhir'; bukaTawar(S); }
   }
-  function tagih(S, i, n, ke) {
+  function tagih(S, i, n, ke, w) {
     const P = S.pl[i];
     while (P.m < n) {
       const a = milik(S, i).sort((x, y) => nilai(x, S.l[x]) - nilai(y, S.l[y]))[0];
       if (a === undefined) break;
-      P.m += jual(S, a); log(S, `${P.n} terpaksa jual ${T[a].n}`); lepas(S, a);
+      kas(S, i, jual(S, a), 'Jual ' + T[a].n); log(S, `${P.n} terpaksa jual ${T[a].n}`); lepas(S, a);
     }
-    const b = Math.min(P.m, n); P.m -= b;
-    if (ke >= 0) S.pl[ke].m += b; else S.ks += b;
+    const b = Math.min(P.m, n); kas(S, i, -b, w);
+    if (ke >= 0) kas(S, ke, b, w); else S.ks += b;
     if (b < n) { P.x = 1; log(S, `${P.n} bangkrut`); }
   }
   function pindah(S, i, ke, cara) {
@@ -106,7 +108,7 @@
   }
   function jalan(S, i, n) {
     const P = S.pl[i], raw = P.p + n;
-    if (raw >= N) { const gj = P.b === WNI ? GAJI * 2 : GAJI; P.m += gj; log(S, `${P.n} lewat Titik Nol, dapat ${fmt(gj)}`); }
+    if (raw >= N) { const gj = P.b === WNI ? GAJI * 2 : GAJI; kas(S, i, gj, 'Lewat Titik Nol'); log(S, `${P.n} lewat Titik Nol, dapat ${fmt(gj)}`); }
     pindah(S, i, (raw + N) % N, n < 0 ? 'mundur' : 'jalan'); mendarat(S, i);
   }
   function mendarat(S, i) {
@@ -115,24 +117,24 @@
       const o = S.o[t];
       if (o < 0) { if (P.m >= x.p) S.f = 'beli'; }
       else if (o !== i) {
-        const s = sewa(S, t); log(S, `${P.n} bayar sewa ${x.n} ${fmt(s)} ke ${S.pl[o].n}`); bayar(S, i, s, o);
+        const s = sewa(S, t); log(S, `${P.n} bayar sewa ${x.n} ${fmt(s)} ke ${S.pl[o].n}`); bayar(S, i, s, o, 'Sewa ' + x.n);
         if (!P.x && !S.ut.length) bukaTawar(S);
       }
       else if (x.k === 'simpul' && milik(S, i).filter(q => T[q].k === 'simpul').length > 1) S.f = 'loncat';
     } else if (x.k === 'macet') { P.k = 1; log(S, `${P.n} kejebak macet`); }
     else if (x.k === 'terbang') S.f = 'terbang';
-    else if (x.k === 'festival') { if (milik(S, i).some(q => T[q].r)) S.f = 'festival'; else { P.m += 80; log(S, `${P.n} jualan di pasar malam, dapat ${fmt(80)}`); } }
-    else if (x.k === 'oleh') { const n = Math.max(40, r5(P.m * .1)); log(S, `${P.n} borong oleh-oleh ${fmt(n)}`); bayar(S, i, n, -1); }
+    else if (x.k === 'festival') { if (milik(S, i).some(q => T[q].r)) S.f = 'festival'; else { kas(S, i, 80, 'Pasar Malam'); log(S, `${P.n} jualan di pasar malam, dapat ${fmt(80)}`); } }
+    else if (x.k === 'oleh') { const n = Math.max(40, r5(P.m * .1)); log(S, `${P.n} borong oleh-oleh ${fmt(n)}`); bayar(S, i, n, -1, 'Oleh-oleh'); }
     else if (x.k === 'kabar' || x.k === 'gotong') {
-      const D = x.k === 'kabar' ? KABAR : GOTONG, k = D[rnd(D.length)]; S.cd = k.t; S.cj = x.k === 'kabar' ? 0 : 1;
-      if (k.ks) { log(S, `${P.n} ambil kas ${fmt(S.ks)}`); P.m += S.ks; S.ks = 0; }
-      if (k.sm) S.pl.forEach((q, j) => { if (!q.x) bayar(S, j, k.sm, -1); });
+      const D = x.k === 'kabar' ? KABAR : GOTONG, k = D[rnd(D.length)]; S.cd = k.t; S.cj = x.k === 'kabar' ? 0 : 1; const w = x.n;
+      if (k.ks) { log(S, `${P.n} ambil kas ${fmt(S.ks)}`); kas(S, i, S.ks, 'Isi kas'); S.ks = 0; }
+      if (k.sm) S.pl.forEach((q, j) => { if (!q.x) bayar(S, j, k.sm, -1, 'Iuran'); });
       if (k.j) P.j++;
       if (k.mc) { P.k = 1; pindah(S, i, MACET, 'terbang'); log(S, `${P.n} kejebak macet`); }
-      if (k.m > 0) P.m += k.m;
-      if (k.m < 0) bayar(S, i, -k.m, -1);
-      if (k.e) S.pl.forEach((_, j) => { if (j !== i && !S.pl[j].x && !P.x) k.e > 0 ? bayar(S, j, k.e, i) : bayar(S, i, -k.e, j); });
-      if (k.r) bayar(S, i, k.r * milik(S, i).reduce((a, q) => a + S.l[q], 0), -1);
+      if (k.m > 0) kas(S, i, k.m, w);
+      if (k.m < 0) bayar(S, i, -k.m, -1, w);
+      if (k.e) S.pl.forEach((_, j) => { if (j !== i && !S.pl[j].x && !P.x) k.e > 0 ? bayar(S, j, k.e, i, w) : bayar(S, i, -k.e, j, w); });
+      if (k.r) bayar(S, i, k.r * milik(S, i).reduce((a, q) => a + S.l[q], 0), -1, w);
       if (k.s) jalan(S, i, k.s);
       if (k.g !== undefined) jalan(S, i, (k.g - P.p + N) % N || N);
     }
@@ -152,7 +154,7 @@
   }
   const sisaBid = S => S.tw ? MAKSBID[S.pl[S.o[S.pl[S.t].p]].b] - S.tw.n : 0;
   function jadi(S, h) {
-    const P = S.pl[S.t], t = P.p, O = S.pl[S.o[t]]; P.m -= h; O.m += h; S.o[t] = S.t; S.f = 'akhir'; S.tw = null; log(S, `${O.n} jual ${T[t].n} ke ${P.n} ${fmt(h)}`);
+    const P = S.pl[S.t], t = P.p, o = S.o[t], O = S.pl[o]; kas(S, S.t, -h, 'Beli ' + T[t].n); kas(S, o, h, 'Jual ' + T[t].n); S.o[t] = S.t; S.f = 'akhir'; S.tw = null; log(S, `${O.n} jual ${T[t].n} ke ${P.n} ${fmt(h)}`);
   }
   function ajukan(S, h) {
     const P = S.pl[S.t], t = P.p, O = S.pl[S.o[t]], w = S.tw; w.n++; w.h = h; w.c = 0; log(S, `${P.n} nawar ${T[t].n} ${fmt(h)}`);
@@ -176,18 +178,18 @@
     S.f = S.pl[S.t].k ? 'macet' : 'kocok';
   }
   // Balikin state baru, atau null kalau aksinya nggak sah.
-  const salin = S => ({ ...S, pl: S.pl.map(p => ({ ...p })), o: S.o.slice(), l: S.l.slice(), d: S.d.slice(), ut: S.ut.map(u => u.slice()), tw: S.tw && { ...S.tw }, mv: [], lg: S.lg.slice() });
+  const salin = S => ({ ...S, pl: S.pl.map(p => ({ ...p })), o: S.o.slice(), l: S.l.slice(), d: S.d.slice(), ut: S.ut.map(u => u.slice()), tw: S.tw && { ...S.tw }, mv: [], tr: [], dk: [], lg: S.lg.slice() });
   const aksi = (S, a, arg) => laku(salin(S), a, arg);
   function laku(S, a, arg) { // mengubah S langsung, dipakai juga oleh simulasi bot
-    const i = S.t, P = S.pl[i]; S.mv = []; S.cd = '';
+    const i = S.t, P = S.pl[i]; S.mv = []; S.tr = []; S.dk = []; S.cd = '';
     const t = Number.isInteger(arg) && arg >= 0 && arg < N ? arg : -1, sini = P && P.p, uang = Number.isInteger(arg) && arg > 0 && arg <= 1e6 ? arg : 0;
     if (a === 'mulai' && S.f === 'lobi' && S.pl.length > 1) { S.f = 'kocok'; S.pl.forEach((q, j) => q.m += j * SUSUL + BEKAL[q.b]); log(S, 'Permainan dimulai'); }
-    else if (a === 'kocok' && S.f === 'kocok') { S.d = [1 + rnd(6), 1 + rnd(6)]; jalan(S, i, S.d[0] + S.d[1]); }
-    else if (a === 'tol' && S.f === 'macet' && P.m >= TOL) { P.m -= TOL; S.ks += TOL; P.k = 0; S.f = 'kocok'; log(S, `${P.n} lewat tol`); }
+    else if (a === 'kocok' && S.f === 'kocok') { S.d = [1 + rnd(6), 1 + rnd(6)]; S.dk = S.d.slice(); jalan(S, i, S.d[0] + S.d[1]); }
+    else if (a === 'tol' && S.f === 'macet' && P.m >= TOL) { kas(S, i, -TOL, 'Tol'); S.ks += TOL; P.k = 0; S.f = 'kocok'; log(S, `${P.n} lewat tol`); }
     else if (a === 'tikus' && S.f === 'macet' && P.j > 0) { P.j--; P.k = 0; S.f = 'kocok'; log(S, `${P.n} lolos lewat jalan tikus`); }
     else if (a === 'loncat' && S.f === 'loncat' && t >= 0 && t !== sini && S.o[t] === i && T[t].k === 'simpul') { pindah(S, i, t, 'terbang'); S.f = 'akhir'; log(S, `${P.n} loncat ke ${T[t].n}`); }
     else if (a === 'tunggu' && S.f === 'macet') { P.k = 0; log(S, `${P.n} nunggu macet reda`); S.d = [0, 0]; lanjut(S); }
-    else if (a === 'beli' && S.f === 'beli' && P.m >= T[sini].p) { P.m -= T[sini].p; S.o[sini] = i; S.f = 'akhir'; log(S, `${P.n} beli ${T[sini].n}`); }
+    else if (a === 'beli' && S.f === 'beli' && P.m >= T[sini].p) { kas(S, i, -T[sini].p, 'Beli ' + T[sini].n); S.o[sini] = i; S.f = 'akhir'; log(S, `${P.n} beli ${T[sini].n}`); }
     else if (a === 'tawar' && S.f === 'tawar' && sisaBid(S) > 0 && uang && uang <= P.m) ajukan(S, uang);
     else if (a === 'setuju' && S.f === 'tawar' && S.tw.c > 0 && P.m >= S.tw.c) jadi(S, S.tw.c);
     else if (a === 'setuju' && S.f === 'jawab') jadi(S, S.tw.h);
@@ -196,9 +198,9 @@
     else if (a === 'lewat' && ['beli', 'tawar', 'festival', 'terbang', 'loncat'].includes(S.f)) S.f = 'akhir';
     else if (a === 'terbang' && S.f === 'terbang' && t >= 0 && T[t].k === 'kota') { log(S, `${P.n} terbang ke ${T[t].n}`); pindah(S, i, t, 'terbang'); mendarat(S, i); }
     else if (a === 'festival' && S.f === 'festival' && t >= 0 && S.o[t] === i && T[t].r) { S.fs = t; S.f = 'akhir'; log(S, `Pasar malam digelar di ${T[t].n}, sewa dobel`); }
-    else if (a === 'bangun' && ['kocok', 'akhir'].includes(S.f) && t >= 0 && bisaBangun(S, t)) { P.m -= biaya(t); S.l[t]++; S.bl++; log(S, `${P.n} bangun ${LV[S.l[t]]} di ${T[t].n}`); }
-    else if (a === 'incar' && ['kocok', 'akhir'].includes(S.f) && t >= 0 && bisaIncar(S, t)) { P.m -= hargaIncar(t); S.o[t] = i; log(S, `${P.n} beli ${T[t].n}, komplek ${REG[T[t].r].n} lengkap`); }
-    else if (a === 'jual' && ['kocok', 'akhir', 'utang'].includes(S.f) && t >= 0 && S.o[t] === i) { P.m += jual(S, t); log(S, `${P.n} jual ${T[t].n}`); lepas(S, t); if (S.f === 'utang') lunasi(S); }
+    else if (a === 'bangun' && ['kocok', 'akhir'].includes(S.f) && t >= 0 && bisaBangun(S, t)) { kas(S, i, -biaya(t), 'Bangun di ' + T[t].n); S.l[t]++; S.bl++; log(S, `${P.n} bangun ${LV[S.l[t]]} di ${T[t].n}`); }
+    else if (a === 'incar' && ['kocok', 'akhir'].includes(S.f) && t >= 0 && bisaIncar(S, t)) { kas(S, i, -hargaIncar(t), 'Beli ' + T[t].n); S.o[t] = i; log(S, `${P.n} beli ${T[t].n}, komplek ${REG[T[t].r].n} lengkap`); }
+    else if (a === 'jual' && ['kocok', 'akhir', 'utang'].includes(S.f) && t >= 0 && S.o[t] === i) { kas(S, i, jual(S, t), 'Jual ' + T[t].n); log(S, `${P.n} jual ${T[t].n}`); lepas(S, t); if (S.f === 'utang') lunasi(S); }
     else if (a === 'akhiri' && S.f === 'akhir') lanjut(S);
     else return null;
     if (S.ut.length && S.f !== 'tamat') S.f = 'utang';
