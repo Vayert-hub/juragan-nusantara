@@ -259,6 +259,7 @@ function tampil(){
   else if(S.f==='festival')k='Pilih kota lo buat pasar malam. Sewanya jadi dobel.';
   else if(S.f==='loncat')k='Ini simpul lo. Mau loncat ke simpul lo yang lain?';
   else{k=bangun.length?`Komplek lengkap! Bisa bangun ${G.MAKS-S.bl} kali lagi giliran ini.`:'Giliran beres.';b=[['akhiri','Akhiri giliran',1]];if(incar.length)k='Kurang satu kota lagi buat komplek lengkap. Bisa lo beli sekarang.';if(bangun.length)b.unshift(['pbangun','Bangun']);if(incar.length)b.unshift(['pincar','Lengkapi'])}
+  if(S.f!=='tamat'&&giliranku()&&otomatis()){const lagi=S.f==='akhir'&&!P.k&&S.d[0]&&S.d[0]===S.d[1]&&S.dd<2;if(S.f==='akhir')k=lagi?'Dadu kembar, jalan lagi!':'Giliran beres.';b=[['oto',lagi?'Siap-siap kocok lagi':'Lanjut otomatis',0,1]]}
   $('kata').innerHTML=k+`<small>${esc(S.lg.slice(-2).reverse().join(' · '))}</small>`;
   const daftar=!giliranku()?[]:S.f==='terbang'?T.map((_,i)=>i).filter(i=>T[i].r):S.f==='festival'?G.milik(S,S.t).filter(i=>T[i].r):S.f==='loncat'?G.milik(S,S.t).filter(i=>T[i].k==='simpul'&&i!==t):S.f==='utang'?G.milik(S,S.t).sort((a,b)=>G.jual(S,a)-G.jual(S,b)):[];
   $('tombol').innerHTML=daftar.length?`<div class="chips">${S.f!=='festival'&&S.f!=='utang'?'<button data-a="lewat">Nggak jadi</button>':''}${daftar.map(i=>`<button data-a="${S.f==='utang'?'jual':S.f}" data-g="${i}">${T[i].n}${S.f==='utang'?(S.l[i]?', '+LV[S.l[i]]:'')+' +'+fmt(G.jual(S,i)):S.f==='terbang'?S.o[i]<0?' '+fmt(T[i].p):S.o[i]===S.t?' (punya lo)':' (sewa '+fmt(G.sewa(S,i))+')':''}</button>`).join('')}</div>`
@@ -327,8 +328,20 @@ function main(a,g){
 }
 function jalankan(a,g){const n=G.aksi(S,a,g);if(!n)return;terima(n);siar()}
 function siar(){if(online()&&rumahan&&tuan())rumahan.presence({s:S}).catch(()=>{})}
+// Kalau pemain cuma punya satu jalan, giliran lanjut sendiri tanpa tombol
+function otomatis(){
+  if(!S)return null;const P=S.pl[S.t];
+  if(S.f==='akhir')return T.some((_,q)=>G.bisaBangun(S,q)||G.bisaIncar(S,q))?null:'akhiri';
+  if(S.f==='macet')return P.j||P.m>=G.TOL?null:'tunggu';
+  if(S.f==='tawar')return G.sisaBid(S)>0||S.tw.c&&P.m>=S.tw.c?null:'lewat';
+  return null;
+}
 function jadwal(){ // bot jalan otomatis; pemain yang putus digantiin bot setelah 20 detik
-  clearTimeout(botT);if(!S||sibuk||!tuan()||S.f==='lobi'||S.f==='tamat')return;
+  clearTimeout(botT);
+  // Tuan rumah yang jalanin; pemain lain cuma ngingetin kalau tuan rumahnya masih pakai versi lama
+  const oto=S&&!sibuk&&otomatis(),orang=oto&&S.pl[G.pelaku(S)];
+  if(oto&&!orang.b&&(tuan()?(!online()||orang.id===aku||lihat[orang.id]):orang.id===aku)){const v=S.v;botT=setTimeout(()=>{if(S&&S.v===v&&!sibuk)tuan()?jalankan(oto):main(oto)},(S.cd?2400:1300)+(tuan()?0:2500));return}
+  if(!S||sibuk||!tuan()||S.f==='lobi'||S.f==='tamat')return;
   const p=S.pl[G.pelaku(S)],v=S.v;if(p.b||online()&&p.id!==aku&&!lihat[p.id])
     botT=setTimeout(()=>{if(S&&S.v===v&&!sibuk&&tuan()&&(p.b||!lihat[p.id]))jalankan(...G.bot(S))},p.b?850:20000);
 }
@@ -416,7 +429,7 @@ function bid(balas){ // lembar buat masang harga
   const r=$('bs'),isi=()=>{$('bh').textContent=fmt(+r.value);$('bk').dataset.g=r.value};r.oninput=isi;$('bm').onclick=()=>{r.value=+r.value-10;isi()};$('bp').onclick=()=>{r.value=+r.value+10;isi()};isi();
 }
 function hasil(){const u=S.pl.map((p,i)=>[p.x?-1:G.harta(S,i),i]).sort((a,b)=>b[0]-a[0]);lembar(`<h2>${esc(nm(u[0][1]))} menang!</h2><table class="tab"><tbody>${u.map(([h,i])=>`<tr><td><span class="kursi">${spr(i)}<span>${esc(nm(i))}</span></span></td><td>${S.pl[i].x?'bangkrut':fmt(h)}</td></tr>`).join('')}</tbody></table>`)}
-$('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Nawar aset lawan:</b> habis bayar sewa, lo boleh nawar properti yang lo injak. Pemiliknya bisa setuju, nolak, atau minta harga lain. Bot Easy gampang dilobi, WNI minta harga selangit. Nawar kelewat rendah ke Hard dan WNI bikin mereka tersinggung dan harganya naik.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> lo pilih sendiri aset yang dijual, dibayar 60% dari nilainya. Kalau semua aset dijual tetap nggak cukup, lo bangkrut.</p><p><b>Kemampuan bot:</b> Easy dan Medium main dengan modal yang sama kayak lo. Hard dapat modal ekstra ${fmt(G.BEKAL[3])}. WNI dapat modal ekstra ${fmt(G.BEKAL[4])} dan gaji dobel.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Ketuk petak buat lihat detailnya.</p>`);
+$('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Nawar aset lawan:</b> habis bayar sewa, lo boleh nawar properti yang lo injak. Pemiliknya bisa setuju, nolak, atau minta harga lain. Bot Easy gampang dilobi, WNI minta harga selangit. Nawar kelewat rendah ke Hard dan WNI bikin mereka tersinggung dan harganya naik.</p><p><b>Akhir giliran:</b> kalau nggak ada lagi yang bisa dibangun atau dilengkapi, giliran pindah sendiri.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> lo pilih sendiri aset yang dijual, dibayar 60% dari nilainya. Kalau semua aset dijual tetap nggak cukup, lo bangkrut.</p><p><b>Kemampuan bot:</b> Easy dan Medium main dengan modal yang sama kayak lo. Hard dapat modal ekstra ${fmt(G.BEKAL[3])}. WNI dapat modal ekstra ${fmt(G.BEKAL[4])} dan gaji dobel.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Ketuk petak buat lihat detailnya.</p>`);
 
 /* ---------- suara ---------- */
 const ikon=()=>$('suara').classList.toggle('diam',(!Suara.set.e||!Suara.set.s)&&(!Suara.set.m||!Suara.set.v));ikon();
