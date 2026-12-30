@@ -20,12 +20,12 @@
 <meta name="theme-color" content="#07414d">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=66d13077">
-<script src="engine.js?v=e448a024"></script>
+<link rel="stylesheet" href="gaya.css?v=a8c392dd">
+<script src="engine.js?v=e1535f09"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="online.js?v=398d72b6"></script>
 <script src="suara.js?v=f0f115dd"></script>
-<script src="iso.js?v=bc99a89e"></script>
+<script src="iso.js?v=e8ebfe77"></script>
 </head>
 <body>
 <header id="atas"><h1>Juragan Nusantara</h1><span id="info"></span><button id="zoom">Papan utuh</button><button id="aturan">Aturan</button><button id="suara" aria-label="Pengaturan suara"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path d="M16 8.500q3 3.500 0 7M18.500 5.500q5.500 6.500 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="bisu" d="M3 3l18 18" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/></svg></button></header>
@@ -139,7 +139,7 @@ $('peta').innerHTML=`<defs><linearGradient id="air" x2="0" y2="1"><stop stop-col
 const mata=n=>`<svg viewBox="0 0 50 54"><rect y="4" width="50" height="50" rx="11" fill="#07414d"/><rect width="50" height="50" rx="11" fill="#fff"/>${[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n].map(q=>`<circle cx="${12+q%3*13}" cy="${12+(q/3|0)*13}" r="4.8" fill="#c2321a"/>`).join('')}</svg>`;
 
 // Naikkan angka ketiga buat perbaikan bug, kedua buat fitur baru, pertama kalau nggak bisa main bareng versi lama
-const VERSI='1.1.0',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
+const VERSI='1.1.1',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
 /* ---------- keadaan ---------- */
 let S=null,mode=null,sibuk=false,skala=1,utuh=false,room=null,rumahan=null,kode='',lihat={},botT=0,kabT=0,offs=[],ulang=0,namaku='';
 let aku=simpan('sessionStorage','jn-id')||simpan('sessionStorage','jn-id',acak())||acak();
@@ -153,7 +153,7 @@ const SISI=1040;
 function ukur(){const g=$('gulir'),w=g.clientWidth,h=g.clientHeight;if(!w)return;skala=utuh?Math.min(w,h)/SISI:Math.max(h/SISI,w<760?.85:1);const s=$('peta').style;s.width=s.height=SISI*skala+'px';s.marginTop=Math.max(0,(h-SISI*skala)/2)+'px'}
 const tiga=()=>window.Iso&&Iso.aktif?Iso.x:null;
 function sorot(t,mulus=true){if(tiga())return tiga().sorot(t);const g=$('gulir');g.scrollTo({left:(XY[t][0]+20)*skala-g.clientWidth/2,top:(XY[t][1]+20)*skala-g.clientHeight/2,behavior:mulus&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'})}
-const ro=new ResizeObserver(()=>{ukur();sorot(petakKini(),false)});ro.observe($('gulir'));
+const ro=new ResizeObserver(()=>{ukur();if(!sibuk)sorot(petakKini(),false);else if(tiga())tiga().segar()});ro.observe($('gulir'));
 $('zoom').onclick=()=>{utuh=!utuh;$('zoom').textContent=utuh?'Dekatkan':'Papan utuh';if(tiga())tiga().utuh(utuh);ukur();sorot(petakKini(),false)};
 
 /* ---------- tampilan ---------- */
@@ -207,7 +207,7 @@ function tampil(){
   else if(S.f==='loncat')k='Ini simpul lo. Mau loncat ke simpul lo yang lain?';
   else{k=bangun.length?`Komplek lengkap! Bisa bangun ${G.MAKS-S.bl} kali lagi giliran ini.`:'Giliran beres.';b=[['akhiri','Akhiri giliran',1]];if(incar.length)k='Kurang satu kota lagi buat komplek lengkap. Bisa lo beli sekarang.';if(bangun.length)b.unshift(['pbangun','Bangun']);if(incar.length)b.unshift(['pincar','Lengkapi'])}
   const oto=S.f!=='tamat'&&giliranku()&&G.otomatis(S);if(oto){const lagi=G.kembar(S);if(S.f==='akhir')k=lagi?'Dadu kembar, jalan lagi!':'Giliran beres.';b=lagi?'Siap-siap kocok lagi':`Lanjut ke ${esc(nm(G.berikut(S)))}`}
-  $('kata').innerHTML=k+`<small>${esc(S.lg.slice(-2).reverse().join(' · '))}</small>`;
+  $('kata').innerHTML=k+`<small>${S.lb?esc(S.lg.slice(-Math.min(2,S.lb)).reverse().join(' · ')):''}</small>`;
   const daftar=!giliranku()?[]:S.f==='terbang'?T.map((_,i)=>i).filter(i=>T[i].r):S.f==='festival'?G.milik(S,S.t).filter(i=>T[i].r):S.f==='loncat'?G.milik(S,S.t).filter(i=>T[i].k==='simpul'&&i!==t):S.f==='utang'?G.milik(S,S.t).sort((a,b)=>G.jual(S,a)-G.jual(S,b)):[];
   $('tombol').innerHTML=daftar.length?`<div class="chips">${S.f!=='festival'&&S.f!=='utang'?'<button data-a="lewat">Nggak jadi</button>':''}${daftar.map(i=>`<button data-a="${S.f==='utang'?'jual':S.f}" data-g="${i}">${T[i].n}${S.f==='utang'?(S.l[i]?', '+LV[S.l[i]]:'')+' +'+fmt(G.jual(S,i)):S.f==='terbang'?S.o[i]<0?' '+fmt(T[i].p):S.o[i]===S.t?' (punya lo)':' (sewa '+fmt(G.sewa(S,i))+')':''}</button>`).join('')}</div>`
     :typeof b==='string'?`<div class="sedang">${b}</div>`:b.map(q=>`<button data-a="${q[0]}" class="${q[2]?'u':''} ${q[4]||''}" ${sibuk||q[3]?'disabled':''}>${q[1]}</button>`).join('');
@@ -278,9 +278,10 @@ const ADEGAN={
   async jalan(q,b){
     const I=tiga(),{i,a,z,m,n}=q,arah=m?-1:1,tj=esc(T[z].n),nama=esc(nm(i)),jauh=n>13,ms=I?jauh?130:300:jauh?110:230;
     const awal=b.mv[0][1]===a&&b.dk.length?`Dadu ${b.dk[0]} + ${b.dk[1]}. `:'',teks=`${awal}${nama} ${m?'mundur':'jalan'} ke ${tj}`;
-    fase(q.f,teks,`Langkah 0 dari ${n}`,0);sorot(a);if(I){I.rute(a,z,m);await jeda(320)}
-    let p=a;for(let k=1;k<=n&&S;k++){p=(p+arah+N)%N;fase(q.f,teks,`Langkah ${k} dari ${n}`,k/n);
-      if(I){I.langkah(i,k,-1);I.fokus(p,arah);await I.lompat(i,p,ms);I.langkah(i,k,p)}else{taruh(i,p,1);lompat(i,(ms-20)/cepat());sorot(p);await jeda(ms)}
+    fase(q.f,teks,`Jalan ${n} langkah`,0);sorot(a);if(I){I.rute(a,z,m);await jeda(320)}
+    let p=a;for(let k=1;k<=n&&S;k++){p=(p+arah+N)%N;
+      if(I){I.fokus(p,arah);await I.lompat(i,p,ms);I.langkah(i,k,p)}else{taruh(i,p,1);lompat(i,(ms-20)/cepat());sorot(p);await jeda(ms)}
+      if(!S)return;fase(q.f,teks,`Langkah ${k} dari ${n}`,k/n);
       if(k<n)Suara.main('langkah',k-1)}
     Suara.main('sampai');await jeda(200);
   },
@@ -332,7 +333,7 @@ function bersih(s){ // state dari pemain lain belum tentu bener, jadi disaring
     return{v:angka(s.v,1,1e9),e:angka(s.e,1,1e6),h:String(s.h).slice(0,20),f:s.f,max:angka(s.max,1,50),r:angka(s.r,1,50),t:angka(s.t,0,n-1),
       pl:s.pl.map((p,i)=>({id:String(p.id).slice(0,20),n:String(p.n).slice(0,14),w:Number.isInteger(p.w)?angka(p.w,0,5):i,b:angka(p.b,0,4),m:angka(p.m,0,1e7),p:angka(p.p,0,N-1),k:p.k?1:0,j:angka(p.j,0,99),x:p.x?1:0})),
       o:T.map((t,i)=>t.p?angka(s.o[i],-1,n-1):-1),l:T.map((_,i)=>angka(s.l[i],0,3)),fs:angka(s.fs,-1,N-1),d:[angka(ar(s.d)[0],0,6),angka(ar(s.d)[1],0,6)],dd:angka(s.dd,0,2),bl:angka(s.bl,0,3),ks:angka(s.ks,0,1e7),cj:s.cj?1:0,ut:ar(s.ut).slice(0,8).map(u=>[angka(ar(u)[0],0,1e7),angka(ar(u)[1],-1,n-1),String(ar(u)[2]||'').slice(0,40)]),dk:ar(s.dk).length===2?s.dk.map(x=>angka(x,1,6)):[],tr:ar(s.tr).slice(0,40).map(q=>[angka(ar(q)[0],0,n-1),angka(ar(q)[1],-1e7,1e7),String(ar(q)[2]||'').slice(0,40)]),tw:s.tw&&typeof s.tw==='object'?{n:angka(s.tw.n,0,9),h:angka(s.tw.h,0,1e7),c:angka(s.tw.c,0,1e7),r:angka(s.tw.r,0,1e8)}:null,
-      mv:ar(s.mv).slice(0,6).map(m=>[angka(m[0],0,n-1),angka(m[1],0,N-1),angka(m[2],0,N-1),String(m[3])]),cd:String(s.cd||'').slice(0,120),lg:ar(s.lg).slice(-7).map(q=>String(q).slice(0,120))};
+      mv:ar(s.mv).slice(0,6).map(m=>[angka(m[0],0,n-1),angka(m[1],0,N-1),angka(m[2],0,N-1),String(m[3])]),cd:String(s.cd||'').slice(0,120),lg:ar(s.lg).slice(-7).map(q=>String(q).slice(0,120)),lb:angka(s.lb,0,7)};
   }catch(e){return null}
 }
 const utuhState=s=>{if(!s)return s;const t=s.pl[s.t].p,o=s.o[t];return(s.f==='tawar'||s.f==='jawab')&&(!s.tw||o<0||o===s.t)||s.f==='utang'&&!s.ut.length?null:s};
@@ -390,6 +391,8 @@ function keluar(){
 
 /* ---------- lembar ---------- */
 const lembar=h=>{$('isi').innerHTML=h+'<button data-tutup>Tutup</button>';$('lembar').hidden=false;$('isi').querySelector('[data-tutup]').focus({preventScroll:true})};
+// Selama lembar kebuka, tombol di belakangnya nggak bisa dipencet
+new MutationObserver(()=>{$('atas').inert=$('bawah').inert=!$('lembar').hidden}).observe($('lembar'),{attributes:true,attributeFilter:['hidden']});
 $('lembar').onclick=e=>{if(e.target.id==='lembar'||e.target.closest('[data-tutup]'))$('lembar').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lembar').hidden=true});
 const KET={mulai:`Tiap lewat sini lo dapat ${fmt(G.GAJI)}.`,kabar:'Ambil satu kartu Kabar. Bisa untung, bisa buntung.',gotong:'Ambil satu kartu Gotong Royong. Denda, tol, dan iuran masuk kas. Kartu yang tepat bikin lo bawa pulang semuanya.',macet:`Giliran berikutnya kejebak. Bayar tol ${fmt(G.TOL)}, tunggu, atau pakai kartu jalan tikus.`,terbang:'Pergi ke kota mana aja, lalu petaknya langsung berlaku.',festival:'Pilih satu kota lo. Sewanya dobel sampai pasar malam pindah.',oleh:'Belanja 10% dari uang tunai, minimal Rp40 jt. Uangnya masuk kas.',simpul:'Kalau lo mendarat di simpul sendiri dan punya simpul lain, lo bisa loncat ke sana.',utilitas:'Sewa Rp30 jt, tambah Rp15 jt untuk tiap tingkat bangunan di seluruh papan.'};
@@ -402,7 +405,7 @@ function kartu(i){
 function orang(i){const p=S.pl[i],m=G.milik(S,i);lembar(`<h2>${esc(p.n)}</h2><p>Tunai ${fmt(p.m)}, total harta ${fmt(G.harta(S,i))}.${p.j?` Kartu jalan tikus: ${p.j}.`:''}</p>${m.length?`<table class="tab"><tbody>${m.map(t=>`<tr><td>${T[t].n}${T[t].r?', '+LV[S.l[t]]:''}</td><td>sewa ${fmt(G.sewa(S,t))}</td></tr>`).join('')}</tbody></table>`:'<p>Belum punya kota.</p>'}`)}
 function bid(balas){ // lembar buat masang harga
   const P=S.pl[S.t],t=P.p,v=G.nilai(t,S.l[t]),w=S.tw,lo=balas?w.h+5:Math.min(P.m,Math.max(5,Math.ceil(Math.max(v*.5,w.h+5)/5)*5)),hi=balas?Math.max(lo+50,Math.ceil(v*5/5)*5):Math.max(lo,Math.min(P.m,Math.ceil(v*6/5)*5)),awal=Math.min(hi,Math.max(lo,Math.round((balas?w.h*1.3:w.c?(w.h+w.c)/2:v*1.2)/5)*5));
-  lembar(`<h2>${balas?'Minta harga berapa?':'Nawar '+T[t].n}</h2><p>Nilai aset ${fmt(v)}${w.h?`, tawaran terakhir ${fmt(w.h)}`:''}.${balas?'':` Uang lo ${fmt(P.m)}.`}</p><output id="bh" style="font:800 40px 'Baloo 2',sans-serif;color:#c2321a;text-align:center"></output><input type="range" id="bs" min="${lo}" max="${hi}" step="5" value="${awal}" aria-label="Harga"><div class="dua"><button id="bm">Kurangi 10</button><button id="bp">Tambah 10</button></div><button class="u" id="bk" data-a="${balas?'balas':'tawar'}">${balas?'Minta harga ini':'Ajukan tawaran'}</button>`);
+  lembar(`<h2>${balas?'Minta harga berapa?':'Nawar '+T[t].n}</h2><p>Nilai aset ${fmt(v)}${w.h?`, tawaran terakhir ${fmt(w.h)}`:''}.${balas?'':` Uang lo ${fmt(P.m)}.`}</p><output id="bh" style="font:800 40px 'Baloo 2',sans-serif;color:#c2321a;text-align:center"></output><input type="range" id="bs" min="${lo}" max="${hi}" step="5" value="${awal}" aria-label="Harga"><div class="dua"><button id="bm" aria-label="Kurangi 10 juta">−Rp10 jt</button><button id="bp" aria-label="Tambah 10 juta">+Rp10 jt</button></div><button class="u" id="bk" data-a="${balas?'balas':'tawar'}">${balas?'Minta harga ini':'Ajukan tawaran'}</button>`);
   const r=$('bs'),isi=()=>{$('bh').textContent=fmt(+r.value);$('bk').dataset.g=r.value};r.oninput=isi;$('bm').onclick=()=>{r.value=+r.value-10;isi()};$('bp').onclick=()=>{r.value=+r.value+10;isi()};isi();
 }
 function hasil(){const u=S.pl.map((p,i)=>[p.x?-1:G.harta(S,i),i]).sort((a,b)=>b[0]-a[0]);lembar(`<h2>${esc(nm(u[0][1]))} menang!</h2><table class="tab"><tbody>${u.map(([h,i])=>`<tr><td><span class="kursi">${spr(rupa(i))}<span>${esc(nm(i))}</span></span></td><td>${S.pl[i].x?'bangkrut':fmt(h)}</td></tr>`).join('')}</tbody></table>`)}
