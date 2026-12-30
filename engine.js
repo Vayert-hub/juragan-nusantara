@@ -324,5 +324,32 @@
   }
   const OTAK = [sedang, mudah, sedang, jago, (S, ...x) => S.f === 'jawab' ? umum(S) : wni(S, ...x)].map((f, k) => (S, ...x) => k < 4 && umum(S) || f(S, ...x));
   const bot = S => OTAK[S.pl[pelaku(S)].b](S);
-  root.G = { REG, T, N, LV, GAJI, MODAL, SUSUL, BEKAL, TOL, MAKS, TINGKAT, mk, baru, aksi, bot, OTAK, wni, sewa, harta, nilai, jual, biaya, bisaBangun, pelaku, sisaBid, MAKSBID, bisaIncar, hargaIncar, bangunan, lengkap, milik, fmt };
+  // ---- fase giliran: satu-satunya sumber buat bar tahap, overlay, dan animasi ----
+  const FASE = { ROLL: 0, MOVE: 1, RESOLVE: 2, END_TURN: 3 };
+  const fase = S => S.f === 'kocok' || S.f === 'macet' ? FASE.ROLL : S.f === 'akhir' ? FASE.END_TURN : S.f === 'lobi' || S.f === 'tamat' ? -1 : FASE.RESOLVE;
+  // Urutan adegan dari satu aksi. Tampilan cuma memutar daftar ini, nggak menebak sendiri.
+  // Datanya sudah final sebelum adegan pertama diputar.
+  function adegan(S) {
+    const L = [];
+    if (S.dk.length) L.push({ f: FASE.ROLL, j: 'dadu', d: S.dk, n: S.dk[0] + S.dk[1] });
+    S.mv.forEach(([i, a, z, cara], k) => {
+      if (k && S.cd) L.push({ f: FASE.RESOLVE, j: 'kartu' });
+      if (cara === 'terbang') L.push({ f: FASE.RESOLVE, j: 'terbang', i, a, z });
+      else { const m = cara === 'mundur'; L.push({ f: FASE.MOVE, j: 'jalan', i, a, z, m, n: !k && S.dk.length ? S.dk[0] + S.dk[1] : ((m ? a - z : z - a) + N) % N || N }); }
+    });
+    if (S.cd && S.mv.length < 2) L.push({ f: FASE.RESOLVE, j: 'kartu' });
+    if (S.tr.length) L.push({ f: FASE.RESOLVE, j: 'transaksi' });
+    return L;
+  }
+  // Aksi yang diambil sendiri kalau pemain memang nggak punya pilihan lain
+  function otomatis(S) {
+    const P = S.pl[S.t];
+    if (S.f === 'akhir') return T.some((_, q) => bisaBangun(S, q) || bisaIncar(S, q)) ? null : 'akhiri';
+    if (S.f === 'macet') return P.j || P.m >= TOL ? null : 'tunggu';
+    if (S.f === 'tawar') return sisaBid(S) > 0 || S.tw.c && P.m >= S.tw.c ? null : 'lewat';
+    return null;
+  }
+  const kembar = S => S.f === 'akhir' && !S.pl[S.t].x && !S.pl[S.t].k && !!S.d[0] && S.d[0] === S.d[1] && S.dd < 2;
+  const berikut = S => { if (kembar(S)) return S.t; let i = S.t; do i = (i + 1) % S.pl.length; while (S.pl[i].x && i !== S.t); return i; };
+  root.G = { FASE, fase, adegan, otomatis, kembar, berikut, REG, T, N, LV, GAJI, MODAL, SUSUL, BEKAL, TOL, MAKS, TINGKAT, mk, baru, aksi, bot, OTAK, wni, sewa, harta, nilai, jual, biaya, bisaBangun, pelaku, sisaBid, MAKSBID, bisaIncar, hargaIncar, bangunan, lengkap, milik, fmt };
 })(typeof window === 'undefined' ? globalThis : window);
