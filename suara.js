@@ -89,14 +89,15 @@
   }
 
   // ---- pengendali di halaman ----
-  let set = { m: true, e: true, v: 50 }; try { set = Object.assign(set, JSON.parse(localStorage.getItem('jn-suara'))); } catch (e) { /* penyimpanan diblokir: pakai bawaan */ }
+  let set = { m: true, e: true, v: 50, s: 75 }; try { set = Object.assign(set, JSON.parse(localStorage.getItem('jn-suara'))); } catch (e) { /* penyimpanan diblokir: pakai bawaan */ }
   let ctx = null, gE, gM, A, n = 0, kapan = 0, jam = 0;
   const besar = () => set.m ? 1.2 * Math.pow(set.v / 100, 1.5) : 0;
+  const besarEfek = () => set.e ? 1.155 * Math.pow(set.s / 100, 1.5) : 0;
   function siap() { // browser cuma mengizinkan suara setelah layar disentuh
     if (!ctx) {
       const C = root.AudioContext || root.webkitAudioContext; if (!C) return false;
       ctx = new C({ latencyHint: 'balanced' }); const tekan = ctx.createDynamicsCompressor(); tekan.threshold.value = -8; tekan.ratio.value = 3; tekan.knee.value = 12; tekan.connect(ctx.destination);
-      gE = ctx.createGain(); gE.gain.value = .75; gE.connect(tekan); gM = ctx.createGain(); gM.gain.value = 0; gM.connect(tekan);
+      gE = ctx.createGain(); gE.gain.value = besarEfek(); gE.connect(tekan); gM = ctx.createGain(); gM.gain.value = 0; gM.connect(tekan);
       A = alat(ctx, gE, gM); kapan = ctx.currentTime + .3; gM.gain.linearRampToValueAtTime(besar(), ctx.currentTime + 3);
       jam = setInterval(() => { if (ctx.state !== 'running' || !set.m || !set.v) { kapan = Math.max(kapan, ctx.currentTime + .1); return; } if (kapan < ctx.currentTime) kapan = ctx.currentTime + .1; while (kapan < ctx.currentTime + 1.2) kapan = A.birama(n++, kapan); }, 200);
     }
@@ -108,8 +109,8 @@
     document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend().catch(() => {}) : ctx.resume().catch(() => {}); });
   }
   root.Suara = {
-    alat, set,
+    alat, set, taraf: () => ctx ? [gM.gain.value, gE.gain.value] : null,
     main(x, arg) { if (ctx && ctx.state === 'running' && set.e && !document.hidden) A.FX[x](ctx.currentTime + .005, arg); },
-    atur(u) { Object.assign(set, u); try { localStorage.setItem('jn-suara', JSON.stringify(set)); } catch (e) { /* abaikan */ } if (siap()) { gM.gain.cancelScheduledValues(ctx.currentTime); gM.gain.setTargetAtTime(besar(), ctx.currentTime, .15); } }
+    atur(u) { Object.assign(set, u); try { localStorage.setItem('jn-suara', JSON.stringify(set)); } catch (e) { /* abaikan */ } if (siap()) { gM.gain.cancelScheduledValues(ctx.currentTime); gM.gain.setTargetAtTime(besar(), ctx.currentTime, .15); gE.gain.cancelScheduledValues(ctx.currentTime); gE.gain.setTargetAtTime(besarEfek(), ctx.currentTime, .01); } }
   };
 })(window);
