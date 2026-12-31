@@ -20,8 +20,8 @@
 <meta name="theme-color" content="#07414d">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=a8c392dd">
-<script src="engine.js?v=f28303f0"></script>
+<link rel="stylesheet" href="gaya.css?v=62a7a78c">
+<script src="engine.js?v=4db42eea"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="online.js?v=398d72b6"></script>
 <script src="suara.js?v=f0f115dd"></script>
@@ -50,7 +50,7 @@
   <section id="atur" class="tabir" hidden><div class="kotak">
     <h2>Siapa yang main?</h2><div id="kursi" class="daftar"></div>
     <label>Kemampuan bot<select id="bot1" data-bot><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">WNI</option></select><small></small></label>
-    <label>Lama main<select id="ronde1"><option value="10">Cepat, 10 ronde</option><option value="15" selected>Sedang, 15 ronde</option><option value="25">Panjang, 25 ronde</option></select></label>
+    <label>Lama main<select id="ronde1"><option value="10">Cepat, 10 ronde</option><option value="15" selected>Sedang, 15 ronde</option><option value="25">Panjang, 25 ronde</option><option value="0">Unlimited, sampai bangkrut</option></select></label>
     <p id="pesan2" class="err" role="alert"></p>
     <div class="dua"><button data-pulang>Kembali</button><button id="mulai1" class="u">Mulai</button></div>
   </div></section>
@@ -58,7 +58,7 @@
     <p>Kode room</p><h2 id="kode"></h2><p>Kirim link ini ke temen. Kodenya otomatis keisi.</p><button id="salin">Salin link undangan</button><input id="tautan" readonly aria-label="Link undangan">
     <div id="hadir" class="daftar"></div>
     <label id="lbot">Kemampuan bot<select id="bot2" data-bot><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">WNI</option></select><small></small></label>
-    <label id="lronde">Lama main<select id="ronde2"><option value="10">Cepat, 10 ronde</option><option value="15" selected>Sedang, 15 ronde</option><option value="25">Panjang, 25 ronde</option></select></label>
+    <label id="lronde">Lama main<select id="ronde2"><option value="10">Cepat, 10 ronde</option><option value="15" selected>Sedang, 15 ronde</option><option value="25">Panjang, 25 ronde</option><option value="0">Unlimited, sampai bangkrut</option></select></label>
     <div class="dua" id="hostbtn"><button id="tbot">Tambah bot</button><button id="hbot">Kurangi bot</button></div>
     <button id="mulai2" class="u">Mulai</button><p id="tunggu"></p><button data-pulang>Keluar</button>
   </div></section>
@@ -81,18 +81,13 @@ const SPRITE=[ // perahu, becak, pesawat, komodo, angkot, burung
  c=>`<path d="M3 30c8 2 7-9 15-10 6-1 7-8 14-8 4 0 6 2 6 5l-7 3c-1 6-6 9-13 9-5 0-9 5-15 1z" fill="${c}"/><path d="M17 28l-2 6h4l2-6zM27 25l1 7h4l-1-8z" fill="${c}"/><circle cx="33" cy="15" r="1.6" fill="#fff"/><path d="M37 18l3 2-3 1" stroke="#c2321a" stroke-width="1.5" fill="none"/>`,
  c=>`<path d="M4 13q0-4 4-4h19q3 0 5 5l4 6v9H4z" fill="${c}"/><path d="M4 23h32v6H4z" fill="#0002"/><path d="M8 13h7v7H8zM18 13h7v7h-7zM28 13l4 7h-4z" fill="#dff6ff"/><circle cx="12" cy="30" r="4.5" fill="#222"/><circle cx="29" cy="30" r="4.5" fill="#222"/>`,
  c=>`<path d="M8 22c0-8 6-13 13-13 6 0 9 4 9 8 0 9-7 14-13 14-5 0-9-4-9-9z" fill="${c}"/><path d="M12 24L2 34l12-3z" fill="${c}"/><path d="M12 20c4-3 10-2 11 2-2 5-8 6-11 3z" fill="#0003"/><path d="M29 13l8 3-8 3z" fill="#ffb300"/><circle cx="25" cy="14" r="2" fill="#fff"/><path d="M20 9l-2-6 6 5z" fill="${c}"/>`];
-// Bidak dan warna ikut pemain. Simpanan lama yang belum punya nomor bidak pakai urutan main.
 const rupa=i=>S&&S.pl[i]&&S.pl[i].w>=0?S.pl[i].w:i%6,bidakKosong=(pl,mau=0)=>[mau,0,1,2,3,4,5].find(w=>!pl.some(p=>p.w===w))||0;
 const lencana=i=>`<span class="ik" style="--w:${WARNA[i%6]}">${tiga()?`<img src="${tiga().ikon[i%6]}" alt="">`:spr(i)}</span>`;
 const spr=i=>`<svg viewBox="0 0 40 40" aria-hidden="true">${SPRITE[i%6](WARNA[i%6])}</svg>`;
-// Peta: bujur dan lintang pakai skala yang sama, jadi bentuk pulaunya nggak gepeng
 const X=lo=>Math.round((lo-94.4)*45),Y=la=>Math.round(-la*45);
-// Papan: sudut 140, petak 90 x 140, jalan searah jarum jam dari kiri atas
 const KOTAK=T.map((_,i)=>{const s=i/9|0,q=i%9;if(!q)return[[0,0],[860,0],[860,860],[0,860]][s].concat(140,140);const a=140+(q-1)*90,z=860-q*90;return[[a,0,90,140],[860,a,140,90],[z,860,90,140],[0,z,140,90]][s]});
 const XY=KOTAK.map(([x,y,w,h])=>[x+w/2,y+h/2]);
-// Garis pantai disederhanakan dari Natural Earth (domain publik). Isi: gugus, geser bujur dan lintang di papan 3D, lalu [pembesaran, garis pantai]
 const GUGUS=[["sum",0.7,-0.8,[[1,"100.95,1.83 100.8,2.21 101.05,2.29 101.43,1.71 102.12,1.39 102.43,0.8 102.95,0.68 103.07,0.44 102.55,0.17 103.36,0.54 103.74,0.28 103.8,-0.01 103.27,-0.26 103.49,-0.21 103.34,-0.37 103.6,-0.44 103.37,-0.45 103.34,-0.7 103.83,-1.07 104.38,-1.03 104.5,-1.94 104.88,-2.13 104.53,-2.77 104.88,-2.28 105.62,-2.4 105.81,-2.9 106.03,-2.98 105.82,-3.67 105.91,-4.94 105.73,-5.9 105.28,-5.45 105.16,-5.79 104.55,-5.51 104.72,-5.92 104.56,-5.93 103.89,-5.1 102.31,-3.99 102.24,-3.66 101.61,-3.22 100.92,-2.33 100.86,-1.89 99.75,-0.03 99.14,0.26 98.76,1.76 97.74,2.28 97.6,2.87 96.88,3.68 96.48,3.78 95.42,4.83 95.2,5.55 95.43,5.65 96.36,5.23 97.53,5.24 98.28,4.42 98.18,4.11 99.75,3.18 100.01,2.6 100.21,2.71"],[1,"106.77,-2.56 106.83,-2.58 106.72,-2.63 106.6,-2.91 106.75,-3.07 106.53,-3.11 106.44,-2.97 105.99,-2.82 105.78,-2.15 105.57,-2.07 105.31,-2.14 105.15,-2.08 105.14,-1.96 105.4,-1.78 105.35,-1.65 105.57,-1.53 105.7,-1.66 105.66,-1.74 105.81,-1.79 105.7,-1.53 105.91,-1.49 106.17,-1.88 106.32,-2.43"],[1,"108.29,-2.85 108.21,-3.14 108.07,-3.23 107.98,-3.24 107.87,-3.05 107.82,-3.17 107.6,-3.23 107.61,-2.92 107.55,-2.92 107.67,-2.56 108.07,-2.59"],[1,"97.93,1 97.88,0.62 97.7,0.57 97.61,0.82 97.39,0.94 97.25,1.26 97.06,1.42 97.43,1.52"],[1,"99.27,-1.64 99.27,-1.74 99.2,-1.63 99.25,-1.77 99.12,-1.8 98.88,-1.68 98.59,-1.2 98.66,-0.96 98.9,-0.92"],[1,"96.48,2.42 96.32,2.36 96.04,2.59 95.78,2.66 95.7,2.83 95.79,2.94 95.91,2.91 95.88,2.85 96.13,2.73 96.1,2.66"],[1,"103.05,0.8 103.01,0.69 102.89,0.79 102.52,0.79 102.4,0.87 102.5,0.95 102.47,1.11"],[1,"101.72,2.06 101.71,1.78 101.49,1.74 101.42,2.04 101.65,2.13"],[1,"108.4,3.87 108.32,3.68 108.18,3.65 108.09,3.7 108.19,3.79 108.28,3.73 108.26,3.79 108.05,3.86 107.98,4.01 108.23,4.25"]]],["kal",0,0,[[1,"117.57,4.16 117.4,4.1 117.83,3.7 117.47,3.79 117.51,3.61 117.03,3.59 117.45,3.44 117.27,3.23 117.62,3.09 117.54,2.92 118.08,2.34 117.74,2.05 119.01,0.98 118.39,0.8 117.89,1.11 118.03,0.8 117.74,0.74 117.47,0.11 117.44,-0.52 117.63,-0.42 117.48,-0.7 117.62,-0.78 117.28,-0.81 116.96,-1.24 116.74,-1.02 116.76,-1.37 116.22,-1.79 116.47,-1.91 116.28,-2.17 116.6,-2.22 116.52,-2.55 116.3,-2.53 116.29,-2.99 116.13,-2.83 116.27,-3.12 115.97,-3.61 114.66,-4.18 114.55,-3.35 114.48,-3.5 114.26,-3.4 114.36,-3.21 113.63,-3.46 113.61,-3.17 113.35,-3.27 113.04,-2.92 113.02,-3.16 112.64,-3.42 112.2,-3.33 111.91,-3.57 111.75,-2.74 111.55,-3.02 110.91,-3.08 110.75,-3.03 110.95,-2.88 110.66,-3.08 110.55,-2.87 110.26,-3 110.28,-2.52 109.9,-1.83 110.06,-1.35 109.76,-0.87 109.27,-0.85 109.26,-0.67 109.51,-0.73 109.16,-0.55 109.05,-0.25 109.3,0.01 108.92,0.34 108.92,1.16 109.27,1.4 108.99,1.25 109.34,1.94 109.64,2.08 109.68,1.57 110.56,0.85 111.2,1.07 111.82,1.01 112.47,1.57 112.97,1.57 112.96,1.42 113.63,1.23 113.91,1.44 114.54,1.43 114.83,1.9 114.78,2.25 115.21,2.51 115.07,2.83 115.47,3.03 115.54,3.92 115.84,4.39 117.22,4.35"],[1,"116.3,-3.72 116.31,-3.91 116.09,-4.07 116.01,-3.65 116.12,-3.32 116.27,-3.22"]]],["sul",0,0,[[1,"119.85,-0.87 119.63,0.01 119.83,-0.08 120.05,0.74 120.28,0.99 120.57,0.78 120.83,1.33 122.85,0.82 123.19,0.97 123.93,0.83 124.6,1.2 124.55,1.36 124.98,1.73 125.18,1.68 125.25,1.48 124.32,0.4 123.63,0.27 123.07,0.52 120.5,0.53 120.16,0.23 120.07,-0.61 120.68,-1.39 121.11,-1.41 121.63,-0.8 122.1,-0.93 122.21,-0.76 122.93,-0.76 122.73,-0.65 123.08,-0.56 123.45,-0.76 123.31,-1.05 123.1,-0.84 122.84,-0.9 122.37,-1.49 121.69,-1.91 121.3,-1.82 122.47,-3.15 122.2,-3.57 122.66,-3.9 122.69,-4.14 122.85,-4.06 122.84,-4.44 122.67,-4.31 122.77,-4.48 122.23,-4.47 122.09,-4.84 121.7,-4.84 121.48,-4.62 121.63,-4.09 120.87,-3.5 121.05,-2.7 120.78,-2.62 120.2,-2.96 120.43,-3.26 120.45,-4.66 120.26,-5.15 120.46,-5.63 119.43,-5.59 119.65,-3.98 119.49,-3.49 118.94,-3.57 118.76,-3.09 118.79,-2.65 119.13,-2.45 119.35,-1.96 119.33,-1.22 119.72,-0.64"],[1,"123.15,-5.23 123.2,-5.32 122.87,-5.46 122.81,-5.69 122.66,-5.68 122.57,-5.51 122.81,-5.21 122.75,-5.03 122.86,-4.61 123.04,-4.38 123.2,-4.59 123.22,-4.82 123.15,-4.72 123.05,-4.74 122.95,-5.17"],[1,"122.78,-4.92 122.6,-5.16 122.6,-5.41 122.51,-5.29 122.47,-5.4 122.42,-5.31 122.29,-5.38 122.4,-5.06 122.33,-4.84 122.38,-4.75 122.71,-4.62"],[1,"123.5,-1.26 123.53,-1.43 123.41,-1.52 123.29,-1.42 123.24,-1.63 123.11,-1.57 123.18,-1.49 123.15,-1.3 122.9,-1.59 122.81,-1.44 122.91,-1.18 123.2,-1.15 123.23,-1.39 123.35,-1.23"]]],["jaw",0.35,0,[[1.06,"109.91,-7.84 108.87,-7.61 108.45,-7.82 107.87,-7.74 107.41,-7.5 106.4,-7.38 106.51,-6.96 105.22,-6.77 105.49,-6.81 105.78,-6.51 106.05,-5.88 108.36,-6.25 108.6,-6.76 108.95,-6.85 110.38,-6.97 110.67,-6.5 111.01,-6.42 111.15,-6.69 112.58,-6.87 112.76,-7.53 113.13,-7.73 114.05,-7.61 114.45,-7.79 114.36,-8.42 114.6,-8.77 113.24,-8.28 112.67,-8.45 111.7,-8.37"],[1.1,"114.05,-6.91 114.13,-6.98 113.87,-7.13 113.61,-7.13 113.51,-7.25 113.17,-7.22 113.12,-7.14 113.13,-7.23 112.73,-7.16 112.69,-7.08 112.87,-6.9"]]],["bal",0.2,0,[[1.35,"115.62,-8.29 115.7,-8.42 115.32,-8.62 115.13,-8.85 115.16,-8.66 114.93,-8.47 114.57,-8.36 114.45,-8.12 114.86,-8.19 115.19,-8.06"],[1.2,"116.63,-8.28 116.74,-8.39 116.5,-8.8 116.56,-8.89 116.44,-8.92 116.42,-8.84 116.4,-8.95 115.84,-8.82 115.85,-8.72 116.09,-8.74 116.03,-8.45 116.27,-8.25"]]],["nus",0,0,[[1,"119.2,-8.61 119.15,-8.74 118.7,-8.75 118.91,-8.85 118.41,-8.85 118.41,-8.58 118.16,-8.87 117.39,-9.05 117.01,-9.11 116.73,-8.96 116.84,-8.51 117.19,-8.36 117.61,-8.43 117.81,-8.72 118.28,-8.64 117.71,-8.24 117.92,-8.09 118.15,-8.14 118.31,-8.37 118.65,-8.29 118.67,-8.55 118.75,-8.33 118.97,-8.3 119.05,-8.64"],[1,"123.03,-8.29 122.8,-8.44 122.81,-8.61 121.78,-8.89 121.4,-8.79 121.34,-8.92 121,-8.94 120.16,-8.77 119.91,-8.87 119.81,-8.74 119.87,-8.41 120.42,-8.23 121.51,-8.6 122.02,-8.43 122.29,-8.63 122.88,-8.29 122.94,-8.19 122.74,-8.23 122.86,-8.07"],[1,"124.45,-9.18 124.92,-8.96 124.95,-9.08 125.14,-9.02 125.15,-9.19 124.96,-9.21 125.06,-9.49 124.97,-9.66 124.42,-10.16 123.47,-10.37 123.76,-10.08 123.58,-10.03 123.69,-9.61 123.99,-9.35 124.31,-9.49"],[1,"120.79,-9.96 120.82,-10.1 120.45,-10.31 120.16,-10.22 119.63,-9.77 119.1,-9.72 118.94,-9.55 119.17,-9.39 119.8,-9.38 119.96,-9.29 120.23,-9.49 120.27,-9.64 120.48,-9.64"],[1,"126.84,-7.73 126.57,-7.81 126.47,-7.97 126.08,-7.88 125.77,-8.01 125.97,-7.66 126.33,-7.7 126.63,-7.56"],[1,"125.14,-8.22 125.12,-8.35 124.43,-8.47 124.33,-8.41 124.55,-8.23 124.39,-8.27 124.48,-8.13"],[1,"123.93,-8.23 123.57,-8.47 123.58,-8.57 123.23,-8.53 123.49,-8.35 123.37,-8.32 123.41,-8.27 123.57,-8.25 123.57,-8.37 123.65,-8.22"],[1,"123.39,-10.59 123.41,-10.68 123.21,-10.81 122.82,-10.89 122.81,-10.78 123.05,-10.71 123.39,-10.43"]]],["mal",-0.4,0,[[1.1,"127.67,-0.21 127.72,0.31 127.53,0.56 127.62,0.83 127.4,1.21 127.63,1.84 128.05,2.2 127.85,1.85 128.02,1.72 128.02,1.31 127.63,0.92 127.85,0.81 128.18,1.15 128.09,1.26 128.21,1.39 128.72,1.57 128.7,1.07 128.21,0.77 128.68,0.55 128.69,0.35 128.9,0.21 127.91,0.44 127.98,-0.26 128.44,-0.91 128.05,-0.71"],[1.1,"130.87,-3.57 130.82,-3.87 129.89,-3.33 129.51,-3.3 129.48,-3.46 128.96,-3.36 128.88,-3.2 128.48,-3.46 128.17,-3.07 127.93,-3.55 127.84,-3.17 128.11,-3.07 128.17,-2.86 129.05,-2.8 129.18,-2.96 129.54,-2.78 130.39,-2.99"],[1,"127.24,-3.47 127.21,-3.66 126.7,-3.86 126.2,-3.63 125.99,-3.25 126.09,-3.11 126.2,-3.18 126.42,-3.07 126.84,-3.07 127.09,-3.2 127.05,-3.32 127.26,-3.37"],[1,"131.7,-7.23 131.63,-7.62 131.32,-8.02 131.28,-7.94 131.12,-8 131.12,-7.71 131.25,-7.71 131.18,-7.65 131.24,-7.49 131.57,-7.13 131.71,-7.13"],[1,"125.32,-1.78 125.31,-1.89 124.83,-1.9 124.54,-2.01 124.4,-2 124.33,-1.87 124.39,-1.67 124.52,-1.63"],[1,"128.15,-1.59 128.05,-1.72 127.53,-1.73 127.38,-1.63 127.43,-1.41 127.63,-1.33"],[1,"128.69,2.48 128.57,2.11 128.27,1.99 128.2,2.27 128.32,2.46 128.57,2.63"],[1,"130.39,-1.89 130.44,-1.98 130.13,-2.07 129.71,-1.88 130.34,-1.68 130.44,-1.83"],[1,"127.89,-0.76 127.76,-0.89 127.63,-0.75 127.46,-0.82 127.47,-0.64 127.3,-0.49 127.32,-0.34 127.45,-0.41 127.58,-0.33 127.68,-0.46 127.65,-0.71"]]],["pap",-1.3,1.2,[[1,"140.98,-2.6 140.98,-9.11 139.99,-8.19 140.15,-7.89 139.4,-8.2 139.22,-7.95 138.91,-8.29 139.09,-7.56 138.67,-7.2 139.24,-7.15 138.56,-6.92 139.19,-6.97 138.68,-6.71 138.83,-6.71 138.26,-5.91 138.41,-5.84 138.16,-5.77 138.36,-5.68 138.07,-5.73 138.07,-5.41 137.28,-4.94 135.19,-4.45 134.65,-4.12 134.97,-3.94 134.52,-4.03 134.33,-3.87 134.32,-4.02 134.13,-3.74 133.97,-3.85 133.64,-3.48 133.93,-3.11 133.86,-2.92 133.51,-3.38 133.46,-3.86 132.9,-4.08 132.81,-3.28 131.96,-2.79 132.73,-2.81 133.26,-2.42 133.38,-2.68 133.44,-2.5 133.68,-2.72 133.75,-2.44 134.01,-2.39 133.79,-2.26 133.94,-2.11 132.31,-2.27 131.97,-1.96 131.98,-1.54 130.95,-1.41 131.24,-0.82 132.4,-0.35 133.39,-0.72 133.98,-0.72 134.28,-1.35 134.09,-1.67 134.19,-2.38 134.46,-2.86 134.64,-2.51 134.9,-3.26 135.34,-3.39 135.91,-2.99 136.38,-2.23 137.18,-2.11 137.12,-1.8 137.84,-1.47 139.78,-2.36"],[1,"138.94,-7.54 139.07,-7.58 138.89,-7.9 138.91,-8.08 138.38,-8.41 137.64,-8.43 138.09,-7.56 138.72,-7.36"],[1,"134.76,-6.16 134.61,-6.37 134.28,-6.12 134.37,-6.02 134.29,-5.92 134.38,-5.79 134.2,-5.71 134.35,-5.72 134.5,-5.43 134.63,-5.45 134.7,-5.53 134.64,-5.59 134.76,-5.67 134.74,-5.97 134.6,-5.95 134.77,-6.09 134.69,-6.19"],[1,"131.3,-0.24 131.25,-0.38 130.98,-0.36 130.63,-0.09 130.75,-0.29 130.95,-0.37 130.76,-0.45 130.69,-0.29 130.55,-0.44 130.52,-0.26 130.22,-0.2 130.42,-0.2 130.41,-0.13 130.3,-0.17 130.34,-0.08 130.82,0 131.15,-0.09"],[1,"136.37,-1.09 136.14,-1.22 135.89,-1.18 135.77,-0.84 135.66,-0.89 135.46,-0.79 135.37,-0.64 135.87,-0.7 136.19,-1.07"],[1,"134.48,-6.58 134.31,-6.86 134.19,-6.92 134.07,-6.83 134.1,-6.48 134.21,-6.51 134.1,-6.18 134.46,-6.44"],[1,"136.85,-1.77 136.27,-1.91 135.42,-1.61"],[1,"131.06,-1 130.96,-1.35 130.76,-1.24 130.65,-0.97 130.89,-0.89"]]]],PULAU=GUGUS.flatMap(g=>g[3].map(p=>'M'+p[1].split(' ').map(q=>{const[a,b]=q.split(',').map(Number);return X(a)+','+Y(b)}).join('L')+'Z'));
-// Siluet atap rumah tradisional tiap wilayah
 const ATAP={min:'M-19-3Q-16-6-15-15Q-9-7 0-7Q9-7 15-15Q16-6 19-3z',jkt:'M-18-2L-9-13H9L18-2zM-3-13L3-19 0-13z',pri:'M-19-1L-4-17H4L19-1zM-4-17L-8-22M4-17L8-22',jog:'M-19-2L-8-9-5-16H5L8-9 19-2z',jtm:'M-18-2L-12-13H12L18-2z',bal:'M-15-1L-8-7H8L15-1zM-11-8L-6-13H6L11-8zM-7-14L0-21 7-14z',ktm:'M-19-3L-13-13H13L19-3zM-13-13L-18-18M13-13L18-18'};
 const rumah=r=>`<rect x="-11" y="-3" width="22" height="14" fill="#fff3d6"/><rect x="2" y="-3" width="9" height="14" fill="#0001"/><path d="M-3 11V2h6v9z" fill="#5b3a1e"/><path d="${ATAP[r]}" fill="${REG[r].c}" stroke="#0a2f38" stroke-width="1.5" stroke-linejoin="round"/>`;
 const TANDA={mulai:'<path d="M-9 14V-15" stroke="#0a2f38" stroke-width="3"/><path d="M-8-15H13L7-8 13-1H-8z" fill="#e5383b"/><path d="M-8-1H13L7-8H-8z" fill="#fff" stroke="#e5383b"/>',
@@ -122,8 +117,7 @@ $('peta').innerHTML=`<defs><linearGradient id="air" x2="0" y2="1"><stop stop-col
 +T.map(petak).join('')+'<g id="bidak"></g>';
 const mata=n=>`<svg viewBox="0 0 50 54"><rect y="4" width="50" height="50" rx="11" fill="#07414d"/><rect width="50" height="50" rx="11" fill="#fff"/>${[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n].map(q=>`<circle cx="${12+q%3*13}" cy="${12+(q/3|0)*13}" r="4.8" fill="#c2321a"/>`).join('')}</svg>`;
 
-// Naikkan angka ketiga buat perbaikan bug, kedua buat fitur baru, pertama kalau nggak bisa main bareng versi lama
-const VERSI='1.3.1',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
+const VERSI='1.4.0',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
 /* ---------- keadaan ---------- */
 let S=null,mode=null,sibuk=false,skala=1,utuh=false,room=null,rumahan=null,kode='',lihat={},botT=0,kabT=0,offs=[],ulang=0,namaku='';
 let aku=simpan('sessionStorage','jn-id')||simpan('sessionStorage','jn-id',acak())||acak();
@@ -159,7 +153,7 @@ function tampil(){
     const t=tuan();$('hostbtn').hidden=$('lbot').hidden=$('lronde').hidden=$('mulai2').hidden=!t;$('mulai2').disabled=S.pl.length<2;
     $('tunggu').textContent=t?(S.pl.length<2?'Tunggu temen masuk atau tambah bot.':''):S.pl.some(p=>p.id===aku)?'Tunggu tuan rumah mulai.':'Belum kebagian kursi. Kalau room penuh, lo jadi penonton.';if(bedaVersi)$('tunggu').textContent='Versi game di HP kalian beda. Refresh semua HP dulu, baru mulai.';return}
   bukaLayar('');$('bawah').hidden=false;
-  $('info').textContent=`Ronde ${S.r}/${S.max}`+(kode?` · ${kode}`:'');
+  $('info').textContent=(S.max?`Ronde ${S.r}/${S.max}`:`Ronde ${S.r}`)+(kode?` · ${kode}`:'')+(G.naik(S)?`\nSewa +${Math.round(G.naik(S)*100)}%`:'');
   const m=giliranku()&&!sibuk;
   $('kas').textContent='Kas '+fmt(S.ks);
   T.forEach((t,i)=>{if(!t.p)return;const o=S.o[i],g=$('k'+i),c=g.querySelector('.cakram'),[x,y,w,h]=KOTAK[i],r=w>h;c.setAttribute('stroke',o<0?'#07414d':WARNA[rupa(o)]);c.setAttribute('stroke-width',o<0?2:7);
@@ -196,11 +190,8 @@ function tampil(){
   $('tombol').innerHTML=daftar.length?`<div class="chips">${S.f!=='festival'&&S.f!=='utang'?'<button data-a="lewat">Nggak jadi</button>':''}${daftar.map(i=>`<button data-a="${S.f==='utang'?'jual':S.f}" data-g="${i}">${T[i].n}${S.f==='utang'?(S.l[i]?', '+LV[S.l[i]]:'')+' +'+fmt(G.jual(S,i)):S.f==='terbang'?S.o[i]<0?' '+fmt(T[i].p):S.o[i]===S.t?' (punya lo)':' (sewa '+fmt(G.sewa(S,i))+')':''}</button>`).join('')}</div>`
     :typeof b==='string'?`<div class="sedang">${b}</div>`:b.map(q=>`<button data-a="${q[0]}" class="${q[2]?'u':''} ${q[4]||''}" ${sibuk||q[3]?'disabled':''}>${q[1]}</button>`).join('');
 }
-// Bar tahap dan potongan saldo: dua-duanya dibaca dari state, bukan dihitung ulang di layar
 let faseKini='',ritme=Math.min(3,Math.max(1,simpan('localStorage','jn-laju')|0||1));
 const tahap=n=>[...$('tahap').children].forEach((e,i)=>e.className=i===n?'y':i<n?'x':'');
-// Tiap transaksi dari engine ditampilkan sekali. Kalau ada langkah yang kelewat (online), pakai selisih bersihnya.
-// Pintu tunggal pindah fase: bar tahap ikut, dan semua yang nempel di fase lama wajib dibersihin di sini.
 function masukFase(n){const id=(S?S.t:'')+':'+n;if(id===faseKini)return;faseKini=id;tahap(n<0?4:n);bersihkan(n)}
 function bersihkan(n){
   if(n!==G.FASE.RESOLVE)tutupKartu();
@@ -217,9 +208,7 @@ function selisih(){
   L.forEach(([i,n,w],k)=>{const e=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');e.className='nt'+(n>0?' plus':'');e.style.setProperty('--w',WARNA[rupa(i)]);b.textContent=(n>0?'+':'\u2212')+fmt(Math.abs(n));t.textContent=nm(i)+(w?' \u00b7 '+w:'');e.append(b,t);$('nota').append(e);while($('nota').children.length>4)$('nota').firstElementChild.remove();
     e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none',offset:.08},{opacity:1,offset:.88},{opacity:0}],{duration:2600,delay:k*90,fill:'backwards'}).onfinish=()=>{e.remove();if(tiga())tiga().segar()}});if(tiga())tiga().segar();
 }
-// Saldo di kartu berubah di satu tempat ini, sekali per aksi
 function saldo(){const c=$('orang').children;S.pl.forEach((p,i)=>{const e=c[i]&&c[i].querySelector('.sal');if(e)e.textContent=p.x?'bangkrut':fmt(p.m)});selisih()}
-// Selama animasi jalan, teks dan tombol ngikutin fase yang lagi kejadian
 function fase(n,k,t='',p){masukFase(n);$('kata').innerHTML=`${k}<small></small>`;$('tombol').innerHTML=`<div class="sedang">${t}${p===undefined?'':`<i style="--p:${p}"></i>`}</div>`}
 const kunci=()=>$('tombol').querySelectorAll('button').forEach(b=>b.disabled=true);
 function bunyi(a,b){ // suara dari selisih dua keadaan
@@ -229,10 +218,8 @@ function bunyi(a,b){ // suara dari selisih dua keadaan
   else if(b.o.some((x,i)=>x>=0&&x!==a.o[i]))Suara.main('beli');
   else if((b.t!==a.t||b.f==='jawab'||b.f==='utang')&&giliranku())Suara.main('giliran');
 }
-// State itu data final. Kalau animasi masih jalan, state berikutnya antre dan diputar berurutan.
 let antre=[],mauGanti=false;
 const terbaru=()=>antre.length?antre[antre.length-1]:S;
-// Tempo 1x, dalam milidetik. Semua animasi, jeda, dan kamera dibagi cepat(); bot cuma lebih gesit pas melangkah.
 const PETAK=280,PETAKJAUH=170,GESIT=1.25,MENDARAT=320;let kocokan='';
 const cepat=()=>antre.length>2?6:ritme>1?2:1,jeda=(ms,min=0)=>tunda(antre.length>2?ms/6:Math.max(min,ms/cepat()));
 function terima(baru){
@@ -256,10 +243,8 @@ const ADEGAN={
   async dadu(q,b){
     const D=$('dadu'),I=tiga(),i=b.mv[0][0],aku=ku(i)&&kocokan!==b.r+':'+i,muter=async(n,ms)=>{for(let k=0;k<n;k++){D.innerHTML=mata(1+Math.random()*6|0)+mata(1+Math.random()*6|0);await jeda(ms)}};
     fase(q.f,`${esc(nm(i))} ngocok dadu`,'Dadu lagi muter');kocokan=b.r+':'+i;
-    // dadu dobel nggak balik ke nampan, jadi kamera cukup sekali pindah per giliran
     if(I&&aku){I.nampan();await I.siaga(700)}else sorot(b.mv[0][1]);
     Suara.main('kocok',.45);
-    // Kamera cuma pindah ke nampan buat kocokan sendiri. Giliran lain cukup lihat dadu di pojok.
     if(I&&aku){D.hidden=true;setTimeout(()=>Suara.main('jatuh'),480/cepat());await I.dadu(q.d)}
     else{if(I)I.dadu(q.d,false);D.hidden=false;D.className=(I?'kecil ':'')+'goyang';await muter(7,75);Suara.main('jatuh')}
     D.className=I?'kecil':'';D.innerHTML=q.d.map(mata).join('');D.hidden=false;await jeda(350,200);
@@ -285,7 +270,6 @@ const ADEGAN={
     const w=b.tr[b.tr.length-1][2],i=b.mv[0][0];fase(q.f,`${esc(nm(i))}: ${esc(w)}`,'Saldo diperbarui');saldo();Suara.main(b.tr.some(x=>x[0]===i&&x[1]<0)?'bayar':'beli');await jeda(1000,450);
   }
 };
-// ms=0: kartu giliran, ditutup oleh bersihkan(). Selain itu pesan sistem dengan waktunya sendiri.
 function tutupKartu(){if(!kabT){$('kabar').hidden=true;if(tiga())tiga().segar()}}
 function kabar(s,judul='Kabar',ms=3500){Suara.main('kartu');clearTimeout(kabT);kabT=ms?setTimeout(()=>{kabT=0;tutupKartu()},ms):0;$('kabar').firstElementChild.textContent=judul;$('kabar').lastElementChild.textContent=s;$('kabar').hidden=false;if(tiga())tiga().segar()}
 function arsip(){if(S)simpan('localStorage','jn-papan',S.f==='tamat'?null:{mode,kode,aku,namaku,S})}
@@ -302,10 +286,8 @@ function jalankan(a,g){const n=G.aksi(S,a,g);if(!n)return;terima(n);siar()}
 function siar(){if(online()&&rumahan&&tuan())rumahan.presence({s:S}).catch(()=>{})}
 function jadwal(){ // bot jalan otomatis; pemain yang putus digantiin bot setelah 20 detik
   clearTimeout(botT);
-  // Tuan rumah yang jalanin; pemain lain cuma ngingetin kalau tuan rumahnya masih pakai versi lama
   const oto=S&&!sibuk&&G.otomatis(S),orang=oto&&S.pl[G.pelaku(S)];
   if(oto&&!orang.b&&(tuan()?(!online()||orang.id===aku||lihat[orang.id]):orang.id===aku)){const v=S.v;botT=setTimeout(()=>{if(S&&S.v===v&&!sibuk)tuan()?jalankan(oto):main(oto)},900/cepat()+(tuan()?0:2500));return}
-  // Tawaran opsional: kalau didiemin 7 detik, dilewat. Selama lembar nawar kebuka, nggak dihitung.
   if(S&&!sibuk&&S.f==='tawar'&&!S.tw.n&&!S.tw.c&&giliranku()){const v=S.v,cek=()=>{if(!S||S.v!==v||sibuk)return;if($('lembar').hidden)main('lewat');else botT=setTimeout(cek,1500)};botT=setTimeout(cek,7000);return}
   if(!S||sibuk||!tuan()||S.f==='lobi'||S.f==='tamat')return;
   const p=S.pl[G.pelaku(S)],v=S.v;if(p.b||online()&&p.id!==aku&&!lihat[p.id])
@@ -319,7 +301,7 @@ function bersih(s){ // state dari pemain lain belum tentu bener, jadi disaring
   try{
     if(!s||!Array.isArray(s.pl)||s.pl.length>6||!Array.isArray(s.o)||!Array.isArray(s.l)||!['lobi','kocok','macet','beli','tawar','jawab','utang','terbang','festival','loncat','akhir','tamat'].includes(s.f))return null;
     const n=s.pl.length,ar=x=>Array.isArray(x)?x:[];if(!n)return null;
-    return{v:angka(s.v,1,1e9),e:angka(s.e,1,1e6),h:String(s.h).slice(0,20),f:s.f,max:angka(s.max,1,50),r:angka(s.r,1,50),t:angka(s.t,0,n-1),
+    return{v:angka(s.v,1,1e9),e:angka(s.e,1,1e6),h:String(s.h).slice(0,20),f:s.f,max:angka(s.max,0,50),r:angka(s.r,1,1e6),t:angka(s.t,0,n-1),
       pl:s.pl.map((p,i)=>({id:String(p.id).slice(0,20),n:String(p.n).slice(0,14),w:Number.isInteger(p.w)?angka(p.w,0,5):i,b:angka(p.b,0,4),m:angka(p.m,0,1e7),p:angka(p.p,0,N-1),k:p.k?1:0,j:angka(p.j,0,99),x:p.x?1:0})),
       o:T.map((t,i)=>t.p?angka(s.o[i],-1,n-1):-1),l:T.map((_,i)=>angka(s.l[i],0,3)),fs:angka(s.fs,-1,N-1),d:[angka(ar(s.d)[0],0,6),angka(ar(s.d)[1],0,6)],dd:angka(s.dd,0,2),bl:angka(s.bl,0,3),ks:angka(s.ks,0,1e7),cj:s.cj?1:0,ut:ar(s.ut).slice(0,8).map(u=>[angka(ar(u)[0],0,1e7),angka(ar(u)[1],-1,n-1),String(ar(u)[2]||'').slice(0,40)]),dk:ar(s.dk).length===2?s.dk.map(x=>angka(x,1,6)):[],tr:ar(s.tr).slice(0,40).map(q=>[angka(ar(q)[0],0,n-1),angka(ar(q)[1],-1e7,1e7),String(ar(q)[2]||'').slice(0,40)]),tw:s.tw&&typeof s.tw==='object'?{n:angka(s.tw.n,0,9),h:angka(s.tw.h,0,1e7),c:angka(s.tw.c,0,1e7),r:angka(s.tw.r,0,1e8)}:null,
       mv:ar(s.mv).slice(0,6).map(m=>[angka(m[0],0,n-1),angka(m[1],0,N-1),angka(m[2],0,N-1),String(m[3])]),cd:String(s.cd||'').slice(0,120),lg:ar(s.lg).slice(-7).map(q=>String(q).slice(0,120)),lb:angka(s.lb,0,7)};
@@ -380,7 +362,6 @@ function keluar(){
 
 /* ---------- lembar ---------- */
 const lembar=h=>{$('isi').innerHTML=h+'<button data-tutup>Tutup</button>';$('lembar').hidden=false;$('isi').querySelector('[data-tutup]').focus({preventScroll:true})};
-// Selama lembar kebuka, tombol di belakangnya nggak bisa dipencet
 new MutationObserver(()=>{$('atas').inert=$('bawah').inert=!$('lembar').hidden}).observe($('lembar'),{attributes:true,attributeFilter:['hidden']});
 $('lembar').onclick=e=>{if(e.target.id==='lembar'||e.target.closest('[data-tutup]'))$('lembar').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lembar').hidden=true});
@@ -399,7 +380,7 @@ function bid(balas){ // lembar buat masang harga
   const r=$('bs'),isi=()=>{$('bh').textContent=fmt(+r.value);$('bk').dataset.g=r.value};r.oninput=isi;$('bm').onclick=()=>{r.value=+r.value-10;isi()};$('bp').onclick=()=>{r.value=+r.value+10;isi()};isi();
 }
 function hasil(){const u=S.pl.map((p,i)=>[p.x?-1:G.harta(S,i),i]).sort((a,b)=>b[0]-a[0]);lembar(`<h2>${esc(nm(u[0][1]))} menang!</h2><table class="tab"><tbody>${u.map(([h,i])=>`<tr><td><span class="kursi">${spr(rupa(i))}<span>${esc(nm(i))}</span></span></td><td>${S.pl[i].x?'bangkrut':fmt(h)}</td></tr>`).join('')}</tbody></table>`)}
-$('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Nawar aset lawan:</b> habis bayar sewa, lo boleh nawar properti yang lo injak. Kalau didiemin 7 detik, otomatis dilewat. Pemiliknya bisa setuju, nolak, atau minta harga lain. Bot Easy gampang dilobi, WNI minta harga selangit. Nawar kelewat rendah ke Hard dan WNI bikin mereka tersinggung dan harganya naik.</p><p><b>Akhir giliran:</b> kalau nggak ada lagi yang bisa dibangun atau dilengkapi, giliran pindah sendiri.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> lo pilih sendiri aset yang dijual, dibayar 60% dari nilainya. Kalau semua aset dijual tetap nggak cukup, lo bangkrut.</p><p><b>Kemampuan bot:</b> Easy dan Medium main dengan modal yang sama kayak lo. Hard dapat modal ekstra ${fmt(G.BEKAL[3])}. WNI dapat modal ekstra ${fmt(G.BEKAL[4])} dan gaji dobel.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Ketuk petak buat lihat detailnya.</p>`);
+$('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari Sabang dengan ${fmt(G.MODAL)}, pemain berikutnya dapat tambahan ${fmt(G.SUSUL)} per urutan karena jalan belakangan. Kocok dadu, keliling Nusantara, beli kota yang kosong. Yang mendarat di kota lo bayar sewa.</p><p><b>Komplek:</b> satu komplek isinya tiga kota berdekatan dengan warna yang sama. Punya ketiganya, sewa lahan jadi dobel dan lo boleh bangun rumah.</p><p><b>Lengkapi:</b> kalau lo punya dua dari tiga kota dan yang ketiga masih kosong, lo bisa beli dari jauh seharga 1,5 kali di akhir giliran.</p><p><b>Rumah dan hotel:</b> maksimal tiga kali bangun per giliran. Rumah ketiga di satu kota otomatis jadi hotel dengan sewa tertinggi.</p><p><b>Nawar aset lawan:</b> habis bayar sewa, lo boleh nawar properti yang lo injak. Kalau didiemin 7 detik, otomatis dilewat. Pemiliknya bisa setuju, nolak, atau minta harga lain. Bot Easy gampang dilobi, WNI minta harga selangit. Nawar kelewat rendah ke Hard dan WNI bikin mereka tersinggung dan harganya naik.</p><p><b>Akhir giliran:</b> kalau nggak ada lagi yang bisa dibangun atau dilengkapi, giliran pindah sendiri.</p><p><b>Dadu kembar:</b> jalan lagi, maksimal dua kali berturut-turut.</p><p><b>Duit kurang:</b> lo pilih sendiri aset yang dijual, dibayar 60% dari nilainya. Kalau semua aset dijual tetap nggak cukup, lo bangkrut.</p><p><b>Kemampuan bot:</b> Easy dan Medium main dengan modal yang sama kayak lo. Hard dapat modal ekstra ${fmt(G.BEKAL[3])}. WNI dapat modal ekstra ${fmt(G.BEKAL[4])} dan gaji dobel.</p><p><b>Menang:</b> harta terbanyak pas ronde habis, atau jadi yang terakhir bertahan. Di mode Unlimited nggak ada batas ronde: begitu satu pemain kehabisan uang dan aset, permainan selesai dan harta terbanyak menang. Mulai ronde 21 di mode ini, semua sewa naik 10% tiap ronde. Ketuk petak buat lihat detailnya.</p>`);
 
 /* ---------- suara ---------- */
 const ikon=()=>$('suara').classList.toggle('diam',(!Suara.set.e||!Suara.set.s)&&(!Suara.set.m||!Suara.set.v));ikon();
@@ -411,7 +392,6 @@ $('suara').onclick=()=>{const q=Suara.set,baris=(k,v,judul,nyala,nilai)=>`<secti
 /* ---------- tampilan 3D ---------- */
 const ketuk=t=>$('k'+t).classList.contains('pilih')&&S.f!=='utang'?main(S.f,t):kartu(t);
 function mode2D(pesan){if(window.Iso&&Iso.x){Iso.x.tampil(false);Iso.aktif=false}$('gulir').style.visibility='';$('ganti').textContent='Tampilan 3D';if(S&&!sibuk)tampil();else if(!S)$('dadu').hidden=true;ukur();sorot(petakKini(),false);if(pesan)kabar(pesan,'Tampilan')}
-// Area tombol dan dadu di atas papan yang nggak boleh ketutup label
 function rintangan(){const o=$('layar').getBoundingClientRect();return['ganti','laju','dadu','nota','kabar'].filter(i=>!$(i).hidden&&$(i).firstChild).map(i=>{const r=$(i).getBoundingClientRect();return[r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top]})}
 async function mode3D(){
   $('ganti').textContent='Nyiapin 3D...';$('ganti').disabled=true;
@@ -446,7 +426,6 @@ $('versi').textContent='Versi '+VERSI;
 const NAMABIDAK=['Perahu','Becak','Pesawat','Komodo','Angkot','Burung'];let bidakku=Math.min(5,Math.max(0,simpan('localStorage','jn-bidak')|0));
 const gambarPilihan=()=>$('pilihbidak').innerHTML=NAMABIDAK.map((n,i)=>`<button type="button" role="radio" aria-checked="${i===bidakku}" aria-label="${n}" data-w="${i}">${spr(i)}</button>`).join('');gambarPilihan();
 $('pilihbidak').onclick=e=>{const b=e.target.closest('button');if(!b)return;bidakku=+b.dataset.w;simpan('localStorage','jn-bidak',bidakku);gambarPilihan();$('pilihbidak').children[bidakku].focus()};
-// Kursi pertama pakai bidak pilihan; yang tadinya punya bidak itu dapat perahu
 const bidakKursi=i=>i===0?bidakku:i===bidakku?0:i;
 $('buat').onclick=()=>{if(ambilNama())masuk(Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVWXYZ'[Math.random()*23|0]).join(''),true)};
 $('gabung').onclick=()=>{const k=$('kodeIn').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(k)){$('pesan').textContent='Kode room isinya 4 huruf.';return}if(ambilNama())masuk(k,false)};
