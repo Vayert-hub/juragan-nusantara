@@ -55,7 +55,7 @@
   const rnd = n => Math.floor(Math.random() * n), r5 = n => Math.round(n / 5) * 5;
   // w = nomor bidak (0..5), nempel di pemain, bukan di urutan main
   const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0 });
-  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: max || 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [], lb: 0 });
+  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: Number.isInteger(max) && max >= 0 ? max : 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [], lb: 0 });
   const milik = (S, i) => T.map((_, t) => t).filter(t => S.o[t] === i);
   const lengkap = (S, t) => !!T[t].r && S.o[t] >= 0 && T.every((x, j) => x.r !== T[t].r || S.o[j] === S.o[t]);
   const nilai = (t, l) => T[t].p * (1 + l * .5);
@@ -64,7 +64,10 @@
   const SUSAH = [1.7, 1.25, 1.7, 2.4, 3.4], PAKET = [1.3, 1.1, 1.3, 1.6, 2.2], MAKSBID = [3, 3, 3, 2, 2];
   const biaya = t => r5(T[t].p * .5);
   const bangunan = S => S.l.reduce((a, b) => a + b, 0);
-  const sewa = (S, t, l = S.l[t]) => T[t].k === 'simpul' ? 75 : T[t].k === 'utilitas' ? 30 + 15 * bangunan(S)
+  // Mode tanpa batas: setelah ronde 20 semua sewa naik 10% tiap ronde, supaya pasti ada yang tumbang
+  const AWET = 20, naik = S => S.max || S.r <= AWET ? 0 : (S.r - AWET) * .1;
+  const sewa = (S, t, l = S.l[t]) => r5(sewaDasar(S, t, l) * (1 + naik(S)));
+  const sewaDasar = (S, t, l) => T[t].k === 'simpul' ? 75 : T[t].k === 'utilitas' ? 30 + 15 * bangunan(S)
     : r5(T[t].p * MULT[l] * (!l && lengkap(S, t) ? 2 : 1) * (S.fs === t ? 2 : 1));
   const harta = (S, i) => S.pl[i].m + milik(S, i).reduce((a, t) => a + nilai(t, S.l[t]), 0);
   const bisaBangun = (S, t) => S.o[t] === S.t && S.bl < MAKS && S.l[t] < 3 && lengkap(S, t) && S.pl[S.t].m >= biaya(t);
@@ -169,14 +172,22 @@
   // Siapa yang harus gerak sekarang. Waktu ditawar, giliran jawab ada di pemilik aset.
   const pelaku = S => S.f === 'jawab' ? S.o[S.pl[S.t].p] : S.t;
 
+  // max 0 = tanpa batas ronde: tamat begitu ada satu pemain yang uang dan asetnya habis
+  const sisaRonde = S => S.max ? S.max - S.r : 99;
+  function tumbang(S) {
+    if (S.max || S.ut.length || S.f === 'lobi') return false;
+    S.pl.forEach((p, i) => { if (!p.x && p.m <= 0 && !milik(S, i).length) { p.x = 1; log(S, `${p.n} bangkrut`); } });
+    return S.pl.some(p => p.x);
+  }
   function selesai(S) { S.f = 'tamat'; log(S, 'Permainan selesai'); }
   function lanjut(S) {
     if (hidup(S) <= 1) return selesai(S);
     const P = S.pl[S.t]; S.bl = 0;
     if (!P.x && !P.k && S.d[0] && S.d[0] === S.d[1] && S.dd < 2) { S.dd++; S.f = 'kocok'; S.d = [0, 0]; log(S, `${P.n} dadu kembar, jalan lagi`); return; }
     S.dd = 0; S.d = [0, 0];
-    do { S.t++; if (S.t >= S.pl.length) { S.t = 0; S.r++; } } while (S.pl[S.t].x);
-    if (S.r > S.max) { S.r = S.max; return selesai(S); }
+    const r0 = S.r; do { S.t++; if (S.t >= S.pl.length) { S.t = 0; S.r++; } } while (S.pl[S.t].x);
+    if (!S.max && S.r === AWET + 1 && S.r > r0) log(S, 'Sewa mulai naik 10% tiap ronde');
+    if (S.max && S.r > S.max) { S.r = S.max; return selesai(S); }
     S.f = S.pl[S.t].k ? 'macet' : 'kocok';
   }
   // Balikin state baru, atau null kalau aksinya nggak sah.
@@ -211,6 +222,7 @@
     else return null;
     if (S.ut.length && S.f !== 'tamat') S.f = 'utang';
     if (S.f !== 'tawar' && S.f !== 'jawab') S.tw = null;
+    if (S.f !== 'tamat' && tumbang(S)) { S.tw = null; selesai(S); }
     if (S.f !== 'tamat' && S.f !== 'lobi' && (hidup(S) <= 1 || S.pl[S.t].x)) lanjut(S);
     S.v++; return S;
   }
@@ -230,7 +242,7 @@
       return ['jual', puncak(cukup.length ? cukup : a, t => -sayang(t))];
     }
     if (S.f === 'tawar') {
-      const t = P.p, w = S.tw, v = nilai(t, S.l[t]), pas = genap(S, i, t), mau = pas ? S.max - S.r > 2 || b < 3 : b < 3 && P.m > v * 2.5 && P.m > 500;
+      const t = P.p, w = S.tw, v = nilai(t, S.l[t]), pas = genap(S, i, t), mau = pas ? sisaRonde(S) > 2 || b < 3 : b < 3 && P.m > v * 2.5 && P.m > 500;
       const batas = mau ? Math.min(P.m - 40, r5(v * (pas ? RELA[b] : 1.15))) : 0;
       if (w.c && w.c <= batas) return ['setuju'];
       const h = r5(Math.min(batas, w.n ? w.h * 1.25 : v * (b === 1 ? 1.1 : 1.2)));
@@ -281,7 +293,7 @@
     }
     const inc = puncak(KOTA.filter(q => bisaIncar(S, q) && P.m - hargaIncar(q) >= 20), q => T[q].p);
     if (inc !== undefined) return ['incar', inc];
-    const sisa = S.max - S.r, b = sisa < 1 ? undefined : puncak(kota.filter(x => bisaBangun(S, x) && P.m - biaya(x) >= aman), x => (sewa(S, x, S.l[x] + 1) - sewa(S, x)) / biaya(x) * 100 + T[x].p * .1);
+    const sisa = sisaRonde(S), b = sisa < 1 ? undefined : puncak(kota.filter(x => bisaBangun(S, x) && P.m - biaya(x) >= aman), x => (sewa(S, x, S.l[x] + 1) - sewa(S, x)) / biaya(x) * 100 + T[x].p * .1);
     return b === undefined ? ['akhiri'] : ['bangun', b];
   }
   function pilihan(S) { // langkah sah yang layak dipikirin
@@ -306,7 +318,7 @@
   }
   // Kekayaan plus potensi sewa sisa permainan, dipakai kalau simulasi berhenti sebelum tamat
   function prospek(S, i) {
-    if (S.pl[i].x) return 0; let v = S.pl[i].m, sisa = Math.min(8, S.max - S.r + 1) * (hidup(S) - 1);
+    if (S.pl[i].x) return 0; let v = S.pl[i].m, sisa = Math.min(8, sisaRonde(S) + 1) * (hidup(S) - 1);
     for (let t = 0; t < N; t++) if (S.o[t] === i) v += nilai(t, S.l[t]) + sewa(S, t) * .19 * sisa;
     return v;
   }
@@ -356,5 +368,5 @@
   }
   const kembar = S => S.f === 'akhir' && !S.pl[S.t].x && !S.pl[S.t].k && !!S.d[0] && S.d[0] === S.d[1] && S.dd < 2;
   const berikut = S => { if (kembar(S)) return S.t; let i = S.t; do i = (i + 1) % S.pl.length; while (S.pl[i].x && i !== S.t); return i; };
-  root.G = { FASE, fase, adegan, otomatis, kembar, berikut, REG, T, N, LV, GAJI, MODAL, SUSUL, BEKAL, TOL, MAKS, TINGKAT, mk, baru, aksi, bot, OTAK, wni, sewa, harta, nilai, jual, biaya, bisaBangun, pelaku, sisaBid, MAKSBID, bisaIncar, hargaIncar, bangunan, lengkap, milik, fmt };
+  root.G = { FASE, fase, adegan, otomatis, kembar, berikut, REG, T, N, LV, GAJI, MODAL, SUSUL, BEKAL, TOL, MAKS, TINGKAT, mk, baru, aksi, bot, OTAK, wni, sewa, naik, harta, nilai, jual, biaya, bisaBangun, pelaku, sisaBid, MAKSBID, bisaIncar, hargaIncar, bangunan, lengkap, milik, fmt };
 })(typeof window === 'undefined' ? globalThis : window);
