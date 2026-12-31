@@ -2,8 +2,8 @@
 (function (root) {
   // Komplek: tiga kota yang berdekatan
   const REG = {
-    min: { n: 'Ranah Minang', c: '#f2994a' }, jkt: { n: 'Jakarta Raya', c: '#e5484d' }, pri: { n: 'Priangan', c: '#2b9a66' },
-    jog: { n: 'Joglosemar', c: '#b7598f' }, jtm: { n: 'Jawa Timur', c: '#3e7bd6' }, bal: { n: 'Bali', c: '#e3b505' }, ktm: { n: 'Kalimantan Timur', c: '#8a63d2' }
+    min: { n: 'Ranah Minang', c: '#b9713f' }, jkt: { n: 'Jakarta Raya', c: '#ad4a50' }, pri: { n: 'Priangan', c: '#4b8468' },
+    jog: { n: 'Joglosemar', c: '#96597f' }, jtm: { n: 'Jawa Timur', c: '#4f74a8' }, bal: { n: 'Bali', c: '#a8862a' }, ktm: { n: 'Kalimantan Timur', c: '#7867a3' }
   };
   const c = (n, r, p, lo, la) => ({ k: 'kota', n, r, p, lo, la }), sim = n => ({ k: 'simpul', n, p: 150 }), uti = n => ({ k: 'utilitas', n, p: 130 });
   const kb = { k: 'kabar', n: 'Kabar' }, gr = { k: 'gotong', n: 'Gotong Royong' };
