@@ -1,0 +1,79 @@
+# Catatan perubahan
+
+Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
+
+## 1.7.0 (1 Januari 2027)
+
+**Baru**
+- Tukar aset antarpemain: properti, uang, dan kartu jalan tikus dalam satu tawaran. Bisa diterima, ditolak, atau ditawar balik.
+- Waktu menjawab 45 detik, maksimal 4 tawaran per nego, dan 3 ajakan per giliran.
+- Riwayat transaksi yang sama di semua HP, dibuka dari kartu pemain.
+- Bot menilai kelengkapan komplek, kondisi kas, sisa ronde, dan posisi lawan sebelum menjawab.
+- Daftar "Yang baru" di menu awal.
+
+**Aturan**
+- Bangunan ikut pindah bersama kotanya.
+- Kota yang digadai pindah beserta gadainya, dan penerimanya membayar bunga 5% dari harga kota.
+
+## 1.6.0 (1 Januari 2027)
+
+**Baru**
+- Gadai kota untuk 50% harga, tebus dengan 55%. Kota yang digadai tidak menarik sewa dan kompleknya tidak bisa dibangun.
+- Pilihan gadai muncul waktu uang tidak cukup untuk membayar.
+
+## 1.5.0 (1 Januari 2027)
+
+**Baru**
+- Lelang untuk petak kosong yang tidak dibeli, atau yang uangnya kurang. Harga awal 60% dari harga normal.
+
+## 1.4.0 (31 Desember 2026)
+
+**Baru**
+- Mode Unlimited: main sampai ada yang bangkrut. Mulai ronde 21 sewa naik 10% tiap ronde.
+
+## 1.3.1 (31 Desember 2026)
+
+**Perbaikan**
+- Tempo 1x lebih santai, terutama giliran bot, dengan jeda waktu bidak mendarat.
+- Kamera bergeser lebih halus dan tidak bolak-balik ke nampan dadu waktu dadu kembar.
+
+## 1.3.0 (31 Desember 2026)
+
+**Baru**
+- Pita warna komplek di tiap kota, sama dengan warna di kartu kota.
+- Bendera pemilik, atap bangunan berwarna pemilik, dan ring di bawah bidak.
+
+**Perbaikan**
+- Rumah adat yang berdiri di atas laut dipindah ke daratan.
+
+## 1.2.1 (31 Desember 2026)
+
+**Perubahan**
+- Peta membentang utuh dari Aceh sampai Papua, sejajar layar.
+- Nampan dadu pindah ke pojok atas.
+
+## 1.2.0 (31 Desember 2026)
+
+**Baru**
+- Rumah adat, kapal, dan meja kayu di papan 3D.
+
+**Perbaikan**
+- Bentuk pulau memakai garis pantai asli, jadi tidak gepeng.
+
+## 1.1.1 (30 Desember 2026)
+
+**Perbaikan**
+- Label kota tidak saling tindih waktu kamera bergerak.
+- Penghitung langkah, lembar tawar, dan catatan giliran dirapikan.
+
+## 1.1.0 (30 Desember 2026)
+
+**Baru**
+- Pilihan kecepatan 1x, 2x, dan Kilat.
+
+**Perbaikan**
+- Animasi diputar berurutan mengikuti fase giliran.
+
+## 1.0.0 (30 Desember 2026)
+
+Versi bernomor pertama: papan 36 petak bertema kota Indonesia, main online atau lawan bot, tampilan 2D dan 3D, pilihan bidak, dan empat tingkat kemampuan bot.
