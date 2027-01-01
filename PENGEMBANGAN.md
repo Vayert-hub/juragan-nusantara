@@ -91,7 +91,7 @@ Sewa yang diterima dicatat di `st` (total per pemain) dan `sw` (per kota, kuncin
 
 ## Catatan anonim
 
-Alamat dan kunci publik diisi di `SETELAN` pada baris pertama `catat.js`. Kalau salah satunya kosong, tidak ada permintaan jaringan sama sekali. Kuncinya kelihatan semua orang yang membuka halaman, jadi pakai kunci yang cuma bisa mengirim. Di PostHog itu Project token (`phc_...`), dan alamatnya `https://us.i.posthog.com/i/v0/e/`.
+Alamat dan kunci publik diisi di `SETELAN`, paling atas di `catat.js`. Kalau salah satunya kosong, tidak ada permintaan jaringan sama sekali. Kuncinya kelihatan semua orang yang membuka halaman, jadi pakai kunci yang cuma bisa mengirim. Di PostHog itu Project token (`phc_...`), dan alamatnya `https://us.i.posthog.com/i/v0/e/`.
 
 | Kejadian | Isi |
 | --- | --- |
@@ -103,7 +103,7 @@ Semua kiriman lewat `Catat.kirim`, dan kolom di luar daftar `KEJADIAN` dibuang. 
 
 - Di room online tiap HP mencatat sendiri, dibedakan `online_tuan` dan `online_tamu`. Untuk menghitung jumlah gim, buang `online_tamu`.
 - `gim_ditinggal` juga tercatat waktu halaman di-refresh, walau gimnya dilanjutkan lagi.
-- `durasi` dihitung sejak halaman dibuka, dan tidak ada kalau gimnya lanjutan dari sebelum refresh.
+- `durasi` dihitung sejak gim dimulai, dan tidak ada kalau gimnya lanjutan dari sebelum refresh.
 
 ## Merilis versi
 
