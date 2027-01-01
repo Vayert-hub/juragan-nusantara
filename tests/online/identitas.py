@@ -1,0 +1,6 @@
+"""Identitas tetap buat tes online. Tes menulis papan pakai nama pendek p0, p1, p2; UJI mengubahnya ke ID dan kunci sungguhan.
+Kunci ini cuma dipakai di relay lokal."""
+import json
+PEMAIN=json.loads('''{"p0":{"id":"vYdFyPr30FPPhlRM7biX","jwk":{"kty":"EC","crv":"P-256","x":"Xl8mD2Y-mOhqKUAVskHzBsTJhDjEquP57UtwRHuSyxA","y":"HmjoAfSHOhPIPJXL57k_0baGklvmTJkixPK35VM7BMw","d":"6wK7TVq1gcmP4d4wvBW2E0AsJTu3JaSAL-5NANpPHrs"}},"p1":{"id":"MWkGVP_KdDwcfIy_hmqz","jwk":{"kty":"EC","crv":"P-256","x":"5okrybLBjEiix41nAgpKQ4f-YmknHKBHxonbw7cGcXY","y":"YEdCBuIKJP4U_yJNRFQZTnkVHsfIld_sJeonoKgX5zA","d":"4boA5L8KK-9_MWc5sphlxsbQ27OoQTj4GDWn5KxVnqU"}},"p2":{"id":"hjJBOnbw3QfaPu41L6OH","jwk":{"kty":"EC","crv":"P-256","x":"lbXK2n5w2KVQ9VhS0c-UHDyVKtBnPjCjHFG3E-0UNQA","y":"KsIpp2bWgbvdnOy_zWotyZBBTbX2Wnw6LgZfKAov_f8","d":"-4uC4tSW0TziK-yhxyEd9nzkzK2rI-iif95lVlKFmUs"}}}''')
+# UJI(papan): papan simpanan dengan ID, kunci, dan kode 8 huruf. NAMA(id): balik ke nama pendek.
+UJI="(()=>{const K="+json.dumps(PEMAIN)+";window.UJI=d=>d.mode!=='online'?d:{...d,kode:(d.kode+d.kode).slice(0,8),aku:K[d.aku].id,kunci:K[d.aku].jwk,S:JSON.parse(JSON.stringify(d.S).replace(/\"(p[0-2])\"/g,(_,p)=>JSON.stringify(K[p].id)))};window.NAMA=h=>Object.keys(K).find(p=>K[p].id===h)||h})();"

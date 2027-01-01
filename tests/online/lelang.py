@@ -1,14 +1,15 @@
 import asyncio,json,time
+from identitas import UJI
 from playwright.async_api import async_playwright
-ST="""([aku,nama,kode])=>{const s=G.baru('p0',15);s.pl=[G.mk('p0','Tinus',0),G.mk('p1','Budi',0),G.mk('p2','Sari',0),G.mk('p3','Teh Rina',1)];s.pl.forEach((p,i)=>p.w=i);s.f='beli';s.d=[2,3];s.pl[0].p=13;s.pl[3].m=90;s.r=3;s.v=50;localStorage.setItem('jn-tampil','"2d"');localStorage.setItem('jn-papan',JSON.stringify({mode:'online',kode,aku,namaku:nama,S:s}))}"""
-J="(()=>{const s=JSON.parse(localStorage.getItem('jn-papan')).S;return {v:s.v,e:s.e,h:s.h,f:s.f,ll:s.ll,m:s.pl.map(p=>p.m),o13:s.o[13],lg:s.lg}})()"
+ST="""([aku,nama,kode])=>{const s=G.baru('p0',15);s.pl=[G.mk('p0','Tinus',0),G.mk('p1','Budi',0),G.mk('p2','Sari',0),G.mk('p3','Teh Rina',1)];s.pl.forEach((p,i)=>p.w=i);s.f='beli';s.d=[2,3];s.pl[0].p=13;s.pl[3].m=90;s.r=3;s.v=50;localStorage.setItem('jn-tampil','"2d"');localStorage.setItem('jn-papan',JSON.stringify(UJI({mode:'online',kode,aku,namaku:nama,S:s})))}"""
+J="(()=>{const s=JSON.parse(localStorage.getItem('jn-papan')).S;return {v:s.v,e:s.e,h:NAMA(s.h),f:s.f,ll:s.ll,m:s.pl.map(p=>p.m),o13:s.o[13],lg:s.lg}})()"
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch();er=[]
         async def room(kode):
             H=[]
             for aku,nama in(('p0','Tinus'),('p1','Budi'),('p2','Sari')):
-                c=await b.new_context(viewport={'width':360,'height':740});await c.add_init_script("window.JN_RELAY=['ws://127.0.0.1:9001']")
+                c=await b.new_context(viewport={'width':360,'height':740});await c.add_init_script(UJI+"window.JN_RELAY=['ws://127.0.0.1:9001']")
                 await c.route('**/mqtt.min.js',lambda r:r.fulfill(path='../../node_modules/mqtt/dist/mqtt.min.js',content_type="text/javascript",headers={"Access-Control-Allow-Origin":"*"}))
                 q=await c.new_page();q.on('pageerror',lambda e:er.append(str(e)));await q.goto('http://127.0.0.1:8766/index.html');await q.evaluate(ST,[aku,nama,kode]);await q.reload();await q.click('#lagi');H.append((q,c))
             await asyncio.sleep(6);return H

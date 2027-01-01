@@ -1,0 +1,58 @@
+name: Tes
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tes-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  aturan:
+    name: Build dan aturan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run cek
+      - run: npm test
+  online:
+    name: Online ${{ matrix.tes }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Port tesnya tetap, jadi satu tes satu mesin. Daftarnya sama dengan SEMUA di tests/online/jalan.py
+        tes: [lelang, dagang, gadai, krisis, tersembunyi, kamera, bangunan, tutorial, diam, bajak]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tests/online/requirements.txt
+      - run: npm ci
+      - run: pip install -r tests/online/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - if: matrix.tes == 'tersembunyi'
+        run: sudo apt-get install -y xvfb
+      - run: python tests/online/jalan.py ${{ matrix.tes }}
+        env:
+          LAMBAT: 4 # mesin GitHub tanpa GPU; lihat tests/online/kamera.py
+  # Satu nama tetap buat syarat merge di pengaturan branch, jadi daftar tes di atas bebas bertambah
+  semua:
+    name: Semua tes
+    if: always()
+    needs: [aturan, online]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.aturan.result }}" = success && test "${{ needs.online.result }}" = success
