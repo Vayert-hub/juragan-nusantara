@@ -1,5 +1,5 @@
 """Kamera, langkah bidak, dadu, efek petak, setelan, dan sinkron antar pemain. Gagal: keluar dengan kode 1."""
-import asyncio,json,sys,time
+import asyncio,json,os,sys,time
 from playwright.async_api import async_playwright
 ARG='--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --no-proxy-server'.split()
 INIT="window.JN_THREE='/three.local.js';window.JN_RELAY=['ws://127.0.0.1:9001'];window.PAKSA=null;document.addEventListener('DOMContentLoaded',()=>{const A=G.aksi;G.aksi=(S,a,...x)=>{if(a!=='kocok'||!PAKSA||S.f!=='kocok')return A(S,a,...x);const q=PAKSA.slice(),r=Math.random;Math.random=()=>q.length?q.shift():r();try{PAKSA=null;return A(S,a,...x)}finally{Math.random=r}}});"
@@ -9,13 +9,17 @@ REKAM="""()=>{window.RK=[];window.CP=[];const E=Iso.x.efek;Iso.x.efek=(t,q,k)=>{
 # titik dunia ke piksel layar, rumus sama dengan kamera ortografis di iso.js
 PX=lambda K,w,h,x,z,y=.3:(w/2+((x-K['x'])-(z-K['z']))*.7071*h/(2*K['h']),h/2+(((x-K['x'])+(z-K['z']))*.7071*K['y']/(K['y']**2+400)**.5-y*20/(K['y']**2+400)**.5)*h/(2*K['h']))
 D=lambda a,b:[(a-.5)/6,(b-.5)/6]
+# LAMBAT=4: jam di halaman jalan empat kali lebih pelan, jadi mesin tanpa GPU dapat frame empat kali lebih banyak buat gerakan yang sama.
+# Waktu yang dicatat ikut pelan, jadi kecepatan, jumlah frame, dan semua batas pemeriksaan artinya tetap sama.
+LAMBAT=int(os.environ.get('LAMBAT','1'))
+PELAN="(()=>{const L=%d,p=performance.now.bind(performance),p0=p(),d=Date.now.bind(Date),d0=d(),T=window.setTimeout,I=window.setInterval,R=window.requestAnimationFrame;performance.now=()=>p0+(p()-p0)/L;Date.now=()=>Math.round(d0+(d()-d0)/L);window.setTimeout=(f,ms=0,...a)=>T(f,ms*L,...a);window.setInterval=(f,ms,...a)=>I(f,ms*L,...a);window.requestAnimationFrame=f=>R.call(window,()=>f(performance.now()))})();"%LAMBAT
 ER=[];HAS=[]
 def nilai(nm,ok,ket=''):HAS.append((nm,bool(ok)));print('LULUS' if ok else 'GAGAL',nm,ket,flush=True)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=ARG)
-        async def buka(o,bots=(0,0,0),tiga=True,gerak=None,laju=1,mode='lokal',kode='',aku='p0',nama='Tinus',w=390,h=800):
-            c=await b.new_context(viewport={'width':w,'height':h},has_touch=True);await c.add_init_script(INIT);q=await c.new_page();q.on('pageerror',lambda e:ER.append(str(e)[:200]))
+        async def buka(o,bots=(0,0,0),tiga=True,gerak=None,laju=1,mode='lokal',kode='',aku='p0',nama='Tinus',w=390,h=800,pelan=False):
+            c=await b.new_context(viewport={'width':w,'height':h},has_touch=True);await c.add_init_script((PELAN if pelan and LAMBAT>1 else '')+INIT);q=await c.new_page();q.on('pageerror',lambda e:ER.append(str(e)[:200]))
             await q.goto('http://127.0.0.1:8766/index.html');await q.evaluate("([t,g,l])=>{localStorage.setItem('jn-tampil',JSON.stringify(t));localStorage.setItem('jn-laju',l);if(g)localStorage.setItem('jn-gerak',JSON.stringify(g))}",['3d' if tiga else '2d',gerak,laju])
             await q.evaluate(MASUK,[o,mode,kode,aku,nama,list(bots)]);await q.reload()
             if tiga:await q.wait_for_function('window.Iso&&Iso.aktif',timeout=90000)
@@ -30,11 +34,11 @@ async def main():
         diam="!document.querySelector('#tombol .sedang i')&&!document.querySelector('#kata').innerText.includes('jalan ke')&&!document.querySelector('#kata').innerText.includes('ngocok')"
         # 1, 2, 3, 6: jalan lewat tiap sudut
         for dari,a,z in((5,4,3),(14,5,5),(23,3,4),(32,2,4),(33,6,6)):
-            q=await buka({'pos':[dari,20,20]});await asyncio.sleep(3);await q.evaluate(REKAM);await kocok(q,a,z);await sampai(q,"RK.at(-1)?.m==='petak'");await asyncio.sleep(.8);R=await q.evaluate('RK');akhir=await q.evaluate(S+'.pl[0].p');await q.context.close()
+            q=await buka({'pos':[dari,20,20]},pelan=True);await asyncio.sleep(3*LAMBAT);await q.evaluate(REKAM);await kocok(q,a,z);await sampai(q,"RK.at(-1)?.m==='petak'",40*LAMBAT);await asyncio.sleep(.8*LAMBAT);R=await q.evaluate('RK');akhir=await q.evaluate(S+'.pl[0].p');await q.context.close()
             J=[];[J.append(r['b'][0]['t']) for r in R if not J or J[-1]!=r['b'][0]['t']];nilai(f'1-2 petak satu per satu, {dari} jalan {a+z}',J==[(dari+k)%36 for k in range(a+z+1)] and akhir==J[-1],J)
             cin=[max(abs(r['b'][0]['x']),abs(r['b'][0]['z'])) for r in R];nilai('1-2 tetap di jalur papan',min(cin)>3.55 and max(cin)<5.15,f'{min(cin):.2f}..{max(cin):.2f}')
             jl=[r for r in R if 'jalan ke' in r['kata']];luar=0
-            for r in jl[6:]:
+            for r in jl[6*LAMBAT:]: # rentang waktu yang sama: awal transisi dari nampan dadu
                 x,y=PX(r['K'],r['w'],r['h'],r['b'][0]['x'],r['b'][0]['z']);luar+=not(0<x<r['w'] and 0<y<r['h'])
             nilai('3 bidak selalu kelihatan waktu jalan',not luar and len(jl)>20,f'{luar} dari {len(jl)} frame di luar')
             mx=0;balik=0;vl=[0,0]

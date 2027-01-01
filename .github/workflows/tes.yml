@@ -22,7 +22,7 @@ jobs:
   online:
     name: Online ${{ matrix.tes }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +45,8 @@ jobs:
       - if: matrix.tes == 'tersembunyi'
         run: sudo apt-get install -y xvfb
       - run: python tests/online/jalan.py ${{ matrix.tes }}
+        env:
+          LAMBAT: 4 # mesin GitHub tanpa GPU; lihat tests/online/kamera.py
   # Satu nama tetap buat syarat merge di pengaturan branch, jadi daftar tes di atas bebas bertambah
   semua:
     name: Semua tes
