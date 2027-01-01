@@ -2,6 +2,11 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.9.2 (1 Januari 2027)
+
+**Perbaikan**
+- Room online tidak macet lagi kalau tab tuan rumah tersembunyi saat animasi berjalan. Permainan tidak lagi menunggu animasi selesai.
+
 ## 1.9.1 (1 Januari 2027)
 
 **Perbaikan**
