@@ -18,6 +18,10 @@ async def main():
                 if x and isi in x:return x
                 await asyncio.sleep(.1)
             return None
+        async def sampai2(q): # tunggu animasi dadu dan jalan selesai
+            for _ in range(200):
+                if await q.evaluate("!!document.querySelector('#tombol button:not(:disabled)')||JSON.parse(localStorage.getItem('jn-papan')).S.t!==0"):return
+                await asyncio.sleep(.1)
         async def main_state(o,ok=None):
             q=await hal(awal={'jn-ajar':{'mati':0,'ok':ok or {}}});await q.evaluate(MASUK,[o,'Tinus']);await q.reload();await q.click('#lagi');return q
         q=await hal();nilai('Main sekarang ada dan paling menonjol',await q.is_visible('#sekarang') and await q.evaluate("[...document.querySelectorAll('#awal button.u')].map(e=>e.id).join()==='sekarang'"))
@@ -26,6 +30,9 @@ async def main():
         v=await q.evaluate(S+'.v');await q.click('[data-a=kocok]');nilai('tombolnya tetap bisa ditekan lewat sorotan',await q.evaluate(S+'.v')==v+1 and await teks(q) is None);await q.context.close()
         q=await hal(awal={'jn-nama':'Tinus'});nilai('pemain lama: nggak dikasih petunjuk', (await q.evaluate("JSON.parse(localStorage.getItem('jn-ajar')).mati"))==1);await q.evaluate(MASUK,[{},'Tinus']);await q.reload();await q.click('#lagi');await asyncio.sleep(1.5);nilai('pemain lama: main tanpa diganggu',await teks(q) is None)
         await q.click('#aturan');await q.click('[data-ajar]');nilai('Aturan: petunjuk bisa diputar ulang',await tunggu(q,'ngocok'));await q.click('[data-lewat]');await asyncio.sleep(1);nilai('Lewati petunjuk: hilang dan nggak balik',await teks(q) is None and not await q.evaluate('Ajar.nyala()'));await q.context.close()
+        # Pengaturan: dimatikan, dinyalakan, diulang
+        q=await main_state({'pos':[3,2,2]});await tunggu(q,'ngocok');await q.click('#suara');ada=await q.is_checked('#sajar');await q.uncheck('#sajar');await q.click('[data-tutup]');await asyncio.sleep(1.2);mati=await teks(q);await q.click('#suara');await q.check('#sajar');await q.click('[data-tutup]');lagi=await tunggu(q,'ngocok',4);nilai('Pengaturan: petunjuk bisa dimatikan dan dinyalakan lagi',ada and mati is None and lagi)
+        await q.click('[data-a=kocok]');awal=await q.evaluate("JSON.parse(localStorage.getItem('jn-ajar')).ok.kocok");await sampai2(q);await q.click('#suara');await q.click('#isi [data-ajar]');nilai('Pengaturan: petunjuk bisa diulang dari awal',awal==1 and await q.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('jn-ajar'));return!d.mati&&!d.ok.kocok})()"));await q.context.close()
         q=await hal('?room=ABCD');nilai('datang dari undangan: tombol utamanya Gabung, bukan Main sekarang',await q.evaluate("[...document.querySelectorAll('#awal button.u')].map(e=>e.id).join()==='gabung'&&document.querySelector('#gabung').getBoundingClientRect().top<document.querySelector('#sekarang').getBoundingClientRect().top"));await q.context.close()
         for nm,o,ok,isi in(('beli',{'f':'beli','pos':[8,2,2]},{},'Beli'),('uang kurang',{'f':'beli','pos':[8,2,2],'uang':200,'punya':{'1':0,'2':0}},{},'Gadai dulu'),('bangun',{'f':'akhir','pos':[3,2,2],'punya':{'1':0,'2':0,'4':0}},{},'Bangun rumah'),('macet',{'f':'macet','pos':[9,2,2]},{},'bebas'),('tawar kota lawan',{'f':'tawar','pos':[8,2,2],'punya':{'8':1},'tw':{'n':0,'h':0,'c':0,'r':300}},{},'Tawar'),('tawaran masuk',{'f':'jawab','t':1,'pos':[2,8,2],'punya':{'8':0},'tw':{'n':1,'h':300,'c':0,'r':300}},{},'Pilih aja'),('pilih kota',{'f':'terbang','pos':[27,2,2]},{},'Pilih kotanya'),('komplek',{'pos':[3,2,2],'punya':{'1':0}},{'kocok':1},'3 kota'),('lelang',{'f':'lelang','pos':[8,2,2],'ll':{'t':8,'h':0,'i':-1,'n':0,'k':1,'x':[0,0,0]}},{},'tertinggi')):
             try:

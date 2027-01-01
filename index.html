@@ -34,7 +34,7 @@
 <script src="dagang.js?v=6d291613"></script>
 <script src="gadai.js?v=231d07ac"></script>
 <script src="krisis.js?v=5faaeb2b"></script>
-<script src="tutorial.js?v=eff2936b"></script>
+<script src="tutorial.js?v=8e751e67"></script>
 </head>
 <body>
 <header id="atas"><h1>Juragan Nusantara</h1><span id="info"></span><button id="zoom">Papan utuh</button><button id="aturan">Aturan</button><button id="suara" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/><path class="bisu" d="M3 3l18 18" stroke="#ffd43b" stroke-width="3"/></svg></button></header>
@@ -511,7 +511,7 @@ $('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari S
 /* ---------- suara ---------- */
 const ikon=()=>$('suara').classList.toggle('diam',(!Suara.set.e||!Suara.set.s)&&(!Suara.set.m||!Suara.set.v));ikon();
 $('suara').onclick=()=>{const q=Suara.set,baris=(k,v,judul,nyala,nilai)=>`<section class="vol"><label class="saklar">${judul}<input type="checkbox" id="${k}" ${nyala?'checked':''}></label><div><input type="range" id="${v}" min="0" max="100" step="5" value="${+nilai}" aria-label="Volume ${judul.toLowerCase()}" ${nyala?'':'disabled'}><output id="${v}o">${+nilai}%</output></div></section>`;
-lembar('<h2>Pengaturan</h2>'+baris('sm','sv','Musik latar',q.m,q.v)+baris('se','ss','Efek suara',q.e,q.s)+Gerak.panel(ritme));Gerak.pasang($('isi'),k=>{if(k==='ikut')ubahIkut()},aturLaju);
+lembar('<h2>Pengaturan</h2>'+baris('sm','sv','Musik latar',q.m,q.v)+baris('se','ss','Efek suara',q.e,q.s)+Gerak.panel(ritme)+`<section class="vol"><h3>Petunjuk</h3><label class="saklar"><span>Petunjuk main<small>Muncul sekali, waktu hal baru pertama kali kejadian.</small></span><input type="checkbox" id="sajar" ${Ajar.nyala()?'checked':''}></label><button data-ajar>Ulangi petunjuk</button></section>`);$('sajar').onchange=e=>{Ajar.atur(e.target.checked);if(S&&!sibuk&&S.f!=='lobi')Ajar.cek(S)};Gerak.pasang($('isi'),k=>{if(k==='ikut')ubahIkut()},aturLaju);
 const pasang=(k,v,kunciNyala,kunciNilai,contoh)=>{$(k).onchange=e=>{Suara.atur({[kunciNyala]:e.target.checked});$(v).disabled=!e.target.checked;ikon();contoh()};$(v).oninput=e=>{Suara.atur({[kunciNilai]:+e.target.value});$(v+'o').textContent=e.target.value+'%';ikon()};$(v).onchange=contoh};
 pasang('sm','sv','m','v',()=>{});pasang('se','ss','e','s',()=>setTimeout(()=>Suara.main('jatuh'),60))};
 
