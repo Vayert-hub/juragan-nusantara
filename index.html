@@ -26,7 +26,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
 <script src="online.js?v=398d72b6"></script>
 <script src="suara.js?v=f0f115dd"></script>
-<script src="iso.js?v=7650e9e6"></script>
+<script src="iso.js?v=e9677297"></script>
 <script src="lelang.js?v=ef04da89"></script>
 <script src="dagang.js?v=6d291613"></script>
 <script src="gadai.js?v=231d07ac"></script>
@@ -124,7 +124,7 @@ $('peta').innerHTML=`<defs><linearGradient id="air" x2="0" y2="1"><stop stop-col
 +T.map(petak).join('')+'<g id="bidak"></g>';
 const mata=n=>`<svg viewBox="0 0 50 54"><rect y="4" width="50" height="50" rx="11" fill="#07414d"/><rect width="50" height="50" rx="11" fill="#fff"/>${[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n].map(q=>`<circle cx="${12+q%3*13}" cy="${12+(q/3|0)*13}" r="4.8" fill="#c2321a"/>`).join('')}</svg>`;
 
-const VERSI='1.9.1',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
+const VERSI='1.9.2',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
 /* ---------- keadaan ---------- */
 let S=null,mode=null,sibuk=false,skala=1,utuh=false,room=null,rumahan=null,kode='',lihat={},botT=0,kabT=0,offs=[],ulang=0,namaku='';
 let aku=simpan('sessionStorage','jn-id')||simpan('sessionStorage','jn-id',acak())||acak();
@@ -234,16 +234,17 @@ else if((b.t!==a.t||b.f==='jawab'||b.f==='utang'||b.f==='dagang')&&giliranku())S
 let antre=[],mauGanti=false;
 const terbaru=()=>antre.length?antre[antre.length-1]:S;
 const PETAK=280,PETAKJAUH=170,GESIT=1.25,MENDARAT=320;let kocokan='';
-const cepat=()=>antre.length>2?6:ritme>1?2:1,jeda=(ms,min=0)=>tunda(antre.length>2?ms/6:Math.max(min,ms/cepat()));
+const cepat=()=>antre.length>2?6:ritme>1?2:1,jeda=(ms,min=0)=>document.hidden?Promise.resolve():new Promise(r=>{const f=()=>{clearTimeout(j);tahan.delete(f);r()},j=setTimeout(f,antre.length>2?ms/6:Math.max(min,ms/cepat()));tahan.add(f)}),tahan=new Set();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)[...tahan].forEach(f=>f());else if(S&&!sibuk)tampil()});
 const LAMALELANG=[15000,8000],LAMADAGANG=45000,lamaLelang=s=>s.f==='dagang'?LAMADAGANG:LAMALELANG[s.ll.n?1:0];let lelId='',lelAkhir=0;
 function waktuLelang(s){const q=s.f==='lelang'?s.ll:s.f==='dagang'?s.dg:null;if(!q)return;const id=[s.e,s.f,q.k,q.n].join();if(id!==lelId){lelId=id;lelAkhir=Date.now()+lamaLelang(s)}}
 function terima(baru){
 waktuLelang(baru);
 if(!sibuk)return putar(baru);
-antre.push(baru);if(antre.length>8)antre=[baru]; // ketinggalan jauh: langsung ke keadaan terakhir
+antre.push(baru);arsip();if(antre.length>8)antre=[baru]; // ketinggalan jauh: langsung ke keadaan terakhir
 }
 async function putar(baru){
-const lama=S,L=lama&&lama.f!=='lobi'&&baru.v===lama.v+1?G.adegan(baru):[],jalan=L.some(q=>q.j==='jalan'||q.j==='terbang');S=baru;arsip();
+const lama=S,L=!document.hidden&&lama&&lama.f!=='lobi'&&baru.v===lama.v+1?G.adegan(baru):[],jalan=L.some(q=>q.j==='jalan'||q.j==='terbang');S=baru;arsip();
 if(jalan&&!(ritme===3&&baru.pl[baru.mv[0][0]].b)){
 sibuk=true;kunci();
 try{for(const q of L){if(!S)break;await ADEGAN[q.j](q,baru)}}finally{sibuk=false}
@@ -303,7 +304,7 @@ const w=b.tr[b.tr.length-1][2],i=b.mv[0][0];fase(q.f,`${esc(nm(i))}: ${esc(w)}`,
 };
 function tutupKartu(){if(!kabT){$('kabar').hidden=true;if(tiga())tiga().segar()}}
 function kabar(s,judul='Kabar',ms=3500){Suara.main('kartu');clearTimeout(kabT);kabT=ms?setTimeout(()=>{kabT=0;tutupKartu()},ms):0;$('kabar').firstElementChild.textContent=judul;$('kabar').lastElementChild.textContent=s;$('kabar').hidden=false;if(tiga())tiga().segar()}
-function arsip(){if(S)simpan('localStorage','jn-papan',S.f==='tamat'?null:{mode,kode,aku,namaku,S})}
+function arsip(){const s=terbaru();if(s)simpan('localStorage','jn-papan',s.f==='tamat'?null:{mode,kode,aku,namaku,S:s})}
 
 /* ---------- aksi ---------- */
 function main(a,g,i){
@@ -313,8 +314,8 @@ if(!rumahan)return;
 const v=S.v;rumahan.presence({a:{e:S.e,v,a,g:g===undefined?null:g,k:S.ll?S.ll.k:S.dg?S.dg.k:0}}).catch(()=>kabar('Coba lagi sebentar.','Koneksi putus'));kunci();
 setTimeout(()=>{if(S&&S.v===v&&!sibuk)tampil()},2500);
 }
-function jalankan(a,g,i){const n=G.aksi(S,a,g,i);if(!n)return;terima(n);siar()}
-function siar(){if(online()&&rumahan&&tuan())rumahan.presence({s:S}).catch(()=>{})}
+function jalankan(a,g,i){const n=G.aksi(terbaru(),a,g,i);if(!n)return;terima(n);siar()}
+function siar(){if(online()&&rumahan&&tuan())rumahan.presence({s:terbaru()}).catch(()=>{})}
 function jadwal(){ // bot jalan otomatis; pemain yang putus digantiin bot setelah 20 detik
 clearTimeout(botT);
 const oto=S&&!sibuk&&G.otomatis(S),orang=oto&&S.pl[G.pelaku(S)];
@@ -387,11 +388,11 @@ if(S.f==='lobi'){
 const pl=S.pl.filter(p=>p.b||p.id===aku||l[p.id]);
 for(const p of peers){const q=p.presence||{};if(typeof q.id==='string'&&q.id.length<21&&!pl.some(x=>x.id===q.id)&&pl.length<6)pl.push(G.mk(q.id,namaUnik(String(q.n||'Tamu').slice(0,14),pl),0,bidakKosong(pl,Number.isInteger(q.w)&&q.w>=0&&q.w<6?q.w:0)))}
 if(pl.length!==S.pl.length||pl.some((p,i)=>p.id!==S.pl[i].id)){S={...S,pl,v:S.v+1};siar();tampil()}
-}else if(!sibuk&&S.f==='dagang'){
-for(const p of peers){const q=p.presence||{},a=q.a,i=S.pl.findIndex(x=>x.id===q.id&&!x.b);if(!p.sameTab&&a&&i>=0&&a.e===S.e&&a.k===S.dg.k&&['terima','tolaktukar','bataltukar','balik'].includes(a.a)&&G.aksi(S,a.a,a.g,i)){jalankan(a.a,a.g,i);break}}
-}else if(!sibuk&&S.f==='lelang'){
-for(const p of peers){const q=p.presence||{},a=q.a,i=S.pl.findIndex(x=>x.id===q.id&&!x.b);if(!p.sameTab&&a&&i>=0&&a.e===S.e&&a.k===S.ll.k&&(a.a==='tawarlelang'||a.a==='mundur')&&G.aksi(S,a.a,a.g,i)){jalankan(a.a,a.g,i);break}}
-}else if(!sibuk&&S.f!=='tamat')for(const p of peers){const q=p.presence||{},a=q.a,g=S.pl[G.pelaku(S)];if(!p.sameTab&&a&&a.e===S.e&&a.v===S.v&&g.id===q.id&&!g.b){jalankan(String(a.a),a.g===null?undefined:a.g);break}}
+}else if(kini.f==='dagang'){
+for(const p of peers){const q=p.presence||{},a=q.a,i=S.pl.findIndex(x=>x.id===q.id&&!x.b);if(!p.sameTab&&a&&i>=0&&a.e===kini.e&&a.k===kini.dg.k&&['terima','tolaktukar','bataltukar','balik'].includes(a.a)&&G.aksi(kini,a.a,a.g,i)){jalankan(a.a,a.g,i);break}}
+}else if(kini.f==='lelang'){
+for(const p of peers){const q=p.presence||{},a=q.a,i=S.pl.findIndex(x=>x.id===q.id&&!x.b);if(!p.sameTab&&a&&i>=0&&a.e===kini.e&&a.k===kini.ll.k&&(a.a==='tawarlelang'||a.a==='mundur')&&G.aksi(kini,a.a,a.g,i)){jalankan(a.a,a.g,i);break}}
+}else if(kini.f!=='tamat')for(const p of peers){const q=p.presence||{},a=q.a,g=kini.pl[G.pelaku(kini)];if(!p.sameTab&&a&&a.e===kini.e&&a.v===kini.v&&g.id===q.id&&!g.b){jalankan(String(a.a),a.g===null?undefined:a.g);break}}
 }
 if(ubah&&!sibuk){tampil();jadwal()}
 }
@@ -476,7 +477,7 @@ else if(e.target.closest('[data-pulang]'))keluar();
 const ambilNama=()=>{namaku=$('nama').value.trim().slice(0,14);if(!namaku){$('pesan').textContent='Isi nama dulu.';$('nama').focus();return false}simpan('localStorage','jn-nama',namaku);return true};
 $('nama').value=simpan('localStorage','jn-nama')||'';
 $('versi').textContent='Versi '+VERSI+' · yang baru';
-const BARU=[['1.9.1','Tampilan 3D nggak lagi kesimpen jadi 2D gara-gara lo buka app lain.'],['1.9.0','Uang kurang buat bayar? Sekarang ada layar krisis: gadai, jual bangunan, jual kota, atau tukar aset dulu.','Bangkrut gara-gara sewa: semua aset pindah ke yang punya kota. Gara-gara denda: balik ke bank.'],['1.8.1','Burung sekarang hijau stabilo, biar nggak ketuker sama Perahu yang merah.'],['1.8.0','Tombol Gadai di giliran lo, lengkap dengan rincian biaya sebelum lo setuju.','Bangunan bisa dijual ke bank tanpa ngelepas kotanya.','Uang kurang buat beli? Bisa gadai dulu sebelum dilelang.'],['1.7.0','Tukar aset antarpemain: properti, uang, dan kartu jalan tikus, bisa tawar balik.','Riwayat transaksi di kartu pemain.'],['1.6.0','Gadai dan tebus kota.'],['1.5.0','Lelang buat petak yang nggak dibeli.'],['1.4.0','Mode Unlimited, main sampai ada yang bangkrut.'],['1.3.0','Pita warna komplek, bendera pemilik, dan tempo jalan yang lebih santai.']];
+const BARU=[['1.9.2','Room online nggak macet lagi kalau tuan rumah buka tab atau app lain.'],['1.9.1','Tampilan 3D nggak lagi kesimpen jadi 2D gara-gara lo buka app lain.'],['1.9.0','Uang kurang buat bayar? Sekarang ada layar krisis: gadai, jual bangunan, jual kota, atau tukar aset dulu.','Bangkrut gara-gara sewa: semua aset pindah ke yang punya kota. Gara-gara denda: balik ke bank.'],['1.8.1','Burung sekarang hijau stabilo, biar nggak ketuker sama Perahu yang merah.'],['1.8.0','Tombol Gadai di giliran lo, lengkap dengan rincian biaya sebelum lo setuju.','Bangunan bisa dijual ke bank tanpa ngelepas kotanya.','Uang kurang buat beli? Bisa gadai dulu sebelum dilelang.'],['1.7.0','Tukar aset antarpemain: properti, uang, dan kartu jalan tikus, bisa tawar balik.','Riwayat transaksi di kartu pemain.'],['1.6.0','Gadai dan tebus kota.'],['1.5.0','Lelang buat petak yang nggak dibeli.'],['1.4.0','Mode Unlimited, main sampai ada yang bangkrut.'],['1.3.0','Pita warna komplek, bendera pemilik, dan tempo jalan yang lebih santai.']];
 $('versi').onclick=()=>lembar(`<h2>Yang baru</h2><ol class="rw">${BARU.map(([v,...s])=>`<li><small>Versi ${v}</small>${s.join('<br>')}</li>`).join('')}</ol>`);
 const NAMABIDAK=['Perahu','Becak','Pesawat','Komodo','Angkot','Burung'];let bidakku=Math.min(5,Math.max(0,simpan('localStorage','jn-bidak')|0));
 const gambarPilihan=()=>$('pilihbidak').innerHTML=NAMABIDAK.map((n,i)=>`<button type="button" role="radio" aria-checked="${i===bidakku}" aria-label="${n}" data-w="${i}">${spr(i)}</button>`).join('');gambarPilihan();
