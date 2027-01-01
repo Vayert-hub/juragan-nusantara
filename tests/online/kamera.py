@@ -12,7 +12,7 @@ D=lambda a,b:[(a-.5)/6,(b-.5)/6]
 # LAMBAT=4: jam di halaman jalan empat kali lebih pelan, jadi mesin tanpa GPU dapat frame empat kali lebih banyak buat gerakan yang sama.
 # Waktu yang dicatat ikut pelan, jadi kecepatan, jumlah frame, dan semua batas pemeriksaan artinya tetap sama.
 LAMBAT=int(os.environ.get('LAMBAT','1'))
-PELAN="(()=>{const L=%d,p=performance.now.bind(performance),p0=p(),d=Date.now.bind(Date),d0=d(),T=window.setTimeout,I=window.setInterval,R=window.requestAnimationFrame;performance.now=()=>p0+(p()-p0)/L;Date.now=()=>Math.round(d0+(d()-d0)/L);window.setTimeout=(f,ms=0,...a)=>T(f,ms*L,...a);window.setInterval=(f,ms,...a)=>I(f,ms*L,...a);window.requestAnimationFrame=f=>R.call(window,()=>f(performance.now()))})();"%LAMBAT
+PELAN="(()=>{const L=%d,p=performance.now.bind(performance),p0=p(),d=Date.now.bind(Date),d0=d(),T=window.setTimeout,I=window.setInterval,R=window.requestAnimationFrame;performance.now=()=>p0+(p()-p0)/L;Date.now=()=>Math.round(d0+(d()-d0)/L);window.setTimeout=(f,ms=0,...a)=>T(f,ms*L,...a);window.setInterval=(f,ms,...a)=>I(f,ms*L,...a);window.requestAnimationFrame=f=>R.call(window,t=>f(p0+(t-p0)/L))})();"%LAMBAT
 ER=[];HAS=[]
 def nilai(nm,ok,ket=''):HAS.append((nm,bool(ok)));print('LULUS' if ok else 'GAGAL',nm,ket,flush=True)
 async def main():
