@@ -50,8 +50,9 @@ async def tuan(b):
     nilai('tuan balik: bot nggak main lagi buat dia',x['kp']==y['kp'] and not y['dm'][0]);nilai('tuan: state tiga HP sama',await sama(H));[await h.context.close() for h in H]
 async def utang(b):
     o=[-1]*36;o[1]=o[2]=1;H=await room(b,'DMTC',t=1,pos=[0,10,0],f='utang',o=o,ut=[[1600,0,'Sewa Bogor']]);t0=time.time();await asyncio.sleep(85);x=await H[0].evaluate(J);s=await H[2].evaluate(SISA)
-    nilai('utang: detik ke-85 belum ditandai dan belum ada hitung mundur',not x['dm'][1] and x['f']=='utang' and s is None);w=await sampai(H[0],f"({J}).dm[1]",50);t=time.time()-t0
-    nilai('utang: batasnya 120 detik',w is not None and 108<=t<=128,round(t,1));nilai('utang: bot ngurus utangnya',await sampai(H[0],f"({J}).f!=='utang'",40) is not None)
+    nilai('utang: detik ke-85 belum ditandai dan belum ada hitung mundur',not x['dm'][1] and x['f']=='utang' and s is None);w=await sampai(H[0],f"({J}).dm[1]",50);t=time.time()
+    # Jamnya mulai di antara Budi masuk dan room siap
+    nilai('utang: batasnya 120 detik',w is not None and t-H[1].sejak>=119 and t-t0<=123,(round(t-H[1].sejak,1),round(t-t0,1)));nilai('utang: bot ngurus utangnya',await sampai(H[0],f"({J}).f!=='utang'",40) is not None)
     nilai('utang: state tiga HP sama',await sama(H));[await h.context.close() for h in H]
 async def main():
     async with async_playwright() as p:

@@ -15,7 +15,7 @@ async def halaman(b):
 async def room(b,kode,**o):
     H=[]
     for aku,nama in(('p0','Tinus'),('p1','Budi'),('p2','Sari'))[:o.get('n',3)]:
-        q=await halaman(b);await q.evaluate(ST,[aku,nama,kode,o]);await q.reload();await q.click('#lagi');H.append(q)
+        q=await halaman(b);await q.evaluate(ST,[aku,nama,kode,o]);await q.reload();q.sejak=time.time();await q.click('#lagi');H.append(q)
     await asyncio.sleep(7);return H
 async def sampai(q,f,batas=40,jeda=.1):
     t=time.time()
