@@ -14,7 +14,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--no-proxy-server'])
         async def hal(w=360,h=640,awal=True):
-            c=await b.new_context(viewport={'width':w,'height':h});await c.add_init_script(INIT+f'window.NAMA=window.NAMA;');q=await c.new_page();q.on('pageerror',lambda e:ER.append(str(e)[:200]));await q.goto('http://127.0.0.1:8766/index.html')
+            c=await b.new_context(viewport={'width':w,'height':h});await c.add_init_script(INIT);q=await c.new_page();q.on('pageerror',lambda e:ER.append(str(e)[:200]));await q.goto('http://127.0.0.1:8766/index.html')
             await q.evaluate("localStorage.clear();localStorage.setItem('jn-tampil','\"2d\"');localStorage.setItem('jn-ajar','{\"mati\":1,\"ok\":{}}')");await q.reload();return q
         async def foto(q,n):
             if FOTO:await q.screenshot(path=f'{FOTO}/{n}.png')
@@ -23,7 +23,6 @@ async def main():
         q=await hal();await foto(q,'menu');nilai('menu: judul utuh',await q.evaluate(JUDUL));nilai('menu: Main sekarang kelihatan tanpa geser',await q.evaluate("(()=>{const r=document.querySelector('#sekarang').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));cek('menu: ukuran dan susunan tombol',await q.evaluate(TOMBOL))
         await q.click('#sekarang');await q.click('[data-a=kocok]');d=await sampai(q,"(()=>{const s=JSON.parse(localStorage.getItem('jn-papan')).S;return s.d[0]>0||s.dk.length>0||s.v>2})()",5);nilai('dua ketukan dari halaman kosong sampai dadu pertama',d is not None);await q.context.close()
         q=await hal();await q.click('#satu');cek('pengaturan enam kursi',await q.evaluate(TOMBOL));await q.context.close()
-        ng="window.NAMAORANG="+repr(NAMA)
         for n in(2,3,4,5,6):
             q=await hal();await q.evaluate(MASUK.replace('NAMA.slice',repr(NAMA)+'.slice'),[n,{}]);await q.reload();await q.click('#lagi');await asyncio.sleep(.6)
             O=await q.evaluate(ORANG);h=await q.evaluate("document.querySelector('#layar').getBoundingClientRect().height");await foto(q,f'giliran{n}')
@@ -35,11 +34,10 @@ async def main():
             if buka:await q.click(buka);await asyncio.sleep(.4)
             cek(f'{nm}: ukuran dan susunan tombol',await q.evaluate(TOMBOL))
             if not buka:nilai(f'{nm}: papan minimal 280 px',await q.evaluate("document.querySelector('#layar').getBoundingClientRect().height")>=280)
-            if nm=='tukar aset' and await q.query_selector('[data-k=pa],[data-k=pilih]'):pass
             await q.context.close()
         # Desktop: kartu pemain tetap satu baris, tinggi tombol atas tetap
         q=await hal(1280,800);await q.evaluate(MASUK.replace('NAMA.slice',repr(NAMA)+'.slice'),[6,{}]);await q.reload();await q.click('#lagi');await asyncio.sleep(.5)
         z=await q.evaluate("(()=>{const L=[...document.querySelectorAll('.org')].map(e=>e.getBoundingClientRect());return{baris:new Set(L.map(r=>Math.round(r.top))).size,lebar:Math.round(L[0].width),tinggi:Math.round(L[0].height),atas:Math.round(document.querySelector('#aturan').getBoundingClientRect().height),bawah:Math.round(document.querySelector('#bawah').getBoundingClientRect().height)}})()");nilai('desktop: susunannya sama dengan 1.12.1',z==DESKTOP,z);await q.context.close();await b.close()
     sys.exit(rekap())
-DESKTOP={}
+DESKTOP={'baris':1,'lebar':132,'tinggi':54,'atas':38,'bawah':112}
 asyncio.run(main())

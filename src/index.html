@@ -144,6 +144,14 @@ claude-share{--claude-color:#fff;--claude-background:transparent}
 #tombol{display:flex;gap:10px;min-height:58px}#tombol[hidden],#balik[hidden]{display:none}#balik{display:flex;align-items:center;gap:10px;min-height:58px;font-size:14px;font-weight:600;line-height:1.3}#balik span{flex:1}#balik button{flex:none;min-height:54px;margin-bottom:4px}#sisa{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:30;white-space:nowrap;background:#b3202a;color:#fff;border:2px solid #fff;border-radius:18px;padding:4px 14px;font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none}.sedang{flex:1;align-self:center;display:grid;gap:7px;font-size:14px;font-weight:600;color:#3b6069;padding:0 2px}.sedang i{display:block;height:6px;border-radius:3px;background:#dfe7e9;overflow:hidden}.sedang i::after{content:'';display:block;height:100%;width:calc(var(--p)*100%);background:#0b7285;border-radius:3px;transition:width .2s}#tombol .hitung{position:relative;overflow:hidden}.hitung::after{content:'';position:absolute;left:0;bottom:0;height:4px;width:100%;background:#0b7285;transform-origin:left;animation:hitung 7s linear forwards}@keyframes hitung{to{transform:scaleX(0)}}#tombol>button{flex:1;margin-bottom:4px;min-height:54px}#tombol>button:not(.u):not(:disabled){background:#fff;border:2px solid #0b7285}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.chips button{flex:none}
 @media(min-width:900px){#tahap{grid-column:1/-1;grid-row:1;margin:0}#bawah{row-gap:8px!important;display:grid;grid-template-columns:auto 1fr minmax(320px,420px);gap:20px;align-items:center;padding-inline:20px}#kata{margin:0}#orang{max-width:46vw}}
+@media(max-width:899px){
+#orang{display:grid;grid-template-columns:repeat(var(--kol,3),1fr);gap:4px!important;overflow:visible;padding:0}.org{min-height:44px;padding-block:1px!important}.org b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.05}#orang .ik{width:28px;height:28px;border-width:2px}#orang .ik svg{width:22px;height:22px}
+#bawah{padding:6px 10px 8px}#tahap{margin-top:5px}#tahap i{font-size:12px;line-height:18px}#kata{margin:6px 2px 2px;min-height:60px}
+#atas{padding-block:3px}#atas button{min-height:44px;min-width:44px}
+button,input:not([type=checkbox]),select,.llq button,.dgs>button,.dgs .dgu input,#versi,#ajb button,#ajb [data-lewat]{min-height:44px!important}.dgs li button,.llr button{min-width:44px}.llo{min-height:0!important}
+}
+@media(min-width:600px) and (max-width:899px){#orang{grid-template-columns:repeat(var(--n,3),1fr)}}
+@media(max-width:480px){body:not(.main) #zoom{display:none}}
 .tab{width:100%;border-collapse:collapse}.tab td{padding:6px 0;border-bottom:1px solid #cfe3e6}.tab td:last-child{text-align:right;font-weight:700}.tab .kini td{color:#c2321a;font-weight:700}
 </style>
 <footer id="bawah" hidden><div id="orang"></div><div id="tahap" aria-hidden="true"><i>Kocok</i><i>Gerak</i><i>Aksi</i><i>Akhiri</i></div><div id="kata" aria-live="polite"></div><div id="tombol"></div><div id="balik" hidden><span>Lo kelamaan diam, jadi bot yang jalan dulu.</span><button class="u">Gue balik</button></div><div id="sisa" role="timer" hidden></div></footer>
@@ -265,6 +273,7 @@ function tampil(){
   if(tiga())tiga().state(S,{pilih:[...document.querySelectorAll('.kota.pilih')].map(e=>+e.dataset.t),nama:online()&&S.pl[S.t].id===aku?'Giliran lo':'Giliran '+nm(S.t)});
   gambarBidak();
   $('orang').innerHTML=S.pl.map((p,i)=>`<button class="org ${i===S.t&&S.f!=='tamat'?'aktif':''} ${p.x?'mati':''}" data-o="${i}">${lencana(rupa(i))}<span><b>${online()&&p.id===aku?'Lo · ':''}${esc(p.n)}</b><span class="sal">${p.x?'bangkrut':fmt(p.m)}</span>${online()&&!p.b&&!p.x&&!lihat[p.id]?'<em>putus</em>':p.dm?'<em>diam</em>':''}</span></button>`).join('');
+  $('orang').style.setProperty('--n',S.pl.length);$('orang').style.setProperty('--kol',S.pl.length===4?2:Math.min(3,S.pl.length));
   const el=$('orang').querySelector('.aktif');if(el)$('orang').scrollLeft=el.offsetLeft-$('orang').firstElementChild.offsetLeft;
   selisih();masukFase(G.fase(S));$('laju').hidden=false;$('laju').textContent=['','1x','2x','Kilat'][ritme];
   $('dadu').hidden=!S.d[0];$('dadu').className=tiga()?'kecil':'';if(S.d[0])isiDadu(S.d);
