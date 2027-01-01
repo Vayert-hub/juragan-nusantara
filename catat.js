@@ -1,7 +1,7 @@
 // Catatan anonim: kejadian apa, bukan siapa. Selama alamat atau kunci kosong, nggak ada permintaan jaringan sama sekali.
 (function (root) {
   // Alamat dan kunci publik layanan analitik diisi di sini, dua-duanya wajib. Kuncinya ikut kebuka di halaman, jadi pakai kunci publik (kirim saja), bukan kunci rahasia.
-  const SETELAN = { alamat: '', kunci: '' };
+  const SETELAN = { alamat: 'https://us.i.posthog.com/i/v0/e/', kunci: 'phc_BAQw4hUJFE7zbWyiGzTdShaGb64g8TxQPJBB7QiqAbjw' };
 
   // Cuma isi di daftar ini yang boleh lewat; sisanya dibuang. Nama, kode room, kunci, ID pemain, isi state, dan URL nggak boleh masuk daftar.
   const angka = x => Number.isFinite(x) ? Math.round(x) : undefined, pilihan = (...L) => x => L.includes(x) ? x : undefined;

@@ -91,7 +91,7 @@ Sewa yang diterima dicatat di `st` (total per pemain) dan `sw` (per kota, kuncin
 
 ## Catatan anonim
 
-Alamat dan kunci publik diisi di `SETELAN`, paling atas di `catat.js`. Kalau salah satunya kosong, tidak ada permintaan jaringan sama sekali. Kuncinya kelihatan semua orang yang membuka halaman, jadi pakai kunci yang cuma bisa mengirim. Di PostHog itu Project token (`phc_...`), dan alamatnya `https://us.i.posthog.com/i/v0/e/`.
+Alamat dan kunci publik diisi di `SETELAN`, paling atas di `catat.js`. Kalau salah satunya kosong, tidak ada permintaan jaringan sama sekali. Kuncinya kelihatan semua orang yang membuka halaman, jadi pakai kunci yang cuma bisa mengirim. Di PostHog itu Project token (`phc_...`), dan alamatnya `https://us.i.posthog.com/i/v0/e/`. Sekarang terisi proyek PostHog 807921. Halaman yang dibuka dari localhost tidak pernah mengirim ke alamat itu, jadi pengembangan dan tes tidak mengotori datanya.
 
 | Kejadian | Isi |
 | --- | --- |
