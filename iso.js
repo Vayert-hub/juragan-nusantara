@@ -234,7 +234,7 @@ function pasangMutu(m){mutu=m;rd.setPixelRatio(Math.min(root.devicePixelRatio||1
 function ukur(){const w=wadah.clientWidth,h=wadah.clientHeight;if(!w||!h)return;W=w;HH=h;rd.setSize(w,h,false);kotor=true}
 const ro=new ResizeObserver(ukur);ro.observe(wadah);pasangMutu(2);
 // kalau HP ngos-ngosan, kualitas turun sendiri; kalau masih berat juga, pindah ke 2D
-const cat=[];function pantau(dt){if(kunciMutu||dt>1000)return;cat.push(dt);if(cat.length<45)return;const m=cat.sort((a,b)=>a-b)[22];cat.length=0;if(m>42){if(mutu>0)pasangMutu(mutu-1);else if(m>90)D.gagal('HP lo keberatan nampilin 3D, jadi pindah ke 2D.')}}
+const cat=[];function pantau(dt){if(kunciMutu||dt>1000)return;cat.push(dt);if(cat.length<45)return;const m=cat.sort((a,b)=>a-b)[22];cat.length=0;if(m>42){if(mutu>0)pasangMutu(mutu-1);else if(m>90)D.gagal('HP lo keberatan nampilin 3D, jadi pindah ke 2D.',true)}}
 let sambung=false;const KV={x:0,z:0,h:0,y:0};
 // Kamera pegas teredam: mulai pelan, ngerem halus, dan temponya ikut D.laju() seperti animasi lain
 const geserKamera=(q,ke,dt)=>{const T=lembut()?.03:.26/Math.min(3,D.laju()),w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=K[q]-ke,m=(KV[q]+w*d)*dt;KV[q]=(KV[q]-w*m)*e;K[q]=ke+(d+m)*e;if(Math.abs(K[q]-ke)<.002&&Math.abs(KV[q])<.02){K[q]=ke;KV[q]=0}};
