@@ -2,6 +2,11 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.11.2 (1 Januari 2027)
+
+**Perbaikan**
+- Papan 3D tidak berkedip lagi saat tinggi panel bawah berubah.
+
 ## 1.11.1 (1 Januari 2027)
 
 **Perubahan**

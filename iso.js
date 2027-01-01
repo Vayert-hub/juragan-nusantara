@@ -289,7 +289,8 @@ rd.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();D.gagal
 
 function pasangMutu(m){mutu=m;rd.setPixelRatio(Math.min(root.devicePixelRatio||1,[1,1.3,2][m]));sun.castShadow=m>0;const s=m>1?2048:1024;if(sun.shadow.mapSize.x!==s){sun.shadow.mapSize.set(s,s);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(W)rd.setSize(W,HH,false);kotor=bay=true}
 function ukur(){const w=wadah.clientWidth,h=wadah.clientHeight;if(!w||!h)return;W=w;HH=h;KM.ukur(w,h);rd.setSize(w,h,false);kotor=true}
-const ro=new ResizeObserver(ukur);ro.observe(wadah);pasangMutu(2);
+// ganti ukuran mengosongkan kanvas, jadi langsung digambar ulang di frame yang sama biar nggak kedip
+const ro=new ResizeObserver(()=>{ukur();if(hidup&&W){pasangKamera();rd.render(sc,cam)}});ro.observe(wadah);pasangMutu(2);
 // kalau HP ngos-ngosan, kualitas turun sendiri; kalau masih berat juga, pindah ke 2D
 const cat=[];function pantau(dt){if(kunciMutu||dt>1000)return;cat.push(dt);if(cat.length<45)return;const m=cat.sort((a,b)=>a-b)[22];cat.length=0;if(m>42){if(mutu>0)pasangMutu(mutu-1);else if(m>90)D.gagal('HP lo keberatan nampilin 3D, jadi pindah ke 2D.',true)}}
 let sambung=false,gede=1,modeL='';
