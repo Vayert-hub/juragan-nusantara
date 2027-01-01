@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Jalankan tes online: python3 tests/online/jalan.py [lelang dagang gadai krisis tersembunyi kamera bangunan tutorial diam bajak layar lagi]
+"""Jalankan tes online: python3 tests/online/jalan.py [lelang dagang gadai krisis tersembunyi kamera bangunan tutorial diam bajak layar lagi catat]
 Menyalakan relay dan server lokal sendiri, lalu mematikannya lagi. 'tersembunyi' butuh layar; tanpa layar dipakai xvfb-run."""
 import os,pathlib,re,shutil,socket,subprocess,sys,time,urllib.request
-D=pathlib.Path(__file__).resolve().parent;AKAR=D.parents[1];SEMUA=['lelang','dagang','gadai','krisis','tersembunyi','kamera','bangunan','tutorial','diam','bajak','layar','lagi']
+D=pathlib.Path(__file__).resolve().parent;AKAR=D.parents[1];SEMUA=['lelang','dagang','gadai','krisis','tersembunyi','kamera','bangunan','tutorial','diam','bajak','layar','lagi','catat']
 pilih=sys.argv[1:] or SEMUA
 if set(pilih)-set(SEMUA):sys.exit('Pilihan: '+' '.join(SEMUA))
 for p in('mqtt/dist/mqtt.min.js','three/build/three.min.js','aedes','ws'):
@@ -23,7 +23,7 @@ try:
             c=['xvfb-run','-a','-s','-screen 0 1100x950x24']+c
         print('==',n,flush=True);r=subprocess.run(c,cwd=D,capture_output=True,text=True);o=r.stdout;print(o,end='')
         rekap=re.search(r'REKAP (\d+) / (\d+)',o)
-        ok=r.returncode==0 and (rekap and rekap[1]==rekap[2] if n in('tersembunyi','kamera','bangunan','tutorial','diam','bajak','layar','lagi') else 'err []' in o and not re.search(r'sama(?: di semua HP)?: (?:True )?False',o))
+        ok=r.returncode==0 and (rekap and rekap[1]==rekap[2] if n in('tersembunyi','kamera','bangunan','tutorial','diam','bajak','layar','lagi','catat') else 'err []' in o and not re.search(r'sama(?: di semua HP)?: (?:True )?False',o))
         if not ok:gagal.append(n);print(r.stderr[-1500:])
 finally:
     for p in L:p.terminate()

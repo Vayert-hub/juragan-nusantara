@@ -36,6 +36,7 @@
 <script src="krisis.js?v=5faaeb2b"></script>
 <script src="tutorial.js?v=8e751e67"></script>
 <script src="hasil.js?v=362e5a35"></script>
+<script src="catat.js?v=d88f69ff"></script>
 </head>
 <body>
 <header id="atas"><h1>Juragan Nusantara</h1><span id="info"></span><button id="zoom">Papan utuh</button><button id="aturan">Aturan</button><button id="suara" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/><path class="bisu" d="M3 3l18 18" stroke="#ffd43b" stroke-width="3"/></svg></button></header>
@@ -264,8 +265,22 @@ waktuLelang(baru);
 if(!sibuk)return putar(baru);
 antre.push(baru);arsip();if(antre.length>8)antre=[baru]; // ketinggalan jauh: langsung ke keadaan terakhir
 }
+let gimku=0; // jam mulai gim yang lagi dicatat, 0 kalau nggak ada
+function dataGim(s){
+const b=s.pl.filter(p=>p.b).map(p=>p.b),orang=s.pl.length-b.length;
+return{versi:VERSI,mode:online()?tuan()?'online_tuan':'online_tamu':orang>1?'satu_layar':'bot',orang,bot:b.length,tingkat_bot:!b.length?'tanpa_bot':b.some(x=>x!==b[0])?'campur':['easy','medium','hard','wni'][b[0]-1],ronde:s.r,tampilan:tiga()?'3D':'2D',...(gimku?{durasi:(Date.now()-gimku)/1000}:{})};
+}
+function catatGim(lama,baru){
+if(lama&&lama.f==='lobi'&&baru.f!=='lobi'){gimku=Date.now();Catat.kirim('gim_mulai',{...dataGim(baru),durasi:0})}
+else if(lama&&lama.f!=='tamat'&&baru.f==='tamat'){Catat.kirim('gim_selesai',dataGim(baru));gimku=0}
+}
+const catatPergi=()=>{const s=terbaru();if(s&&s.f!=='lobi'&&s.f!=='tamat'){Catat.kirim('gim_ditinggal',dataGim(s));gimku=0}};
+addEventListener('pagehide',catatPergi);
+Catat.siap({rahasia:()=>[kode,kode&&rapiKode(kode),namaku,aku,...(S?S.pl.flatMap(p=>[p.n,p.id]):[])]});
+{const galat=(e,f)=>Catat.kirim('error',{versi:VERSI,mode:S?dataGim(S).mode:'menu',tampilan:tiga()?'3D':'2D',pesan:e&&e.message?`${e.name}: ${e.message}`:String(e),berkas:f||(e&&/[\w-]+\.js/.exec(e.stack)||[''])[0]});
+addEventListener('error',e=>{if(e.message&&e.message!=='Script error.')galat(e.error||e.message,e.filename)});addEventListener('unhandledrejection',e=>galat(e.reason))}
 async function putar(baru){
-const lama=S,L=!document.hidden&&lama&&lama.f!=='lobi'&&baru.v===lama.v+1?G.adegan(baru):[],jalan=L.some(q=>q.j==='jalan'||q.j==='terbang');S=baru;arsip();
+const lama=S,L=!document.hidden&&lama&&lama.f!=='lobi'&&baru.v===lama.v+1?G.adegan(baru):[],jalan=L.some(q=>q.j==='jalan'||q.j==='terbang');S=baru;arsip();catatGim(lama,baru);
 if(jalan&&!(ritme===3&&baru.pl[baru.mv[0][0]].b)){
 sibuk=true;kunci();
 try{for(const q of L){if(!S)break;await ADEGAN[q.j](q,baru)}}finally{sibuk=false}
@@ -419,11 +434,11 @@ const utuhState=s=>{if(!s)return s;const t=s.pl[s.t].p,o=s.o[t];return(s.f==='ta
 const tombolAwal=mati=>['buat','gabung','lagi','satu'].forEach(b=>$(b).disabled=mati);
 async function masuk(k,buat,saved,kunci){
 tombolAwal(true);$('pesan').textContent='Nyambungin...';
-const gagal=s=>{tombolAwal(false);bukaLayar('awal');$('pesan').textContent=s};
-if(!window.crypto||!crypto.subtle)return gagal('Browser ini nggak bisa ngunci room, jadi nggak bisa main online. Update browser lo, atau buka lewat alamat https. Main satu layar tetap bisa.');
+const gagal=(s,alasan)=>{Catat.kirim('room_gagal',{versi:VERSI,alasan});tombolAwal(false);bukaLayar('awal');$('pesan').textContent=s};
+if(!window.crypto||!crypto.subtle)return gagal('Browser ini nggak bisa ngunci room, jadi nggak bisa main online. Update browser lo, atau buka lewat alamat https. Main satu layar tetap bisa.','browser_lama');
 await Promise.race([siapRoom,tunda(15000)]);
-if(!room)return gagal('Browser ini nggak bisa main online. Main satu layar tetap bisa.');
-try{const d=simpan('localStorage','jn-papan');rumahan=await room.join(k,kunci||!buat&&d&&d.kode===k&&d.kunci||null)}catch(e){return gagal('Gagal nyambung. Coba lagi, atau ganti jaringan (misalnya dari WiFi ke data).')}
+if(!room)return gagal('Browser ini nggak bisa main online. Main satu layar tetap bisa.','online_mati');
+try{const d=simpan('localStorage','jn-papan');rumahan=await room.join(k,kunci||!buat&&d&&d.kode===k&&d.kunci||null)}catch(e){return gagal('Gagal nyambung. Coba lagi, atau ganti jaringan (misalnya dari WiFi ke data).','gagal_masuk')}
 aku=rumahan.id;kunciku=rumahan.kunci;ik={};hilang=sengketa=diamSampai=pulangSampai=0;tertahan=!!saved;if(!saved)klaimku=null;
 mode='online';kode=k;lihat={[aku]:1};S=saved||null;if(saved)pulang(rumahan.tidur);
 if(buat){S=G.baru(aku,15);S.pl=[G.mk(aku,namaku,0,bidakku)]}
@@ -435,7 +450,7 @@ clearInterval(jamG);jamG=setInterval(detikMikir,500);
 ulang=setInterval(()=>{
 if(!rumahan)return;sadar();
 dengar(rumahan.peers());
-if(!S){if(Date.now()-mulai>9000){keluar();gagal(`Room ${rapiKode(k)} nggak ketemu. Cek kodenya, dan pastiin pembuat room masih buka halaman.`)}return}
+if(!S){if(Date.now()-mulai>9000){keluar();gagal(`Room ${rapiKode(k)} nggak ketemu. Cek kodenya, dan pastiin pembuat room masih buka halaman.`,'nggak_ketemu')}return}
 if(tuan()){hilang=0;if(ditahan()){tertahan=true;return}siar();if(tertahan){tertahan=false;kpId='';jadwal()}return}
 if(!rumahan.connected()||lihat[S.h]){hilang=0;return}
 if(++hilang<5||!yakinHilang())return; // tuan rumah hilang 10 detik: pemain pertama yang masih ada ambil alih
@@ -483,7 +498,7 @@ if(!online()){bersihPapan();S=n;return jalankan('mulai')}
 $('ronde2').value=s.max;const b=n.pl.find(p=>p.b);if(b)document.querySelectorAll('[data-bot]').forEach(x=>{x.value=b.b;x.parentNode.querySelector('small').textContent=KEMAMPUAN[b.b]});terima(n);siar();
 }
 function keluar(){
-clearInterval(ulang);clearInterval(jamG);kpId='';siapKp={};mauBalik=0;$('sisa').hidden=$('balik').hidden=true;$('tombol').hidden=false;clearTimeout(botT);offs.forEach(f=>f());offs=[];if(rumahan)rumahan.leave().catch(()=>{});
+catatPergi();  clearInterval(ulang);clearInterval(jamG);kpId='';siapKp={};mauBalik=0;$('sisa').hidden=$('balik').hidden=true;$('tombol').hidden=false;clearTimeout(botT);offs.forEach(f=>f());offs=[];if(rumahan)rumahan.leave().catch(()=>{});
 rumahan=null;kunciku=klaimku=null;S=null;antre=[];bersihPapan();$('laju').hidden=kam.el.hidden=true;mode=null;kode='';document.body.className='';$('bawah').hidden=true;$('info').textContent='';$('ganti').hidden=true;if(tiga()){tiga().state(null);kunciKamera()}
 tombolAwal(false);bukaLayar('awal');tawar();
 }
@@ -523,7 +538,7 @@ $('aturan').onclick=()=>lembar(`<h2>Cara main</h2><p>Pemain pertama mulai dari S
 /* ---------- suara ---------- */
 const ikon=()=>$('suara').classList.toggle('diam',(!Suara.set.e||!Suara.set.s)&&(!Suara.set.m||!Suara.set.v));ikon();
 $('suara').onclick=()=>{const q=Suara.set,baris=(k,v,judul,nyala,nilai)=>`<section class="vol"><label class="saklar">${judul}<input type="checkbox" id="${k}" ${nyala?'checked':''}></label><div><input type="range" id="${v}" min="0" max="100" step="5" value="${+nilai}" aria-label="Volume ${judul.toLowerCase()}" ${nyala?'':'disabled'}><output id="${v}o">${+nilai}%</output></div></section>`;
-lembar('<h2>Pengaturan</h2>'+baris('sm','sv','Musik latar',q.m,q.v)+baris('se','ss','Efek suara',q.e,q.s)+Gerak.panel(ritme)+`<section class="vol"><h3>Petunjuk</h3><label class="saklar"><span>Petunjuk main<small>Muncul sekali, waktu hal baru pertama kali kejadian.</small></span><input type="checkbox" id="sajar" ${Ajar.nyala()?'checked':''}></label><button data-ajar>Ulangi petunjuk</button></section>`);$('sajar').onchange=e=>{Ajar.atur(e.target.checked);if(S&&!sibuk&&S.f!=='lobi')Ajar.cek(S)};Gerak.pasang($('isi'),k=>{if(k==='ikut')ubahIkut()},aturLaju);
+lembar('<h2>Pengaturan</h2>'+baris('sm','sv','Musik latar',q.m,q.v)+baris('se','ss','Efek suara',q.e,q.s)+Gerak.panel(ritme)+`<section class="vol"><h3>Petunjuk</h3><label class="saklar"><span>Petunjuk main<small>Muncul sekali, waktu hal baru pertama kali kejadian.</small></span><input type="checkbox" id="sajar" ${Ajar.nyala()?'checked':''}></label><button data-ajar>Ulangi petunjuk</button></section>`+Catat.panel());$('scatat').onchange=e=>Catat.atur(e.target.checked);$('sajar').onchange=e=>{Ajar.atur(e.target.checked);if(S&&!sibuk&&S.f!=='lobi')Ajar.cek(S)};Gerak.pasang($('isi'),k=>{if(k==='ikut')ubahIkut()},aturLaju);
 const pasang=(k,v,kunciNyala,kunciNilai,contoh)=>{$(k).onchange=e=>{Suara.atur({[kunciNyala]:e.target.checked});$(v).disabled=!e.target.checked;ikon();contoh()};$(v).oninput=e=>{Suara.atur({[kunciNilai]:+e.target.value});$(v+'o').textContent=e.target.value+'%';ikon()};$(v).onchange=contoh};
 pasang('sm','sv','m','v',()=>{});pasang('se','ss','e','s',()=>setTimeout(()=>Suara.main('jatuh'),60))};
 
