@@ -27,6 +27,10 @@ async def main():
             q=await hal();await q.evaluate(MASUK.replace('NAMA.slice',repr(NAMA)+'.slice'),[n,{}]);await q.reload();await q.click('#lagi');await asyncio.sleep(.6)
             O=await q.evaluate(ORANG);h=await q.evaluate("document.querySelector('#layar').getBoundingClientRect().height");await foto(q,f'giliran{n}')
             nilai(f'{n} pemain: semua nama dan saldo utuh tanpa geser',len(O)==n and all(x[1] and x[2] for x in O),[x for x in O if not(x[1] and x[2])]);nilai(f'{n} pemain: papan minimal 280 px',h>=280,round(h));cek(f'{n} pemain: ukuran dan susunan tombol',await q.evaluate(TOMBOL));await q.context.close()
+        # HP yang hurufnya lebih lebar, misalnya huruf Google gagal dimuat
+        for n in(3,6):
+            q=await hal();await q.evaluate(MASUK.replace('NAMA.slice',repr(NAMA)+'.slice'),[n,{}]);await q.reload();await q.add_style_tag(content="*{font-family:'DejaVu Sans',Verdana,sans-serif!important}");await q.click('#lagi');await asyncio.sleep(.6)
+            O=await q.evaluate(ORANG);await foto(q,f'lebar{n}');nilai(f'huruf lebar, {n} pemain: nama dan saldo utuh',len(O)==n and all(x[1] and x[2] for x in O),[x for x in O if not(x[1] and x[2])]);cek(f'huruf lebar, {n} pemain: ukuran dan susunan tombol',await q.evaluate(TOMBOL));await q.context.close()
         # Keterangan terpanjang, dan lembar yang tombolnya paling padat
         o=[-1]*36;o[1]=o[2]=o[6]=0;o[7]=o[8]=1
         for nm,z,buka in(('beli uang kurang',{'f':'beli','pos0':8},None),('pengaturan',{},'#suara'),('aturan',{},'#aturan'),('gadai',{'o':o},'[data-a=aset]'),('tukar aset',{'o':o},'[data-a=dagang]'),('kartu pemain',{'o':o},'[data-o="1"]')):

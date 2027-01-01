@@ -59,10 +59,10 @@ claude-share{--claude-color:#fff;--claude-background:transparent}
   <style>
   #dadu{position:absolute;top:12px;right:12px;display:flex;gap:8px;pointer-events:none}
   #dadu{align-items:center}#dadu b{min-width:34px;height:34px;padding:0 6px;border-radius:17px;background:#ffc917;color:#07222a;font:800 19px/34px "Baloo 2",sans-serif;text-align:center;box-shadow:0 2px 0 #07222a55}#dadu.jatuh{animation:jatuh .34s ease-out}@keyframes jatuh{0%{transform:scale(1.28)}55%{transform:scale(.94)}}#dadu svg{width:50px;height:50px}#dadu.kecil svg{width:38px;height:42px}
-  #ganti{position:absolute;left:10px;top:10px;z-index:2;min-height:44px;padding:6px 14px;font-size:14px;background:#07414dd9;color:#fff}
+  #kiri{position:absolute;left:10px;top:10px;z-index:2;display:grid;grid-template-columns:minmax(114px,auto) auto;gap:8px;justify-items:start;pointer-events:none}#kiri button{pointer-events:auto;white-space:nowrap}#ganti{min-height:44px;padding:6px 14px;font-size:14px;background:#07414dd9;color:#fff}
   .goyang svg{animation:goyang .16s infinite alternate}@keyframes goyang{from{transform:rotate(-14deg)}to{transform:rotate(16deg) translateY(-5px)}}
   #kabar{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(360px,calc(100% - 20px));background:#fff;border-radius:14px;padding:9px 14px;box-shadow:0 4px 0 #0003;font-weight:600;font-size:15px;line-height:1.3;z-index:3}
-  #kabar h3{font-size:15px;color:#c2321a}#laju{position:absolute;left:132px;top:10px;z-index:2;min-height:44px;min-width:52px;padding:6px 12px;font-size:14px;background:#07414dd9;color:#fff;font-variant-numeric:tabular-nums}
+  #kabar h3{font-size:15px;color:#c2321a}#laju{grid-column:2;min-height:44px;min-width:52px;padding:6px 12px;font-size:14px;background:#07414dd9;color:#fff;font-variant-numeric:tabular-nums}
   .tabir{position:absolute;inset:0;background:#07414d99;display:grid;place-items:end center;padding:16px;overflow:auto;z-index:4}
   .kotak{background:#fff;border-radius:24px;padding:20px;width:min(460px,100%);display:grid;gap:12px;box-shadow:0 8px 0 #0003}
   .kotak h2{font-size:32px}.kotak p{margin:0}.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -99,8 +99,7 @@ claude-share{--claude-color:#fff;--claude-background:transparent}
   .err{color:#b3261e;font-weight:700}.err:empty,#tunggu:empty{display:none}
   @media(min-width:760px){.tabir{place-items:center}}
   </style>
-  <button id="ganti" hidden></button>
-  <button id="laju" hidden></button>
+  <div id="kiri"><button id="ganti" hidden></button><button id="laju" hidden></button></div>
   <div id="dadu" hidden></div>
   <div id="nota" role="status"></div>
   <div id="kabar" role="status" hidden><h3>Kabar</h3><span></span></div>
@@ -275,7 +274,7 @@ function tampil(){
     g.classList.toggle('pilih',m&&(S.f==='terbang'&&!!t.r||(S.f==='festival'&&!!t.r||S.f==='loncat'&&t.k==='simpul'&&i!==S.pl[S.t].p||S.f==='utang')&&o===S.t))});
   if(tiga())tiga().state(S,{pilih:[...document.querySelectorAll('.kota.pilih')].map(e=>+e.dataset.t),nama:online()&&S.pl[S.t].id===aku?'Giliran lo':'Giliran '+nm(S.t)});
   gambarBidak();
-  $('orang').innerHTML=S.pl.map((p,i)=>`<button class="org ${i===S.t&&S.f!=='tamat'?'aktif':''} ${p.x?'mati':''}" data-o="${i}">${lencana(rupa(i))}<span><b>${online()&&p.id===aku?'Lo · ':''}${esc(p.n)}</b><span class="sal">${p.x?'bangkrut':fmt(p.m)}</span>${online()&&!p.b&&!p.x&&!lihat[p.id]?'<em>putus</em>':p.dm?'<em>diam</em>':''}</span></button>`).join('');
+  $('orang').innerHTML=S.pl.map((p,i)=>`<button class="org ${i===S.t&&S.f!=='tamat'?'aktif':''} ${p.x?'mati':''}" data-o="${i}">${lencana(rupa(i))}<span><b>${online()&&p.id===aku?'Lo · ':''}${esc(p.n)}</b><span class="sal">${p.x?'bangkrut':fmt(p.m)}</span>${online()&&!p.b&&!p.x&&!lihat[p.id]?'<em>putus</em>':p.dm?'<em>diam</em>':''}</span></button>`).join('');muatSaldo();
   $('orang').style.setProperty('--n',S.pl.length);$('orang').style.setProperty('--kol',S.pl.length===4?2:Math.min(3,S.pl.length));
   const el=$('orang').querySelector('.aktif');if(el)$('orang').scrollLeft=el.offsetLeft-$('orang').firstElementChild.offsetLeft;
   selisih();masukFase(G.fase(S));$('laju').hidden=false;$('laju').textContent=['','1x','2x','Kilat'][ritme];
@@ -337,7 +336,9 @@ function selisih(){
     e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none',offset:.08},{opacity:1,offset:.88},{opacity:0}],{duration:2600,delay:k*90,fill:'backwards'}).onfinish=()=>{e.remove();if(tiga())tiga().segar()}});if(tiga())tiga().segar();
 }
 // Saldo di kartu berubah di satu tempat ini, sekali per aksi
-function saldo(){const c=$('orang').children;S.pl.forEach((p,i)=>{const e=c[i]&&c[i].querySelector('.sal');if(e)e.textContent=p.x?'bangkrut':fmt(p.m)});selisih()}
+// Saldo nggak pernah dipotong: kalau kepanjangan atau huruf HP-nya lebar, dikecilin sampai muat
+function muatSaldo(){const L=[...document.querySelectorAll('#orang .sal')];L.forEach(e=>{e.style.fontSize=''});L.map(e=>[e,e.clientWidth/e.scrollWidth]).forEach(([e,x])=>{if(x<1)e.style.fontSize=Math.max(8,Math.floor(parseFloat(getComputedStyle(e).fontSize)*x*10-2)/10)+'px'})}
+function saldo(){const c=$('orang').children;S.pl.forEach((p,i)=>{const e=c[i]&&c[i].querySelector('.sal');if(e)e.textContent=p.x?'bangkrut':fmt(p.m)});muatSaldo();selisih()}
 // Selama animasi jalan, teks dan tombol ngikutin fase yang lagi kejadian
 function fase(n,k,t='',p){Ajar.sembunyi();masukFase(n);$('kata').innerHTML=`${k}<small></small>`;$('tombol').innerHTML=`<div class="sedang">${t}${p===undefined?'':`<i style="--p:${p}"></i>`}</div>`}
 const kunci=()=>$('tombol').querySelectorAll('button').forEach(b=>b.disabled=true);
