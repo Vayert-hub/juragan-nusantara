@@ -7,6 +7,8 @@
 | `src/index.html` | Sumber asli | Halaman, gaya, data peta, dan kode layar. **Ubah di sini, bukan di `index.html`** |
 | `engine.js` | Sumber asli | Semua aturan permainan dan bot |
 | `iso.js` | Sumber asli | Papan 3D |
+| `kamera.js` | Sumber asli | Hitungan kamera papan 3D. Lama transisi ada di `ATUR` |
+| `gerak.js` | Sumber asli | Setelan animasi, tombol kamera, dan keterangan efek petak |
 | `online.js` | Sumber asli | Room online lewat relay MQTT |
 | `lelang.js`, `dagang.js`, `gadai.js`, `krisis.js`, `suara.js` | Sumber asli | Layar tiap fitur dan suara |
 | `manifest.webmanifest`, `ikon-*.png`, `thumbnail.jpg` | Aset | `thumbnail.jpg` tangkapan layar game, dibuat manual |
@@ -47,7 +49,7 @@ python3 -m playwright install chromium
 npm run test:online
 ```
 
-Satu tes saja: `python3 tests/online/jalan.py lelang`. Pilihannya `lelang`, `dagang`, `gadai`, `krisis`, dan `tersembunyi`. Tes `tersembunyi` membuka Chrome berjendela. Di Linux tanpa layar, pasang `xvfb`.
+Satu tes saja: `python3 tests/online/jalan.py lelang`. Pilihannya `lelang`, `dagang`, `gadai`, `krisis`, `tersembunyi`, dan `kamera`. Tes `tersembunyi` membuka Chrome berjendela. Di Linux tanpa layar, pasang `xvfb`.
 
 ## Merilis versi
 

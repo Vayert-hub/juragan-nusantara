@@ -27,7 +27,15 @@ async def main():
             x,y=await a.js(PENUH),await d.js(PENUH)
             if x==y:ok=True;break
             await asyncio.sleep(.1)
-        r=await a.js(CEK);ly=await a.js(LAYAR) if await a.js('document.visibilityState')=='visible' else None
+        r=await a.js(CEK);ly=None
+        # layar boleh telat selama animasi giliran berikutnya jalan, tapi harus nyusul
+        if await a.js('document.visibilityState')=='visible':
+            t=time.time()
+            while True:
+                ly=await a.js(LAYAR)
+                if all(ly.values()) or time.time()-t>15:break
+                await asyncio.sleep(.1)
+            if time.time()-t>1:print('   layar nyusul dalam',round(time.time()-t,1),'dtk |',await a.js("document.querySelector('#kata').innerText.slice(0,60)"))
         lulus=ok and maju[0]>0 and not r['salah'] and (ly is None or all(ly.values())) and not ER
         HAS.append((nm,lulus));print(('LULUS ' if lulus else 'GAGAL ')+nm,'| maju',maju,'| G: state sama',ok,'|',r,'| layar',ly,'| err',ER[:2],flush=True);ER.clear();await a.tutup();await d.tutup()
     D=lambda a,b:[(a-.5)/6,(b-.5)/6]

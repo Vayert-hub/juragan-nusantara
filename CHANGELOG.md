@@ -2,6 +2,19 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.10.0 (1 Januari 2027)
+
+**Baru**
+- Kamera 3D punya lima mode: papan utuh, pemain yang giliran, ikut bidak, petak tujuan, dan nampan dadu. Habis urusan petak selesai, kamera balik ke papan utuh.
+- Kamera manual: geser, cubit, tombol perbesar, perkecil, dan kembalikan, atau panah di keyboard. Selama dipegang pemain, kamera otomatis tidak ikut campur sampai kocokan berikutnya.
+- Bidak yang giliran diberi penanda dan nama. Petak memberi keterangan waktu bidak mendarat: kosong, punya sendiri, sewa, kartu, macet, transportasi, atau oleh-oleh.
+- Lewat Titik Nol menampilkan koin dan jumlah bekalnya.
+- Pengaturan: kamera ikut bidak, gerak kamera, animasi jalan, animasi dadu, lama pindah kamera, dan kecepatan animasi.
+
+**Perubahan**
+- Bidak memantul kecil di petak tujuan, dan bidak di petak yang sama saling memberi tempat.
+- Jumlah dadu ditulis di sebelah dadunya.
+
 ## 1.9.2 (1 Januari 2027)
 
 **Perbaikan**
