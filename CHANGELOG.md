@@ -2,6 +2,13 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.12.0 (1 Januari 2027)
+
+**Baru**
+- Petunjuk bergambar buat pemain baru: tombol yang perlu ditekan disorot dan ditunjuk, sekali saja, waktu hal itu pertama kali terjadi. Ada gambar bergerak buat komplek dan sewa.
+- Tombol "Coba main sekarang" di layar awal buat yang belum pernah main: langsung masuk lawan dua bot Easy, 10 ronde.
+- Petunjuk bisa dilewati, dan bisa diputar ulang dari Aturan. Pemain lama tidak otomatis melihatnya.
+
 ## 1.11.2 (1 Januari 2027)
 
 **Perbaikan**
