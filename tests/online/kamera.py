@@ -67,7 +67,7 @@ async def main():
         await T('touchEnd',0);await asyncio.sleep(.4);h3=await q.evaluate('Iso.x.info().h');nilai('5 cubit dua jari zoom papan, halaman nggak ikut',h3>h0*1.3 and await q.evaluate('visualViewport.scale')==z0==1,f'{h0:.2f} jadi {h3:.2f}');await q.context.close()
         # 8: enam bidak satu petak
         for t in(4,18,13):
-            q=await buka({'pos':[t]*6},bots=(0,)*6);await asyncio.sleep(1.5);B=await q.evaluate('Iso.x.info().bidak');dm=min(((u['x']-v['x'])**2+(u['z']-v['z'])**2)**.5 for i,u in enumerate(B) for v in B[:i]);await q.context.close();nilai(f'8 enam bidak di petak {t} punya tempat masing-masing',dm>.27,f'jarak terdekat {dm:.2f}')
+            q=await buka({'pos':[t]*6},bots=(0,)*6);await asyncio.sleep(1.5);B=await q.evaluate('Iso.x.info().bidak');dm=min(((u['x']-v['x'])**2+(u['z']-v['z'])**2)**.5 for i,u in enumerate(B) for v in B[:i]);await q.context.close();nilai(f'8 enam bidak di petak {t} punya tempat masing-masing',dm>.25,f'jarak terdekat {dm:.2f}')
         # 11: setelan
         for g,nm in(({'jalan':False},'jalan'),({'dadu':False},'dadu'),({'kamera':False},'gerak kamera'),({'ikut':False},'kamera ikut'),({'jalan':False,'dadu':False,'kamera':False,'ikut':False},'semua')):
             X=[]

@@ -1,6 +1,6 @@
 // Setelan animasi, tombol kamera, dan keterangan efek petak. Semuanya cuma tampilan: nggak ada yang ngubah state permainan.
 (function (root) {
-  const KUNCI = 'jn-gerak', set = { ikut: true, kamera: true, jalan: true, dadu: true, lama: 'sedang' };
+  const KUNCI = 'jn-gerak', set = { ikut: true, kamera: true, jalan: true, dadu: true, bangun: true, lama: 'sedang' };
   try { const d = JSON.parse(localStorage.getItem(KUNCI)) || {}; for (const k in set) if (typeof d[k] === typeof set[k]) set[k] = d[k]; } catch (e) { /* penyimpanan diblokir: pakai bawaan */ }
   if (!['singkat', 'sedang', 'panjang'].includes(set.lama)) set.lama = 'sedang';
   const atur = u => { Object.assign(set, u); try { localStorage.setItem(KUNCI, JSON.stringify(set)); } catch (e) { /* abaikan */ } };
@@ -24,7 +24,7 @@
   const gaji = (S, i) => (S.tr || []).find(q => q[0] === i && q[2] === 'Lewat Titik Nol');
 
   // Bagian setelan di lembar Pengaturan
-  const SAKLAR = [['ikut', 'Kamera ikut bidak', 'Dimatiin: papan utuh terus, geser dan zoom sendiri.'], ['kamera', 'Gerak kamera', 'Dimatiin: kamera langsung pindah tanpa meluncur.'], ['jalan', 'Animasi jalan', 'Dimatiin: bidak langsung sampai tujuan.'], ['dadu', 'Animasi dadu', 'Dimatiin: angkanya langsung keluar.']];
+  const SAKLAR = [['ikut', 'Kamera ikut bidak', 'Dimatiin: papan utuh terus, geser dan zoom sendiri.'], ['kamera', 'Gerak kamera', 'Dimatiin: kamera langsung pindah tanpa meluncur.'], ['jalan', 'Animasi jalan', 'Dimatiin: bidak langsung sampai tujuan.'], ['dadu', 'Animasi dadu', 'Dimatiin: angkanya langsung keluar.'], ['bangun', 'Animasi bangunan', 'Dimatiin: rumah dan hotel langsung jadi.']];
   const pilih = (id, judul, isi, v) => `<label class="saklar">${judul}<select id="${id}">${isi.map(([n, t]) => `<option value="${n}" ${String(n) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
   function panel(ritme) {
     return `<section class="vol"><h3>Kamera dan animasi</h3>${SAKLAR.map(([k, j, s]) => `<label class="saklar"><span>${j}<small>${s}</small></span><input type="checkbox" data-gerak="${k}" ${set[k] ? 'checked' : ''}></label>`).join('')}`

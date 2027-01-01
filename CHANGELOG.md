@@ -2,6 +2,18 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.11.0 (1 Januari 2027)
+
+**Baru**
+- Petak kota di papan 3D berkembang sesuai tingkatnya: lahan kosong, bangunan adat kawasan, 1 rumah, 2 rumah, lalu hotel. Model rumah dan hotel berbeda menurut harga kota.
+- Animasi membangun (fondasi, rangka kerja, naik bertahap), berubah jadi hotel, dan menjual bangunan. Bisa dimatikan di Pengaturan.
+- Tapak dan bendera berwarna pemilik di tiap kota yang dimiliki. Hotel membawa bendera pemilik di atapnya.
+- Kota yang digadai warnanya luntur dan diberi gembok. Bangunannya tetap terlihat.
+- Kartu kota menampilkan pemilik, bangunan, sewa sekarang, biaya bangun, status gadai, dan pemilik kota lain di kompleknya. Isinya mengikuti state permainan selama kartu terbuka.
+
+**Perubahan**
+- Bidak tidak lagi berdiri di area bangunan. Lima atau enam bidak di satu petak berbaris tiga.
+
 ## 1.10.0 (1 Januari 2027)
 
 **Baru**

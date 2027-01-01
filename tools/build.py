@@ -9,7 +9,7 @@ Cuma butuh Python 3.8+ tanpa pustaka tambahan. Berkas .js lain di akar repo adal
 """
 import argparse,hashlib,pathlib,re,shutil,sys
 AKAR=pathlib.Path(__file__).resolve().parent.parent
-SKRIP=('engine.js','online.js','suara.js','kamera.js','gerak.js','iso.js','lelang.js','dagang.js','gadai.js','krisis.js')
+SKRIP=('engine.js','online.js','suara.js','kamera.js','gerak.js','bangunan.js','iso.js','lelang.js','dagang.js','gadai.js','krisis.js')
 STATIS=('manifest.webmanifest','ikon-192.png','ikon-512.png','thumbnail.jpg','CHANGELOG.md')
 def sub(s,a,b):
     if s.count(a)!=1:sys.exit('Build berhenti: penanda ini harus ada tepat sekali di src/index.html, ketemu %d: %r'%(s.count(a),a[:90]))
