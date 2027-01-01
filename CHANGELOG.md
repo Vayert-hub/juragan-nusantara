@@ -2,6 +2,14 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.9.1 (1 Januari 2027)
+
+**Perbaikan**
+- Tampilan 3D yang terputus (misalnya setelah membuka aplikasi lain) tidak lagi tersimpan sebagai pilihan 2D.
+
+**Perubahan**
+- Gambar pratinjau link memakai papan 3D.
+
 ## 1.9.0 (1 Januari 2027)
 
 **Baru**
@@ -15,7 +23,6 @@ Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitu
 - Bangkrut karena utang ke pemain lain: bangunan dijual ke bank, lalu uang, kota, dan kartu pindah ke kreditur. Status gadai ikut pindah.
 - Bangkrut karena utang ke bank: kota jadi kosong lagi dan uangnya masuk kas.
 - Jual kota sekarang minta konfirmasi dan masuk riwayat.
-- Gambar pratinjau link memakai papan 3D.
 
 **Perbaikan**
 - Permainan online tetap jalan kalau tuan rumah keluar dan manusia yang tersisa sudah bangkrut.
