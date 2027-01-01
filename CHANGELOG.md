@@ -2,6 +2,14 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.11.1 (1 Januari 2027)
+
+**Perubahan**
+- Kota yang belum dimiliki tampil polos dengan pita warna komplek, seperti sebelum 1.11.0.
+
+**Perbaikan**
+- Nama pemain yang giliran tidak lagi menutupi tombol di atas papan.
+
 ## 1.11.0 (1 Januari 2027)
 
 **Baru**

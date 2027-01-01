@@ -14,8 +14,9 @@
   // s: {o: bidak pemilik atau -1, l: tingkat 0..3, g: digadai, k: komplek lengkap}, t: {r: kawasan, p: harga, tengah}
   function tata(i, t, s) {
     if (!t.r) return s.o < 0 ? [] : [{ id: 'bendera', j: 'bendera', v: 0, x: -.335, z: -.575, r: 0, s: 1 }].concat(s.g ? [{ id: 'gembok', j: 'gembok', v: 0, x: .3, z: -.05, r: 0, s: 1 }] : []);
-    if (s.o < 0 && !s.l) return [{ id: 'kavling', j: 'kavling', v: i % 2, x: 0, z: -.36, r: 0, s: 1 }];
-    const L = [{ id: 'tapak', j: 'tapak', v: s.l === 3 ? 1 : 0, x: 0, z: -.37, r: 0, s: 1 }], kl = kelas(t.p), miring = k => [0, .12, -.12][acak(i, k) * 3 | 0];
+    if (s.o < 0 && !s.l) return []; // belum dimiliki: petak polos dengan pita komplek
+    // dekat: di dua sisi dekat kamera bangunan berdiri di atas pita, jadi pitanya dilebarin supaya warnanya tetap kelihatan
+    const L = (t.dekat ? [{ id: 'alas', j: 'alas', v: t.r, x: 0, z: -.315, r: 0, s: 1 }] : []).concat([{ id: 'tapak', j: 'tapak', v: s.l === 3 ? 1 : 0, x: 0, z: -.37, r: 0, s: 1 }]), kl = kelas(t.p), miring = k => [0, .12, -.12][acak(i, k) * 3 | 0];
     if (s.l < 3 && s.o >= 0) L.push({ id: 'bendera', j: 'bendera', v: 0, x: -.325, z: -.545, r: 0, s: 1 });
     if (s.l === 3) L.push({ id: 'hotel', j: 'hotel', v: kl, x: .01, z: -.37, r: 0, s: 1 });
     else if (s.l) {
@@ -27,16 +28,14 @@
     return L;
   }
 
-  // Model dari kotak dan limas sederhana. A: {H, kt, sil, limas, mesh, mt, bulat, adat}. rinci=false buat dilihat dari jauh.
+  // Model dari kotak dan limas sederhana. A: {H, kt, sil, limas, mesh, mt, bulat, adat, warna}. rinci=false buat dilihat dari jauh.
   // Titik jangkar semua model: tengah alas, di permukaan petak. Muka depan menghadap z positif.
   function model(A, j, v, atap, rinci) {
     const { H, kt, sil, limas, mesh, mt, bulat } = A, g = new H.Group(), W = ['#fff0d2', '#f9d5bd', '#d5ecdc', '#d3e4f3'][v % 4] || '#fff0d2', K = '#ffcb47', B = '#78b4c6', P = '#7a4a25';
     // jendela di tiga sisi yang bisa kelihatan kamera
     const jendela = (w, d, y, h, n, c, x = 0, z = 0) => { if (!rinci) return; for (let q = 0; q < n; q++) { const o = (q - (n - 1) / 2) * w / n; kt(g, w / n * .58, h, .01, q % 2 ? c : B, x + o, y, z + d / 2 + .002); } [-1, 1].forEach(s => kt(g, .01, h, d * .5, c, x + s * (w / 2 + .002), y, z)); };
     const pohon = (x, z, k = 1) => { sil(g, .012 * k, .016 * k, .07 * k, P, x, 0, z, 6); mesh(new H.ConeGeometry(.06 * k, .15 * k, 7), '#3f8f4f', g, x, .13 * k, z); };
-    if (j === 'kavling') { // lahan kosong: rumput pucat, patok, dan papan kosong
-      mesh(bulat(.68, .012, .44, .04, .004), mt('#d9dcb4', 0), g); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => kt(g, .022, .06, .022, '#b8a07c', a * .3, .01, b * .18));
-      if (rinci) [[-.12, .04], [.13, -.06], [.02, .1]].forEach(([x, z]) => mesh(new H.ConeGeometry(.022, .05, 5), '#9fb27a', g, x + v * .04, .035, z));
+    if (j === 'alas') { mesh(bulat(.8, .018, .67, .05, .006), mt(A.warna(v), 0), g);
     } else if (j === 'tapak') { // bingkai warna pemilik, isinya rumput atau ubin
       mesh(bulat(.79, .022, .53, .05, .006), mt(atap, 0), g); mesh(bulat(.7, .03, .44, .035, .006), mt(v ? '#e6dcc8' : '#a9cf86', 0), g);
       if (v && rinci) for (let q = -2; q < 3; q++) kt(g, .008, .032, .42, '#cdbfa4', q * .13);
