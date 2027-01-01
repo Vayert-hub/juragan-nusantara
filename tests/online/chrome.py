@@ -52,7 +52,12 @@ async def buka(nama,port,init='',url='/index.html'):
     for _ in range(60):
         try:v=json.load(urllib.request.urlopen(f'http://127.0.0.1:{NP[0]}/json/version'));break
         except Exception:await asyncio.sleep(.2)
-    br=await sambung(v['webSocketDebuggerUrl'],'br');lain=json.load(urllib.request.urlopen(f'http://127.0.0.1:{NP[0]}/json'))[0]['id']
+    br=await sambung(v['webSocketDebuggerUrl'],'br');L=[]
+    for _ in range(100): # Chrome sudah menjawab sebelum tab pertamanya ada
+        L=json.load(urllib.request.urlopen(f'http://127.0.0.1:{NP[0]}/json'))
+        if L:break
+        await asyncio.sleep(.1)
+    lain=L[0]['id']
     i=(await br.cmd('Target.createTarget',url='about:blank'))['targetId'];t=await sambung(f'ws://127.0.0.1:{NP[0]}/devtools/page/{i}',nama);t.p,t.br,t.lain,t.id=p,br,lain,i;SEMUA.append(t)
     await t.cmd('Page.enable');await t.cmd('Runtime.enable');await t.cmd('Page.addScriptToEvaluateOnNewDocument',source=INIT+";window.JN_THREE='/three.local.js';"+init);t.url=f'http://127.0.0.1:{port}{url}';await t.cmd('Page.navigate',url=t.url);await t.sampai("document.readyState==='complete'&&!!document.querySelector('#lagi')");return t
 async def main_online(nama,aku,kode,port,o=None,tiga=True,init=''):
