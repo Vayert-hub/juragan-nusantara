@@ -54,8 +54,8 @@
   ];
   const rnd = n => Math.floor(Math.random() * n), r5 = n => Math.round(n / 5) * 5;
   // w = nomor bidak (0..5), nempel di pemain, bukan di urutan main
-  const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0 });
-  const baru = (host, max) => ({ v: 1, e: 1, h: host, f: 'lobi', max: Number.isInteger(max) && max >= 0 ? max : 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), g: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, ll: null, dg: null, hs: null, bk: [], dj: 0, rw: [], mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [], lb: 0 });
+  const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0, dm: 0 });
+  const baru = (host, max) => ({ v: 1, e: 1, kp: 0, h: host, f: 'lobi', max: Number.isInteger(max) && max >= 0 ? max : 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), g: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, ll: null, dg: null, hs: null, bk: [], dj: 0, rw: [], mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [], lb: 0 });
   const milik = (S, i) => T.map((_, t) => t).filter(t => S.o[t] === i);
   const lengkap = (S, t) => !!T[t].r && S.o[t] >= 0 && T.every((x, j) => x.r !== T[t].r || S.o[j] === S.o[t]);
   const nilai = (t, l) => T[t].p * (1 + l * .5);
@@ -352,8 +352,17 @@
   }
   // Balikin state baru, atau null kalau aksinya nggak sah.
   const salin = S => ({ ...S, pl: S.pl.map(p => ({ ...p })), o: S.o.slice(), l: S.l.slice(), g: S.g.slice(), d: S.d.slice(), ut: S.ut.map(u => u.slice()), bk: (S.bk || []).slice(), tw: S.tw && { ...S.tw }, ll: S.ll && { ...S.ll, m: S.ll.m.slice() }, rw: S.rw.slice(), mv: [], tr: [], dk: [], lg: S.lg.slice() });
+  // Pemain online yang kelamaan mikir ditandai diam dan dimainin bot sampai dia balik. dm = versi waktu ditandai, 0 = aktif.
+  function tandai(S, a, i) {
+    const P = S.pl[i], diam = a === 'diam'; if (!P || P.b || P.x || !P.dm !== diam || S.f === 'lobi' || S.f === 'tamat') return null;
+    const n = salin(S); n.v++; n.cd = ''; n.pl[i].dm = diam ? n.v : 0; if (!diam && pelaku(S) === i) n.kp = n.v;
+    log(n, diam ? `${P.n} diam, dimainin bot dulu` : `${P.n} balik main`); return n;
+  }
+  // kp = versi waktu keputusan terakhir diambil, jadi patokan hitung mundur. Tanda diam dan balik nggak dihitung keputusan.
   const aksi = (S, a, arg, oleh) => {
+    if (a === 'diam' || a === 'hadir') return tandai(S, a, arg);
     const n = laku(salin(S), a, arg, oleh); if (!n || n.f === 'tamat') return n;
+    n.kp = n.v; if (n.pl[oleh]) n.pl[oleh].dm = 0;
     if (a === 'mulai') n.lb = 0; else if (n.t !== S.t) n.lb = Math.max(0, n.lb - (S.lb | 0)); // ganti giliran: sisakan catatan dari aksi ini saja
     return n;
   };
