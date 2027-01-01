@@ -1,8 +1,10 @@
 """Keamanan room: penyadap wildcard, pesan palsu, ngaku jadi orang lain, rekaman lama, dan rebutan tuan rumah. Semuanya di relay lokal. Gagal: kode 1."""
-import asyncio,re,sys,time
+import asyncio,pathlib,re,sys,time
 from playwright.async_api import async_playwright
 from identitas import PEMAIN
 from ruang import *
+# Serangannya pakai versi yang sama dengan gamenya. Kalau beda, pesannya ditolak gara-gara versi dan tesnya lolos palsu.
+VERSI=re.search(r"const VERSI='([\d.]+)'",(pathlib.Path(__file__).resolve().parents[2]/'src/index.html').read_text('utf-8'))[1]
 # Klien penyerang, ditulis terpisah dari online.js. sadap: semua pesan di relay. masuk(kode): punya kode, jadi bisa baca dan nulis isi room.
 SERANG="""(()=>{
 const B=s=>new TextEncoder().encode(s),u8=x=>new Uint8Array(x),b64=b=>btoa(String.fromCharCode(...u8(b))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=/g,''),S=crypto.subtle,EC={name:'ECDSA',namedCurve:'P-256'},TT={name:'ECDSA',hash:'SHA-256'};
@@ -20,7 +22,7 @@ window.stateAsli=()=>ISI.filter(x=>x.d&&x.d.s).slice(-1)[0].d.s})()"""
 ID={k:v['id'] for k,v in PEMAIN.items()};KODE='KRABKRAB'
 PUTUS="document.querySelector('[data-o=\"2\"]').innerText.includes('putus')"
 async def penyusup(b):
-    c=await b.new_context();q=await c.new_page();await q.goto('http://127.0.0.1:8766/CHANGELOG.md');await q.add_script_tag(url='/mqtt.local.js');await q.evaluate(SERANG);await q.wait_for_function('K.connected');return q
+    c=await b.new_context();q=await c.new_page();await q.goto('http://127.0.0.1:8766/CHANGELOG.md');await q.add_script_tag(url='/mqtt.local.js');await q.evaluate('v=>{window.VERSIKU=v}',VERSI);await q.evaluate(SERANG);await q.wait_for_function('K.connected');return q
 inti=lambda x:x and {k:x[k] for k in('v','e','h','f','t','m','p','o','dm')}
 async def tetap(H,nm,ket=''):
     """State semua HP harus persis sama dengan sebelum serangan."""
@@ -37,26 +39,26 @@ async def serangan(b):
     # 3. Punya kode, tapi bukan pemain
     await z.evaluate('k=>masuk(k)',KODE);await z.wait_for_function('ISI.some(x=>x.d&&x.d.s)');await z.evaluate("async()=>{window.JAHAT=await kunciBaru()}")
     palsu="const s=JSON.parse(JSON.stringify(stateAsli()));s.pl[1].m=9e6;s.v+=50;s.e+=E;"
-    for nm,kode in(('state palsu, tuan rumahnya dia sendiri',palsu.replace('E','7')+"s.h=JAHAT.id;kirim(JAHAT,{id:JAHAT.id,n:'X',ver:'1.12.1',ik:[JAHAT.id,s.e],s})"),
-        ('state palsu, ngaku jadi tuan rumah asli',palsu.replace('E','0')+"kirim(JAHAT,{id:s.h,n:'Tinus',ver:'1.12.1',s})"),
-        ('state palsu, pajang kunci publik tuan rumah',palsu.replace('E','0')+"const m=ISI.filter(x=>x.d&&x.d.s).slice(-1)[0];kirim(JAHAT,{id:s.h,n:'Tinus',ver:'1.12.1',s},{muka:m.pub,c:m.c})"),
-        ('state palsu, pajang kunci publik tuan rumah, sesi baru',palsu.replace('E','3')+"const m=ISI.filter(x=>x.d&&x.d.s).slice(-1)[0];kirim(JAHAT,{id:s.h,n:'Tinus',ver:'1.12.1',s},{muka:m.pub})")):
+    for nm,kode in(('state palsu, tuan rumahnya dia sendiri',palsu.replace('E','7')+"s.h=JAHAT.id;kirim(JAHAT,{id:JAHAT.id,n:'X',ver:VERSIKU,ik:[JAHAT.id,s.e],s})"),
+        ('state palsu, ngaku jadi tuan rumah asli',palsu.replace('E','0')+"kirim(JAHAT,{id:s.h,n:'Tinus',ver:VERSIKU,s})"),
+        ('state palsu, pajang kunci publik tuan rumah',palsu.replace('E','0')+"const m=ISI.filter(x=>x.d&&x.d.s).slice(-1)[0];kirim(JAHAT,{id:s.h,n:'Tinus',ver:VERSIKU,s},{muka:m.pub,c:m.c})"),
+        ('state palsu, pajang kunci publik tuan rumah, sesi baru',palsu.replace('E','3')+"const m=ISI.filter(x=>x.d&&x.d.s).slice(-1)[0];kirim(JAHAT,{id:s.h,n:'Tinus',ver:VERSIKU,s},{muka:m.pub})")):
         await z.evaluate("()=>{ulangi(()=>{"+kode+"},700)}");await asyncio.sleep(6);await z.evaluate('berhenti()');await tetap(H,'3 '+nm+' ditolak')
     # 4. Aksi atas nama pemain lain, waktu giliran Tinus (tuan) lalu Budi (tamu)
     await a.evaluate('PAKSA=[.1,.4]');await a.click('[data-a=kocok]');await sampai(a,f"({J}).t===0&&({J}).f!=='kocok'",10);await sampai(a,"!!document.querySelector('#tombol button:not(:disabled)')",20)
     await a.evaluate("document.querySelector('#tombol [data-a=beli],#tombol [data-a=akhiri]').click()");await sampai(a,f"({J}).t===1",15);await asyncio.sleep(3);H_AWAL[0]=await sama(H);nilai('4 giliran pindah ke Budi',H_AWAL[0] and H_AWAL[0]['t']==1 and H_AWAL[0]['f']=='kocok')
     for nm,muka in(('ID Budi, kunci penyusup','{}'),('kunci publik Budi dipajang',"{muka:ISI.find(x=>x.d&&x.d.id===ID).pub}"),('sesi Budi dibajak',"{muka:ISI.find(x=>x.d&&x.d.id===ID).pub,c:ISI.filter(x=>x.d&&x.d.id===ID).slice(-1)[0].c}")):
-        await z.evaluate("()=>{const ID='"+ID['p1']+"';ulangi(()=>{const s=stateAsli();kirim(JAHAT,{id:ID,n:'Budi',ver:'1.12.1',a:{e:s.e,v:s.v,a:'kocok',g:null,k:0}},"+muka+")},700)}");await asyncio.sleep(5);await z.evaluate('berhenti()');await tetap(H,'4 aksi atas nama Budi ditolak: '+nm)
+        await z.evaluate("()=>{const ID='"+ID['p1']+"';ulangi(()=>{const s=stateAsli();kirim(JAHAT,{id:ID,n:'Budi',ver:VERSIKU,a:{e:s.e,v:s.v,a:'kocok',g:null,k:0}},"+muka+")},700)}");await asyncio.sleep(5);await z.evaluate('berhenti()');await tetap(H,'4 aksi atas nama Budi ditolak: '+nm)
     # 5. Sari (pemain sah, punya kunci sendiri) berbuat curang selagi tuan rumah aktif
     await s.goto('about:blank');await z.evaluate("async k=>{window.SARI=await kunciBaru(k)}",PEMAIN['p2']['jwk'])
     # Kontrol: amplop buatan penyerang memang sah kalau kuncinya sah. Tanpa ini, 'ditolak' bisa cuma karena formatnya salah.
-    await asyncio.sleep(10);p0=await a.evaluate(PUTUS);await z.evaluate("()=>{ulangi(()=>{const s=stateAsli();kirim(SARI,{id:SARI.id,n:'Sari',ver:'1.12.1',ik:[s.h,s.e]})},700)}");w=await sampai(a,'!'+PUTUS,8);nilai('5 kontrol: pesan sah dari kunci Sari diterima',p0 and w is not None,w)
-    for nm,d_ in(('aksi di giliran orang',"const s=stateAsli();kirim(SARI,{id:SARI.id,n:'Sari',ver:'1.12.1',ik:[s.h,s.e],a:{e:s.e,v:s.v,a:'kocok',g:null,k:0}})"),
-        ('nandain Budi diam',"const s=stateAsli();kirim(SARI,{id:SARI.id,n:'Sari',ver:'1.12.1',ik:[s.h,s.e],a:{e:s.e,v:s.v,a:'diam',g:1,k:0}})")):
+    await asyncio.sleep(10);p0=await a.evaluate(PUTUS);await z.evaluate("()=>{ulangi(()=>{const s=stateAsli();kirim(SARI,{id:SARI.id,n:'Sari',ver:VERSIKU,ik:[s.h,s.e]})},700)}");w=await sampai(a,'!'+PUTUS,8);nilai('5 kontrol: pesan sah dari kunci Sari diterima',p0 and w is not None,w)
+    for nm,d_ in(('aksi di giliran orang',"const s=stateAsli();kirim(SARI,{id:SARI.id,n:'Sari',ver:VERSIKU,ik:[s.h,s.e],a:{e:s.e,v:s.v,a:'kocok',g:null,k:0}})"),
+        ('nandain Budi diam',"const s=stateAsli();kirim(SARI,{id:SARI.id,n:'Sari',ver:VERSIKU,ik:[s.h,s.e],a:{e:s.e,v:s.v,a:'diam',g:1,k:0}})")):
         await z.evaluate("()=>{ulangi(()=>{"+d_+"},700)}");await asyncio.sleep(5);await z.evaluate('berhenti()');await tetap([a,d],'5 Sari: '+nm+' ditolak')
     # Budi ambil satu keputusan, supaya batas 60 detiknya nggak habis di tengah serangan
     await d.click('#tombol [data-a=aset]');await d.click('.gd [data-j=gadai]');await d.click('[data-a=gadai]');await sampai(a,f"({J}).v>{H_AWAL[0]['v']}",8);await asyncio.sleep(2);H_AWAL[0]=await sama([a,d]);await d.keyboard.press('Escape')
-    await z.evaluate("()=>{window.DASAR=stateAsli();ulangi(()=>{const s=JSON.parse(JSON.stringify(DASAR));s.pl[2].m=9e6;s.e+=1;s.v+=9;s.h=SARI.id;kirim(SARI,{id:SARI.id,n:'Sari',ver:'1.12.1',ik:[SARI.id,s.e],s})},700)}");await asyncio.sleep(28)
+    await z.evaluate("()=>{window.DASAR=stateAsli();ulangi(()=>{const s=JSON.parse(JSON.stringify(DASAR));s.pl[2].m=9e6;s.e+=1;s.v+=9;s.h=SARI.id;kirim(SARI,{id:SARI.id,n:'Sari',ver:VERSIKU,ik:[SARI.id,s.e],s})},700)}");await asyncio.sleep(28)
     nilai('5 kontrol: selama ngerebut, Sari kehitung nyambung',not await a.evaluate(PUTUS));await tetap([a,d],'5 Sari ngerebut tuan rumah 28 detik selagi Tinus aktif: ditolak');await d.click('[data-a=kocok]');w=await sampai(a,f"({J}).v>{H_AWAL[0]['v']}",8);nilai('5 room tetap bisa dimainin selama direbut',w is not None and await sama([a,d]),w);await z.evaluate('berhenti()')
     [await q.context.close() for q in(*H,z)]
 async def rekaman(b):
@@ -71,7 +73,7 @@ async def reload_tuan(b):
     await a.click('[data-a=kocok]');nilai('8 nomor urut lanjut naik: aksinya sampai ke tamu',await sampai(d,f"({J}).v>{x['v']}",8) is not None and await sama(H));[await q.context.close() for q in H]
 async def reload_direbut(b):
     """Sari nunggu tuan rumah reload sebentar, lalu ngaku jadi penggantinya."""
-    z=await penyusup(b);H=await room(b,'RBUT',t=0);a,d,s=H;await z.evaluate('k=>masuk(k)','RBUTRBUT');await z.wait_for_function('ISI.some(x=>x.d&&x.d.s)');await s.goto('about:blank');await z.evaluate("async k=>{window.SARI=await kunciBaru(k);window.DASAR=stateAsli();ulangi(()=>{const s=JSON.parse(JSON.stringify(DASAR));s.e+=1;s.v+=9;s.h=SARI.id;kirim(SARI,{id:SARI.id,n:'Sari',ver:'1.12.1',ik:[SARI.id,s.e],s})},400)}",PEMAIN['p2']['jwk'])
+    z=await penyusup(b);H=await room(b,'RBUT',t=0);a,d,s=H;await z.evaluate('k=>masuk(k)','RBUTRBUT');await z.wait_for_function('ISI.some(x=>x.d&&x.d.s)');await s.goto('about:blank');await z.evaluate("async k=>{window.SARI=await kunciBaru(k);window.DASAR=stateAsli();ulangi(()=>{const s=JSON.parse(JSON.stringify(DASAR));s.e+=1;s.v+=9;s.h=SARI.id;kirim(SARI,{id:SARI.id,n:'Sari',ver:VERSIKU,ik:[SARI.id,s.e],s})},400)}",PEMAIN['p2']['jwk'])
     await asyncio.sleep(14);x=await sama([a,d]);nilai('8 Sari ngerebut tepat setelah tuan rumah balik dari hilang lama: ditolak',x and x['h']=='p0' and x['e']==1,x and (x['e'],x['h']))
     await a.reload();await a.click('#lagi');await asyncio.sleep(24);x=await sama([a,d]);nilai('8 Sari ngerebut pas tuan rumah reload sebentar: ditolak',x and x['h']=='p0' and x['e']==1,x and (x['e'],x['h']));[await q.context.close() for q in(*H,z)]
 async def belah_tuan(b):
