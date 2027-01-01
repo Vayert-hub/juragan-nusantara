@@ -2,6 +2,21 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.8.0 (1 Januari 2027)
+
+**Baru**
+- Panel gadai di layar giliran: semua kota milik sendiri, statusnya, nilai gadai, dan biaya tebus.
+- Rincian biaya dan saldo sebelum gadai, tebus, atau jual bangunan disetujui.
+- Bangunan bisa dijual ke bank tanpa melepas kotanya, dibayar 60% dari biaya bangun.
+- Riwayat transaksi mencatat gadai, tebus, dan jual bangunan beserta jam dan saldo sebelum dan sesudahnya.
+- Info gadai, bunga pindah, dan biaya tebus waktu menukar kota yang digadai.
+
+**Perubahan**
+- Gadai bisa dipakai waktu mau membeli kota dan waktu kejebak macet.
+- Uang kurang untuk membeli kota tidak langsung dilelang kalau masih bisa ditutup dengan gadai.
+- Bot menjual bangunan sebelum melepas komplek, dan bot Hard serta WNI bisa menggadai demi melengkapi komplek.
+- Persentase gadai dan bunga diatur di satu tempat, `ATURAN` di `engine.js`.
+
 ## 1.7.0 (1 Januari 2027)
 
 **Baru**

@@ -11,6 +11,8 @@
     return `<section class="dgs">${D.lencana(D.rupa(i))}<small>${judul}</small><b class="nm">${nama(i)}</b><em>Saldo ${D.fmt(P.m)}</em><ul>${isi||'<li class="nol">Belum ada</li>'}</ul>${ed?`<button type="button" data-p="${e}" aria-expanded="${draf.buka===e}">${draf.buka===e?'Tutup daftar':'+ Properti'}</button><label class="dgu"><span>Rp</span><input type="number" inputmode="numeric" min="0" max="${P.m}" step="5" value="${x.u||''}" placeholder="0" data-u="${e}" aria-label="Uang dari ${nama(i)}, juta rupiah"><span>jt</span></label>${P.j?`<button type="button" data-c="${e}">Kartu jalan tikus ${x.c}/${P.j}</button>`:''}`:''}<footer>Taksiran<b data-nt="${ed?e:''}">${D.fmt(G.taksir(S,x))}</b></footer></section>`;
   }
   const dampak=(a,b,q)=>G.dampakTukar(S,a,b,q).map(([i,r])=>`<p class="dgi">Komplek ${G.REG[r].n} jadi lengkap buat ${nama(i)}.</p>`).join('');
+  // Penerima petak tergadai harus tahu utangnya
+  const utang=(a,b,q)=>[[q.t,b],[q.tt,a]].flatMap(([L,i])=>L.filter(t=>S.g[t]).map(t=>`<p class="dgi pudar">${G.T[t].n} digadai ${D.fmt(G.gadai(t))}. ${nama(i)} bayar bunga pindah ${D.fmt(G.bunga(S,t))} sekarang, nebusnya ${D.fmt(G.tebus(t))}.</p>`)).join('');
   const cincin=()=>`<div class="dgj" role="timer" aria-label="Sisa waktu menjawab"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="c" cx="22" cy="22" r="19" pathLength="100"/></svg><b></b></div>`;
   function detik(){
     const j=$('isidagang').querySelector('.dgj');if(!j||$('dagang').hidden)return mati();
@@ -34,14 +36,14 @@
   function hitung(){
     const [a,b]=pihak(),q=paket(),salah=G.cekTukar(S,a,b,q)||(draf.balik&&G.samaTukar(S.dg,q)?'Tawarannya masih sama.':'');
     draf.x.forEach((x,i)=>$('isidagang').querySelector(`[data-nt="${i}"]`).textContent=D.fmt(G.taksir(S,x)));
-    $('dgk').innerHTML=salah?`<p class="dgi pudar">${salah}</p>`:dampak(a,b,q);$('isidagang').querySelector('[data-k=kirim]').disabled=!!salah;
+    $('dgk').innerHTML=salah?`<p class="dgi pudar">${salah}</p>`:dampak(a,b,q)+utang(a,b,q);$('isidagang').querySelector('[data-k=kirim]').disabled=!!salah;
   }
   /* ---------- melihat tawaran ---------- */
   function lihat(){
     const d=S.dg,K=D.kursiku(S),jawab=K.includes(d.g),penunggu=d.g===d.a?d.b:d.a,nunggu=!jawab&&K.includes(penunggu),aku=jawab?d.g:nunggu?penunggu:d.a,lawan=aku===d.a?d.b:d.a;
     const A={t:d.t,u:d.u,c:d.c},B={t:d.tt,u:d.uu,c:d.cc},[x,y]=aku===d.a?[A,B]:[B,A],ikut=jawab||nunggu;
     tampilkan(`<header class="dgh"><div><small>${jawab?`Tawaran masuk buat ${nama(d.g)}`:'Menunggu jawaban'}</small><h2>${jawab?`${nama(penunggu)} ${d.n>1?'nawar balik':'ngajak tukar'}`:`${nama(d.g)} lagi mikir`}</h2></div>${cincin()}</header>
-      <div class="dgd">${sisi(aku,ikut?'Lo kasih':'Kasih',x)}${sisi(lawan,ikut?'Lo dapat':'Kasih',y)}</div>${dampak(d.a,d.b,d)}
+      <div class="dgd">${sisi(aku,ikut?'Lo kasih':'Kasih',x)}${sisi(lawan,ikut?'Lo dapat':'Kasih',y)}</div>${dampak(d.a,d.b,d)}${utang(d.a,d.b,d)}
       ${jawab?`<div class="dua"><button type="button" class="u" data-k="terima">Terima</button><button type="button" data-k="tolak">Tolak</button></div>${d.n<G.MAKSNEGO?`<button type="button" data-k="balik">Tawar balik</button>`:'<p class="dgi pudar">Ini tawaran terakhir, nggak bisa ditawar balik.</p>'}`:nunggu?'<button type="button" data-k="batal">Batalkan tawaran</button>':''}<p class="dgn">Tawaran ${d.n} dari ${G.MAKSNEGO}</p>`);
     jalanJam();
   }
