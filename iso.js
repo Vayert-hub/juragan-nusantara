@@ -167,7 +167,11 @@ function mukaDadu(g,atas,n){g.children.slice().forEach(c=>{g.remove(c);c.geometr
 
 /* ---------- gerak ---------- */
 let tw=[],kotor=true,bay=true,hidup=false,utuh=true,cubit=1,bebas=null,tuju=[0,0],mutu=2,kunciMutu=false,lalu=0,om=0,W=0,HH=0,kini=-1,pilihan=[],jejak=null,mulaiT=0;const now=()=>performance.now(),K={x:0,z:.2,h:13,y:27};
-const gerak=(ms,f)=>new Promise(r=>{if(lembut()&&ms>300)ms=300;ms/=D.laju();tw.push({a:now(),ms,f,r});kotor=true});
+// Gerak cuma gambar dari state yang sudah final. Selesainya ditentukan jam, bukan frame: tab tersembunyi nggak dapat frame sama sekali.
+// Siapa pun yang duluan (frame terakhir, jam, tab disembunyiin, pindah 2D), tiap gerak tuntas tepat sekali.
+const tuntas=a=>{if(a.x)return;a.x=1;clearTimeout(a.j);a.f(1);kotor=true;a.r()},tuntasSemua=()=>{const l=tw;tw=[];l.forEach(tuntas)};
+const gerak=(ms,f)=>new Promise(r=>{if(lembut()&&ms>300)ms=300;ms/=D.laju();const a={a:now(),ms,f,r};if(document.hidden)return tuntas(a);a.j=setTimeout(tuntas,ms,a);tw.push(a);kotor=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tuntasSemua()});
 const jalurB=(i,k=0,n=1)=>{const[x,z]=pus(i),{n:a,ps}=TP[i];if(ps){const q=n<2?0:.17;return[x+.35+(k%2?q:-q),z+.35+((k/2|0)%2?-q:q)-(k>3?.34:0)]}if(n<2)return[x+a[0]*.35,z+a[1]*.35];const u=(k%2?1:-1)*.2,v=.45-(k/2|0)*.3;return[x+a[0]*v+a[1]*u,z+a[1]*v+a[0]*u]};
 const arahB=i=>[0,-Math.PI/2,Math.PI,Math.PI/2][i%9===0?(sisi(i)+0)%4:sisi(i)];
 const BD=[];function bidak(i){const w=D.rupa(i);if(BD[i]&&BD[i].w!==w){sc.remove(BD[i].g);BD[i]=null}if(!BD[i]){const g=new H.Group();pakai(gabung(BIDAK[w](WARNA[w])),g);{const r=new H.Group();sil(r,.3,.3,.014,mt(WARNA[w],0),0,0,0,32);sil(r,.245,.245,.018,mt('#ffffff',0),0,0,0,32);pakai(gabung(r),g)}sc.add(g);BD[i]={g,t:-1,w}}return BD[i]}
@@ -240,13 +244,13 @@ let sambung=false;const KV={x:0,z:0,h:0,y:0};
 const geserKamera=(q,ke,dt)=>{const T=lembut()?.03:.26/Math.min(3,D.laju()),w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=K[q]-ke,m=(KV[q]+w*d)*dt;KV[q]=(KV[q]-w*m)*e;K[q]=ke+(d+m)*e;if(Math.abs(K[q]-ke)<.002&&Math.abs(KV[q])<.02){K[q]=ke;KV[q]=0}};
 const siaga=batas=>new Promise(r=>{const a=now(),cek=()=>{const g=lihat();!hidup||!W||document.hidden||Math.hypot(g.x-K.x,g.z-K.z)<.25||now()-a>batas/D.laju()?r():setTimeout(cek,30)};cek()});
 function putarFrame(t){if(!hidup)return;requestAnimationFrame(putarFrame);const dt=t-lalu;if(!W||document.hidden){lalu=t;sambung=false;return}if(sambung)pantau(dt);lalu=t;
- const n=now();if(tw.length){const l=tw;tw=[];const jadi=[];l.forEach(a=>{const u=Math.max(0,Math.min(1,(n-a.a)/a.ms));a.f(u);u<1?tw.push(a):jadi.push(a)});jadi.forEach(a=>a.r());kotor=true}
+ const n=now();if(tw.length){const l=tw;tw=[];const jadi=[];l.forEach(a=>{if(a.x)return;const u=Math.max(0,Math.min(1,(n-a.a)/a.ms));if(u<1){a.f(u);tw.push(a)}else jadi.push(a)});jadi.forEach(tuntas);kotor=true}
  const g=lihat(),dk=Math.min(dt,80)/1000;let beda=0;['x','z','h','y'].forEach(q=>{beda+=Math.abs(g[q]-K[q]);if(bebas&&(q==='x'||q==='z')){K[q]=g[q];KV[q]=0}else geserKamera(q,g[q],dk)});if(beda>.004)kotor=true;const gy=beda>.12;if(gy!==goyang){goyang=gy;kotor=true}
  const hias=pilihan.length||bintang.visible||cincin.visible;if(hias&&!lembut()){SOROT.forEach(m=>{if(m&&m.visible)m.position.y=ATAS+.035+.03*Math.sin(n/160)});bintang.rotation.y=n/700;cincin.scale.setScalar(1+.07*Math.sin(n/130));if(n-om>33){om=n;kotor=true}}
  sambung=tw.length>0||beda>.004;if(!kotor)return;kotor=false;pasangKamera();lod();if(bay){rd.shadowMap.needsUpdate=true;bay=false}rd.render(sc,cam);susunLabel()}
 const ikon=BIDAK.map((f,i)=>{const s=new H.Scene(),c=new H.OrthographicCamera(-.47,.47,.47,-.47,.1,20),l=new H.DirectionalLight(...surya),g=new H.Group();s.background=GL(campur(WARNA[i],'#ffffff',.6));l.position.set(...ARAHSURYA);s.add(new H.HemisphereLight(...langit),l);const o=pakai(gabung(f(WARNA[i])),g),p=o.geometry.attributes.position,q=[9,9,-9,-9];c.position.set(3,3.4,7);c.lookAt(0,0,0);c.updateMatrixWorld();for(let j=0;j<p.count;j++){V.fromBufferAttribute(p,j).applyMatrix4(c.matrixWorldInverse);q[0]=Math.min(q[0],V.x);q[1]=Math.min(q[1],V.y);q[2]=Math.max(q[2],V.x);q[3]=Math.max(q[3],V.y)}const u=Math.max(q[2]-q[0],q[3]-q[1])*.6;Object.assign(c,{left:(q[0]+q[2])/2-u,right:(q[0]+q[2])/2+u,bottom:(q[1]+q[3])/2-u,top:(q[1]+q[3])/2+u});c.updateProjectionMatrix();s.add(g);rd.setPixelRatio(1);rd.setSize(144,144,false);rd.render(s,c);return rd.domElement.toDataURL()});pasangMutu(mutu);
 return{ikon,siaga,nampan(){tuju=NP;bebas=null;kotor=true},segar(){kotor=true},state,taruh,lompat,dadu,rute,langkah,fokus,sorot(t){if(t>=0){bebas=null;fokus(t,1,false)}kotor=true},utuh(b){utuh=b;cubit=1;bebas=null;kotor=true},
- tampil(b){wadah.hidden=!b;if(b&&!hidup){hidup=true;ukur();lalu=now();kotor=bay=true;requestAnimationFrame(putarFrame)}if(!b){hidup=false;tw.forEach(a=>{a.f(1);a.r()});tw=[]}},
+ tampil(b){wadah.hidden=!b;if(b&&!hidup){hidup=true;ukur();lalu=now();kotor=bay=true;requestAnimationFrame(putarFrame)}if(!b){hidup=false;tuntasSemua()}},
  mutu(m){kunciMutu=true;pasangMutu(m)},info:()=>({tuju,mutu,gambar:rd.info.render.calls,segitiga:rd.info.render.triangles,kini,h:K.h})}}
 
 /* ---------- muat Three.js cuma kalau dipakai ---------- */
