@@ -54,7 +54,7 @@
   ];
   const rnd = n => Math.floor(Math.random() * n), r5 = n => Math.round(n / 5) * 5;
   // w = nomor bidak (0..5), nempel di pemain, bukan di urutan main
-  const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0, dm: 0, sb: 0 });
+  const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0, dm: 0, st: 0 });
   const baru = (host, max) => ({ v: 1, e: 1, kp: 0, h: host, f: 'lobi', max: Number.isInteger(max) && max >= 0 ? max : 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), g: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, ll: null, dg: null, hs: null, bk: [], dj: 0, rw: [], sw: {}, mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [], lb: 0 });
   const milik = (S, i) => T.map((_, t) => t).filter(t => S.o[t] === i);
   const lengkap = (S, t) => !!T[t].r && S.o[t] >= 0 && T.every((x, j) => x.r !== T[t].r || S.o[j] === S.o[t]);
@@ -136,14 +136,18 @@
   }
   function pinjam(S, i, t) { kas(S, i, gadai(t), 'Gadai ' + T[t].n); S.g[t] = 1; log(S, `${S.pl[i].n} gadaikan ${T[t].n} ${fmt(gadai(t))}`); catatBank(S, i, t, 'gadai', gadai(t), `${S.pl[i].n} gadaikan ${T[t].n}, dapat ${fmt(gadai(t))}`); }
   function bongkar(S, i, t, n) { const h = hasilBongkar(S, t, n); kas(S, i, h, 'Jual bangunan ' + T[t].n); S.l[t] -= n; log(S, `${S.pl[i].n} jual bangunan di ${T[t].n} ${fmt(h)}`); catatBank(S, i, t, 'bongkar', h, `${S.pl[i].n} jual bangunan di ${T[t].n}, dapat ${fmt(h)}`); }
-  // Buat layar akhir. S.sw: sewa yang benar-benar diterima, kuncinya pemain x 36 + petak. sb di pemain: total sewa yang dia bayar.
+  // Buat layar akhir. st di pemain: total sewa yang benar-benar diterima. S.sw: rinciannya per kota, kuncinya pemain x 36 + petak.
+  // Rinciannya dibatasi 60 terbesar supaya pesan online nggak kegedean; totalnya tetap utuh di st.
   const PETAK = Object.fromEntries(T.map((x, t) => ['Sewa ' + x.n, t]));
-  function catatSewa(S, i, n, ke, w) { const t = PETAK[w]; if (t === undefined) return; const k = ke * N + t; S.sw[k] = (S.sw[k] | 0) + n; S.pl[i].sb = (S.pl[i].sb | 0) + n; }
+  function catatSewa(S, n, ke, w) {
+    const t = PETAK[w]; if (t === undefined) return; const k = ke * N + t; S.pl[ke].st = (S.pl[ke].st | 0) + n; S.sw[k] = (S.sw[k] | 0) + n;
+    const L = Object.keys(S.sw); if (L.length > 60) delete S.sw[L.filter(x => +x !== k).sort((a, b) => S.sw[a] - S.sw[b])[0]];
+  }
   // Kekayaan dipecah tiga; jumlahnya selalu sama dengan harta()
   function rincian(S, i) {
     const m = milik(S, i), uang = S.pl[i].m, kota = m.reduce((a, t) => a + T[t].p - (S.g[t] ? tebus(t) : 0), 0), total = harta(S, i);
     const L = Object.entries(S.sw || {}).filter(([k]) => Math.floor(k / N) === i).map(([k, n]) => [k % N, n]).sort((a, b) => b[1] - a[1]);
-    return { uang, kota, bangunan: total - uang - kota, total, sewa: L.reduce((a, x) => a + x[1], 0), cuan: L[0] || null };
+    return { uang, kota, bangunan: total - uang - kota, total, sewa: S.pl[i].st | 0, cuan: L[0] || null };
   }
   // Tagihan langsung. Pemain yang bukan gilirannya (iuran, kado) dicarikan dananya otomatis.
   function tagih(S, i, n, ke, w) {
@@ -158,7 +162,7 @@
       lepasBank(S, i, a, 'terpaksa jual');
     }
     kas(S, i, -n, w);
-    if (ke >= 0) { kas(S, ke, n, w); catatSewa(S, i, n, ke, w); } else S.ks += n;
+    if (ke >= 0) { kas(S, ke, n, w); catatSewa(S, n, ke, w); } else S.ks += n;
   }
   function lepasBank(S, i, t, kata) { const P = S.pl[i], h = jual(S, t); kas(S, i, h, 'Jual ' + T[t].n); log(S, `${P.n} ${kata} ${T[t].n}`); catatBank(S, i, t, 'jual', h, `${P.n} ${kata} ${T[t].n} ke bank, dapat ${fmt(h)}`); lepas(S, t); }
   function pindah(S, i, ke, cara) {
