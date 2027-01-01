@@ -103,12 +103,13 @@ claude-share{--claude-color:#fff;--claude-background:transparent}
   <div id="kabar" role="status" hidden><h3>Kabar</h3><span></span></div>
   <section id="awal" class="tabir"><div class="kotak">
     <h2>Beli kota, tarik sewa, jadi juragan</h2>
-    <button id="coba" class="u" hidden>Coba main sekarang</button>
-    <label>Nama lo<input id="nama" maxlength="14" autocomplete="off" placeholder="Contoh: Juragan Kopi"></label>
-    <div><b class="jdl" id="jdlbidak">Bidak lo</b><div id="pilihbidak" role="radiogroup" aria-labelledby="jdlbidak"></div></div>
+    <button id="sekarang" class="u">Main sekarang</button>
+    <small id="ketsekarang">Lawan 3 bot Medium, 10 ronde.</small>
     <button id="lagi" hidden></button>
-    <button id="buat" class="u">Buat room online</button>
-    <div class="dua"><input id="kodeIn" maxlength="11" autocomplete="off" autocapitalize="characters" placeholder="Kode room" aria-label="Kode room"><button id="gabung">Gabung</button></div>
+    <label id="lnama">Nama lo<input id="nama" maxlength="14" autocomplete="off" placeholder="Contoh: Juragan Kopi"></label>
+    <div><b class="jdl" id="jdlbidak">Bidak lo</b><div id="pilihbidak" role="radiogroup" aria-labelledby="jdlbidak"></div></div>
+    <button id="buat">Buat room online</button>
+    <div class="dua" id="masukkode"><input id="kodeIn" maxlength="11" autocomplete="off" autocapitalize="characters" placeholder="Kode room" aria-label="Kode room"><button id="gabung">Gabung</button></div>
     <button id="satu">Main di satu layar / lawan bot</button>
     <p id="pesan" class="err" role="alert"></p>
   <button type="button" id="versi"></button>
@@ -689,13 +690,14 @@ $('ronde2').onchange=()=>ubahLobi(n=>n.max=+$('ronde2').value);
 function lanjutkan(d){const s=utuhState(bersih(d&&d.S));if(!s)return false;aku=String(d.aku);simpan('sessionStorage','jn-id',aku);namaku=d.namaku||'';s.mv=[];s.tr=[];s.dk=[];if(d.mode==='online'){klaimku=d.kl&&typeof d.kl.dari==='string'?{dari:d.kl.dari}:null;masuk(d.kode,false,s,d.kunci)}else{mode='lokal';S=s;tampil();jadwal()}return true}
 function tawar(){const d=simpan('localStorage','jn-papan'),b=$('lagi');b.hidden=!d||!d.S||d.mode==='online'&&!d.kunci;if(b.hidden)return;b.textContent=d.mode==='online'?`Balik ke room ${rapiKode(d.kode)}`:'Lanjutin main terakhir';b.onclick=()=>{if(!lanjutkan(d)){simpan('localStorage','jn-papan',null);b.hidden=true}}}
 tawar();
-// Petunjuk pemain baru. "Coba main" langsung masuk lawan dua bot Easy tanpa isi apa-apa dulu.
+// Main sekarang: langsung masuk lawan tiga bot Medium tanpa isi apa-apa dulu.
 const akuKe=s=>online()?s.pl.findIndex(p=>p.id===aku):s.pl.findIndex(p=>!p.b);
 Ajar.siap({giliranku,layar:$('layar'),aku:akuKe,bidak:i=>lencana(rupa(i)),state:()=>S&&!sibuk&&S.f!=='lobi'?S:null,kotaku:()=>G.milik(S,akuKe(S)).filter(t=>T[t].r).length,warna:()=>{const i=akuKe(S);return[REG[T[G.milik(S,i).find(t=>T[t].r)].r].c,WARNA[rupa(i)]]}});
-function gambarCoba(){const b=Ajar.baru()&&!/[?&]room=/.test(location.search);$('coba').hidden=!b;$('buat').classList.toggle('u',!b)}gambarCoba();
-function cobaMain(){const s=G.baru(aku,10);[$('nama').value.trim().slice(0,14)||'Juragan',BOT[0],BOT[1]].forEach((n,i)=>s.pl.push(G.mk('p'+i,n,i?1:0,bidakKursi(i))));mode='lokal';kode='';S=s;jalankan('mulai')}
-$('coba').onclick=cobaMain;
-document.addEventListener('click',e=>{if(!e.target.closest('[data-ajar]'))return;Ajar.ulang();$('lembar').hidden=true;S&&S.f!=='lobi'?Ajar.cek(S):S||cobaMain()});
+function mainSekarang(){const s=G.baru(aku,10);[$('nama').value.trim().slice(0,14)||simpan('localStorage','jn-nama')||'Juragan',BOT[0],BOT[1],BOT[2]].forEach((n,i)=>s.pl.push(G.mk('p'+i,namaUnik(n,s.pl),i?2:0,bidakKursi(i))));mode='lokal';kode='';S=s;jalankan('mulai')}
+$('sekarang').onclick=mainSekarang;
+// Dibuka dari link undangan: yang paling atas jadi nama, kode, dan Gabung
+if(/[?&]room=/.test(location.search)){$('sekarang').classList.remove('u');$('gabung').classList.add('u');$('sekarang').before($('lnama'),$('masukkode'),$('pesan'))}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-ajar]'))return;Ajar.ulang();$('lembar').hidden=true;S&&S.f!=='lobi'?Ajar.cek(S):S||mainSekarang()});
 const mauTampil=simpan('localStorage','jn-tampil');if(mauTampil==='3d'||!mauTampil&&!(navigator.deviceMemory<=2))mode3D();
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>S?{mode,kode,aku,namaku,S}:{});
