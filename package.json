@@ -1,0 +1,18 @@
+{
+  "name": "juragan-nusantara",
+  "private": true,
+  "description": "Cuma buat pengembangan dan tes. Game yang terbit tidak memakai berkas ini.",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "cek": "python3 tools/build.py --cek",
+    "test": "node tests/aturan/jalan.js",
+    "test:online": "python3 tests/online/jalan.py",
+    "main": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "aedes": "0.51.3",
+    "mqtt": "5.10.1",
+    "three": "0.159.0",
+    "ws": "8.23.4"
+  }
+}
