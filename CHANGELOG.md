@@ -2,6 +2,23 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.9.0 (1 Januari 2027)
+
+**Baru**
+- Layar krisis keuangan waktu uang kurang buat bayar: saldo, utang, kekurangan, dan dana yang masih bisa dicairkan.
+- Tukar aset bisa dipakai selama krisis, asal tidak bikin yang berutang makin jauh dari lunas.
+- Rincian penyebab, kreditur, aset, dan pembagiannya sebelum bangkrut diterapkan.
+- Pengumuman bangkrut di semua HP, dan catatannya tetap bisa dibuka dari kartu pemain dan riwayat transaksi.
+
+**Perubahan**
+- Aset tidak cukup tidak lagi otomatis bangkrut. Pemain masih bisa mencoba tukar aset dulu.
+- Bangkrut karena utang ke pemain lain: bangunan dijual ke bank, lalu uang, kota, dan kartu pindah ke kreditur. Status gadai ikut pindah.
+- Bangkrut karena utang ke bank: kota jadi kosong lagi dan uangnya masuk kas.
+- Jual kota sekarang minta konfirmasi dan masuk riwayat.
+
+**Perbaikan**
+- Permainan online tetap jalan kalau tuan rumah keluar dan manusia yang tersisa sudah bangkrut.
+
 ## 1.8.1 (1 Januari 2027)
 
 **Perbaikan**
