@@ -1,9 +1,10 @@
 """Bangunan di petak: tiap tingkat, jual, gadai, batas petak, jarak ke bidak, tiga HP, sambung ulang, dan bocor memori. Gagal: kode 1."""
 import asyncio,json,sys,time
+from identitas import UJI
 from playwright.async_api import async_playwright
 ARG='--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --no-proxy-server'.split()
-INIT="window.JN_THREE='/three.local.js';window.JN_RELAY=['ws://127.0.0.1:9001'];"
-MASUK="""([o,mode,kode,aku,nama,bots])=>{const s=G.baru('p0',15);s.pl=bots.map((b,i)=>{const p=G.mk('p'+i,['Tinus','Budi','Sari','Rina','Ucok','Yos'][i],b);p.w=i;return p});s.f='akhir';s.t=0;s.v=50;s.r=2;const{pos,punya,lv,uang,...z}=o;(pos||[]).forEach((x,i)=>s.pl[i].p=x);Object.assign(s,z);for(const t in punya||{})s.o[t]=punya[t];for(const t in lv||{})s.l[t]=lv[t];if(uang)s.pl[0].m=uang;localStorage.setItem('jn-papan',JSON.stringify({mode,kode,aku,namaku:nama,S:s}))}"""
+INIT=UJI+"window.JN_THREE='/three.local.js';window.JN_RELAY=['ws://127.0.0.1:9001'];"
+MASUK="""([o,mode,kode,aku,nama,bots])=>{const s=G.baru('p0',15);s.pl=bots.map((b,i)=>{const p=G.mk('p'+i,['Tinus','Budi','Sari','Rina','Ucok','Yos'][i],b);p.w=i;return p});s.f='akhir';s.t=0;s.v=50;s.r=2;const{pos,punya,lv,uang,...z}=o;(pos||[]).forEach((x,i)=>s.pl[i].p=x);Object.assign(s,z);for(const t in punya||{})s.o[t]=punya[t];for(const t in lv||{})s.l[t]=lv[t];if(uang)s.pl[0].m=uang;localStorage.setItem('jn-papan',JSON.stringify(UJI({mode,kode,aku,namaku:nama,S:s})))}"""
 S="JSON.parse(localStorage.getItem('jn-papan')).S"
 AKSI="([a,t])=>{const k=document.createElement('button');k.dataset.a=a;k.dataset.g=t;document.body.append(k);k.click();k.remove()}"
 ER=[];HAS=[]

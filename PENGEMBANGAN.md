@@ -11,12 +11,13 @@
 | `bangunan.js` | Sumber asli | Tata letak dan model bangunan kota. Lama animasi ada di `ATUR` |
 | `kamera.js` | Sumber asli | Hitungan kamera papan 3D. Lama transisi ada di `ATUR` |
 | `gerak.js` | Sumber asli | Setelan animasi, tombol kamera, dan keterangan efek petak |
-| `online.js` | Sumber asli | Room online lewat relay MQTT |
+| `online.js` | Sumber asli | Room online lewat relay MQTT: enkripsi, tanda tangan, dan nomor urut pesan |
 | `lelang.js`, `dagang.js`, `gadai.js`, `krisis.js`, `suara.js` | Sumber asli | Layar tiap fitur dan suara |
 | `manifest.webmanifest`, `ikon-*.png`, `thumbnail.jpg` | Aset | `thumbnail.jpg` tangkapan layar game, dibuat manual |
 | `index.html`, `gaya.css`, `peta.js` | **Hasil build** | Jangan diubah langsung, akan tertimpa |
 | `tools/build.py` | Skrip build | Membuat tiga berkas di atas |
-| `tests/` | Tes | Aturan (Node) dan online (Python) |
+| `tests/` | Tes | Aturan (Node) dan online (Python). Kunci pemain di `tests/online/identitas.py` cuma buat relay lokal |
+| `.github/workflows/tes.yml` | CI | Semua tes, tiap push dan pull request |
 
 ## Cara terbit
 
@@ -51,7 +52,32 @@ python3 -m playwright install chromium
 npm run test:online
 ```
 
-Satu tes saja: `python3 tests/online/jalan.py lelang`. Pilihannya `lelang`, `dagang`, `gadai`, `krisis`, `tersembunyi`, `kamera`, `bangunan`, dan `tutorial`. Tes `tersembunyi` membuka Chrome berjendela. Di Linux tanpa layar, pasang `xvfb`.
+Satu tes saja: `python3 tests/online/jalan.py lelang`. Pilihannya `lelang`, `dagang`, `gadai`, `krisis`, `tersembunyi`, `kamera`, `bangunan`, `tutorial`, `diam`, dan `bajak`. Tes `tersembunyi` membuka Chrome berjendela. Di Linux tanpa layar, pasang `xvfb`.
+
+Tes `diam` menunggu batas waktu sungguhan, jadi makan sekitar 5 menit. Tes `bajak` menjalankan serangan, dan hanya boleh diarahkan ke relay lokal. Di mesin tanpa GPU, jalankan `kamera` dengan `LAMBAT=4` supaya frame-nya cukup.
+
+Waktu menambah tes online, tambahkan juga namanya ke matrix di `.github/workflows/tes.yml`. Syarat merge ke `main` adalah job `Semua tes`.
+
+## Room online
+
+Kode room 8 huruf diturunkan (PBKDF2 lalu HKDF) jadi ID topik dan kunci AES-GCM yang terpisah. Kodenya sendiri tidak pernah dikirim. Tiap pemain punya kunci ECDSA P-256, dan ID pemain adalah 20 karakter pertama sidik jari kunci publiknya. Format pesannya ada di kepala `online.js`. Kunci pemain disimpan di `jn-papan`, nomor urut pesan di `jn-urut`.
+
+Batas waktu giliran dihitung tuan rumah sejak HP pemainnya mengabarkan animasinya selesai (`sp`), paling lama menunggu 12 detik. `kp` di state adalah versi waktu keputusan terakhir, `dm` di pemain adalah tanda diam.
+
+Pergantian tuan rumah:
+
+1. State cuma sah kalau ditandatangani pemain yang tertulis sebagai tuan rumahnya (`h`).
+2. Tiap HP mengumumkan siapa yang dia ikuti lewat `ik: [h, e]`.
+3. Tuan rumah dianggap hilang setelah 9 detik tidak terdengar, ditambah 10 detik pengecekan. HP yang baru masuk atau koneksinya sendiri putus harus mendengarkan 17 detik penuh dulu.
+4. Penggantinya pemain manusia pertama di state terakhir yang masih ada. Dia menaikkan `e` satu.
+5. Tamu menerima tuan rumah baru kalau dia pemain manusia di state terakhir dan tuan rumah lama hilang, atau tuan rumah lama sendiri mengumumkan ikut dia.
+6. Tuan rumah tahu dirinya sempat hilang dari gema pesannya sendiri lewat relay, bukan dari omongan tamu.
+7. Hilang lebih dari 8 detik atau habis reload: tuan rumah berhenti 4 detik dan mendengarkan. Kalau hilangnya lebih dari 15 detik, ada pengganti, dan tidak ada pemain lain yang masih ikut dia, dia ikut pengganti itu. Kurang dari itu belum mungkin ada pengganti yang sah, jadi dia lanjut.
+8. Kalau tidak pernah hilang, klaim orang lain ditolak, kecuali pemain aktif lain ikut pengklaim dan tidak ada yang ikut dia.
+9. Pengganti yang bertemu tuan rumah lama yang masih jalan berhenti dulu. Kalau 12 detik tidak ada yang mendukungnya, dia mengalah.
+10. Dua pengganti dengan `e` sama: yang didukung pemain lain menang, kalau tidak ada, nomor kursi terkecil.
+
+Yang tidak dijaga: tuan rumah yang curang di HP-nya sendiri, pemain baru yang dibohongi pemegang kode waktu pertama masuk, relay yang membanjiri atau membuang pesan, dan room dua pemain yang jaringannya terbelah (tuan rumah lama yang menang).
 
 ## Merilis versi
 

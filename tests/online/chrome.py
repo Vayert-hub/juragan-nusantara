@@ -1,13 +1,14 @@
 """Kendali Chrome langsung lewat protokol debug. Playwright memaksa tab selalu visible, jadi tidak bisa dipakai buat tab tersembunyi."""
+from identitas import UJI
 import asyncio,json,subprocess,tempfile,urllib.request,websockets,time,os,sys,re
 def cari_chrome():
     if os.environ.get('CHROME'):return os.environ['CHROME']
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:return p.chromium.executable_path
 NP=[9300];CH=cari_chrome()
-ST="""([aku,nama,kode,o])=>{const s=G.baru('p0',15);s.pl=[G.mk('p0','Tinus',0),G.mk('p1','Budi',0),G.mk('p2','Sari',0),G.mk('p3','Teh Rina',1)];s.pl.forEach((p,i)=>p.w=i);s.f='kocok';s.t=0;[10,12].forEach(q=>s.o[q]=0);[13,16,15].forEach(q=>s.o[q]=1);[30,31].forEach(q=>s.o[q]=2);s.r=3;s.v=50;Object.assign(s,o||{});if(!localStorage.getItem('jn-tampil'))localStorage.setItem('jn-tampil','"2d"');localStorage.setItem('jn-papan',JSON.stringify({mode:'online',kode,aku,namaku:nama,S:s}))}"""
-K="(()=>{const q=JSON.parse(localStorage.getItem('jn-papan'));if(!q)return null;const s=q.S;return {e:s.e,v:s.v,h:s.h,f:s.f,t:s.t,r:s.r,m:s.pl.map(p=>p.m),p:s.pl.map(p=>p.p),o:s.o,lg:s.lg.slice(-2)}})()"
-INIT="window.JN_RELAY=['ws://127.0.0.1:9001'];(()=>{const u=window.Object.defineProperty;let v;u(window,'claude',{get:()=>v,set:x=>{const a=x.use;x.use=async n=>{const r=await a(n);if(!r)return r;const j=r.join;return{join:async k=>window.RUANG=await j(k)}};v=x},configurable:true})})()"
+ST="""([aku,nama,kode,o])=>{const s=G.baru('p0',15);s.pl=[G.mk('p0','Tinus',0),G.mk('p1','Budi',0),G.mk('p2','Sari',0),G.mk('p3','Teh Rina',1)];s.pl.forEach((p,i)=>p.w=i);s.f='kocok';s.t=0;[10,12].forEach(q=>s.o[q]=0);[13,16,15].forEach(q=>s.o[q]=1);[30,31].forEach(q=>s.o[q]=2);s.r=3;s.v=50;Object.assign(s,o||{});if(!localStorage.getItem('jn-tampil'))localStorage.setItem('jn-tampil','"2d"');localStorage.setItem('jn-papan',JSON.stringify(UJI({mode:'online',kode,aku,namaku:nama,S:s})))}"""
+K="(()=>{const q=JSON.parse(localStorage.getItem('jn-papan'));if(!q)return null;const s=q.S;return {e:s.e,v:s.v,h:NAMA(s.h),f:s.f,t:s.t,r:s.r,m:s.pl.map(p=>p.m),p:s.pl.map(p=>p.p),o:s.o,lg:s.lg.slice(-2)}})()"
+INIT=UJI+"window.JN_RELAY=['ws://127.0.0.1:9001'];(()=>{const u=window.Object.defineProperty;let v;u(window,'claude',{get:()=>v,set:x=>{const a=x.use;x.use=async n=>{const r=await a(n);if(!r)return r;const j=r.join;return{join:async(...k)=>window.RUANG=await j(...k)}};v=x},configurable:true})})()"
 ER=[];SEMUA=[]
 async def bersihin():
     while SEMUA:

@@ -1,9 +1,10 @@
 """Kamera, langkah bidak, dadu, efek petak, setelan, dan sinkron antar pemain. Gagal: keluar dengan kode 1."""
 import asyncio,json,os,sys,time
+from identitas import UJI
 from playwright.async_api import async_playwright
 ARG='--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --no-proxy-server'.split()
-INIT="window.JN_THREE='/three.local.js';window.JN_RELAY=['ws://127.0.0.1:9001'];window.PAKSA=null;document.addEventListener('DOMContentLoaded',()=>{const A=G.aksi;G.aksi=(S,a,...x)=>{if(a!=='kocok'||!PAKSA||S.f!=='kocok')return A(S,a,...x);const q=PAKSA.slice(),r=Math.random;Math.random=()=>q.length?q.shift():r();try{PAKSA=null;return A(S,a,...x)}finally{Math.random=r}}});"
-MASUK="""([o,mode,kode,aku,nama,bots])=>{const s=G.baru('p0',15);s.pl=bots.map((b,i)=>{const p=G.mk('p'+i,['Tinus','Budi','Sari','Rina','Ucok','Yos'][i],b);p.w=i;return p});s.f='kocok';s.t=0;s.v=50;s.r=2;const{pos,punya,...z}=o;(pos||[]).forEach((x,i)=>s.pl[i].p=x);Object.assign(s,z);for(const t in punya||{})s.o[t]=punya[t];localStorage.setItem('jn-papan',JSON.stringify({mode,kode,aku,namaku:nama,S:s}))}"""
+INIT=UJI+"window.JN_THREE='/three.local.js';window.JN_RELAY=['ws://127.0.0.1:9001'];window.PAKSA=null;document.addEventListener('DOMContentLoaded',()=>{const A=G.aksi;G.aksi=(S,a,...x)=>{if(a!=='kocok'||!PAKSA||S.f!=='kocok')return A(S,a,...x);const q=PAKSA.slice(),r=Math.random;Math.random=()=>q.length?q.shift():r();try{PAKSA=null;return A(S,a,...x)}finally{Math.random=r}}});"
+MASUK="""([o,mode,kode,aku,nama,bots])=>{const s=G.baru('p0',15);s.pl=bots.map((b,i)=>{const p=G.mk('p'+i,['Tinus','Budi','Sari','Rina','Ucok','Yos'][i],b);p.w=i;return p});s.f='kocok';s.t=0;s.v=50;s.r=2;const{pos,punya,...z}=o;(pos||[]).forEach((x,i)=>s.pl[i].p=x);Object.assign(s,z);for(const t in punya||{})s.o[t]=punya[t];localStorage.setItem('jn-papan',JSON.stringify(UJI({mode,kode,aku,namaku:nama,S:s})))}"""
 S="JSON.parse(localStorage.getItem('jn-papan')).S"
 REKAM="""()=>{window.RK=[];window.CP=[];const E=Iso.x.efek;Iso.x.efek=(t,q,k)=>{CP.push([t,q[1]]);return E(t,q,k)};let t0=performance.now();const f=t=>{const q=Iso.x.info(),l=document.querySelector('#iso');RK.push({t,m:q.mode,K:q.K,b:q.bidak,w:l.clientWidth,h:l.clientHeight,kata:document.querySelector('#kata').innerText});requestAnimationFrame(f)};requestAnimationFrame(f)}"""
 # titik dunia ke piksel layar, rumus sama dengan kamera ortografis di iso.js

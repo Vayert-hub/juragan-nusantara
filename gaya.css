@@ -41,7 +41,7 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
   .daftar{display:grid;gap:8px}
   .kotak small{font-size:13px;font-weight:400;color:#3b6069;line-height:1.35}
   .saklar{display:flex!important;justify-content:space-between;align-items:center;font-size:16px!important;min-height:46px}.saklar input{width:26px;min-height:26px;accent-color:#0b7285}input[type=range]{padding:0;border:0;accent-color:#0b7285}.vol{margin:0 0 14px}.vol>div{display:flex;align-items:center;gap:12px}.vol input[type=range]{flex:1;min-width:0;min-height:44px}.vol input:disabled{opacity:.4}.vol output{width:3.2em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-  #kode{font-size:46px;letter-spacing:.12em;color:#c2321a}
+  #kode{font-size:36px;letter-spacing:.06em;white-space:nowrap;color:#c2321a}
   #lembar{position:fixed;z-index:20;background:#03181fd9;padding-bottom:max(16px,env(safe-area-inset-bottom))}
   #isidagang{gap:10px;padding:16px}.dgh{display:flex;justify-content:space-between;align-items:center;gap:12px}.dgh small{font-weight:700;color:#3b6069;font-size:14px}.dgh h2{font-size:25px;line-height:1.1}
   .dgj{position:relative;width:50px;height:50px;flex:none;display:grid;place-items:center;font-variant-numeric:tabular-nums}.dgj svg{position:absolute;inset:0;transform:rotate(-90deg)}.dgj circle{fill:none;stroke:#d5e8ea;stroke-width:4}.dgj .c{stroke:#0b7285;transition:stroke-dasharray .25s linear}.dgj.mepet{color:#b3202a}.dgj.mepet .c{stroke:#b3202a}

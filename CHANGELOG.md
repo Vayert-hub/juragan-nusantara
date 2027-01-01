@@ -2,6 +2,20 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.12.1 (1 Januari 2027)
+
+Room 1.12.1 tidak bisa digabung dengan versi sebelumnya, walau dua angka depannya sama. Semua pemain perlu refresh, dan room lama tidak bisa dilanjutkan.
+
+**Perbaikan**
+- Giliran pemain yang nyambung tapi diam sekarang ada batasnya: 60 detik per keputusan, 120 detik waktu krisis uang. Hitung mundur muncul di semua HP mulai 15 detik terakhir. Habis itu bot yang jalan sampai pemainnya menekan "Gue balik". Berlaku juga buat tuan rumah.
+- Room online tidak bisa lagi ditemukan, dibaca, atau diubah orang yang tidak punya kodenya. Kode room jadi 8 huruf, ditulis XXXX-XXXX.
+- Pemain lain di room tidak bisa menyamar atau merebut peran tuan rumah selama tuan rumahnya masih aktif.
+- Tuan rumah yang sempat putus lalu balik ikut tuan rumah baru, jadi tidak ada dua permainan yang jalan bersamaan.
+- Browser tanpa WebCrypto ditolak main online dengan pesan jelas. Main satu layar tetap bisa.
+
+**Pengembangan**
+- Tes jalan otomatis di GitHub tiap push dan pull request. Ada dua tes online baru: `diam` dan `bajak`.
+
 ## 1.12.0 (1 Januari 2027)
 
 **Baru**
