@@ -2,6 +2,11 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.8.1 (1 Januari 2027)
+
+**Perbaikan**
+- Warna Burung jadi hijau stabilo, sebelumnya merah muda dan mirip Perahu.
+
 ## 1.8.0 (1 Januari 2027)
 
 **Baru**
