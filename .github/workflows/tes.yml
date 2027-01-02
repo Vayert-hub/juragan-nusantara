@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         # Port tesnya tetap, jadi satu tes satu mesin. Daftarnya sama dengan SEMUA di tests/online/jalan.py
-        tes: [lelang, dagang, gadai, krisis, tersembunyi, kamera, bangunan, tutorial, diam, bajak, layar, lagi, catat, ajak]
+        tes: [lelang, dagang, gadai, krisis, tersembunyi, kamera, bangunan, tutorial, diam, bajak, layar, lagi, catat, ajak, offline]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

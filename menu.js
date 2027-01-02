@@ -276,3 +276,5 @@ document.addEventListener('click', e => {
 });
 const mauTampil = simpan('localStorage', 'jn-tampil');
 if (mauTampil === '3d' || (!mauTampil && !(navigator.deviceMemory <= 2))) mode3D();
+// Salinan offline. Di localhost nggak dipasang, supaya perubahan kode langsung kelihatan waktu ngembangin.
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

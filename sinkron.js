@@ -234,13 +234,12 @@ function pilihState(L, kini, l) {
   sengketa = sengketa || Date.now();
   return Date.now() - sengketa > 12000 ? ragu : null; // pengganti yang nggak didukung siapa-siapa ngalah
 }
-const siapRoom = (async () => {
-  try {
-    return window.claude ? await window.claude.use('room') : null;
-  } catch (e) {
-    return null;
-  }
-})().then(r => (room = r));
+// Dipanggil waktu bikin atau masuk room. Yang gagal dicoba lagi di pemanggilan berikutnya.
+let nyiapin = null;
+const siapRoom = () => {
+  nyiapin = nyiapin || window.claude.use('room').then(r => (room = r), () => null).finally(() => (nyiapin = null));
+  return room ? Promise.resolve() : nyiapin;
+};
 const angka = (v, a, b) => {
   v = Math.round(Number(v));
   return v >= a && v <= b ? v : a;
@@ -411,8 +410,8 @@ async function masuk(k, buat, saved, kunci) {
       'Browser ini nggak bisa ngunci room, jadi nggak bisa main online. Update browser lo, atau buka lewat alamat https. Main satu layar tetap bisa.',
       'browser_lama'
     );
-  await Promise.race([siapRoom, tunda(15000)]);
-  if (!room) return gagal('Browser ini nggak bisa main online. Main satu layar tetap bisa.', 'online_mati');
+  await Promise.race([siapRoom(), tunda(15000)]);
+  if (!room) return gagal('Bagian onlinenya gagal dimuat. Cek internet lo, terus coba lagi. Lawan bot tetap bisa.', 'online_mati');
   try {
     const d = simpan('localStorage', 'jn-papan');
     rumahan = await room.join(k, kunci || (!buat && d && d.kode === k && d.kunci) || null);
