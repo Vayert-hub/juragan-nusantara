@@ -54,8 +54,8 @@
   ];
   const rnd = n => Math.floor(Math.random() * n), r5 = n => Math.round(n / 5) * 5;
   // w = nomor bidak (0..5), nempel di pemain, bukan di urutan main
-  const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0, dm: 0 });
-  const baru = (host, max) => ({ v: 1, e: 1, kp: 0, h: host, f: 'lobi', max: Number.isInteger(max) && max >= 0 ? max : 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), g: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, ll: null, dg: null, hs: null, bk: [], dj: 0, rw: [], mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [], lb: 0 });
+  const mk = (id, n, b, w) => ({ id, n, b: b | 0, w: w | 0, m: MODAL, p: 0, k: 0, j: 0, x: 0, dm: 0, st: 0 });
+  const baru = (host, max) => ({ v: 1, e: 1, kp: 0, h: host, f: 'lobi', max: Number.isInteger(max) && max >= 0 ? max : 15, r: 1, t: 0, pl: [], o: T.map(() => -1), l: T.map(() => 0), g: T.map(() => 0), fs: -1, d: [0, 0], dd: 0, bl: 0, ks: 100, ut: [], tw: null, ll: null, dg: null, hs: null, bk: [], dj: 0, rw: [], sw: {}, mv: [], tr: [], dk: [], cd: '', cj: 0, lg: [], lb: 0 });
   const milik = (S, i) => T.map((_, t) => t).filter(t => S.o[t] === i);
   const lengkap = (S, t) => !!T[t].r && S.o[t] >= 0 && T.every((x, j) => x.r !== T[t].r || S.o[j] === S.o[t]);
   const nilai = (t, l) => T[t].p * (1 + l * .5);
@@ -136,6 +136,19 @@
   }
   function pinjam(S, i, t) { kas(S, i, gadai(t), 'Gadai ' + T[t].n); S.g[t] = 1; log(S, `${S.pl[i].n} gadaikan ${T[t].n} ${fmt(gadai(t))}`); catatBank(S, i, t, 'gadai', gadai(t), `${S.pl[i].n} gadaikan ${T[t].n}, dapat ${fmt(gadai(t))}`); }
   function bongkar(S, i, t, n) { const h = hasilBongkar(S, t, n); kas(S, i, h, 'Jual bangunan ' + T[t].n); S.l[t] -= n; log(S, `${S.pl[i].n} jual bangunan di ${T[t].n} ${fmt(h)}`); catatBank(S, i, t, 'bongkar', h, `${S.pl[i].n} jual bangunan di ${T[t].n}, dapat ${fmt(h)}`); }
+  // Buat layar akhir. st di pemain: total sewa yang benar-benar diterima. S.sw: rinciannya per kota, kuncinya pemain x 36 + petak.
+  // Rinciannya dibatasi 60 terbesar supaya pesan online nggak kegedean; totalnya tetap utuh di st.
+  const PETAK = Object.fromEntries(T.map((x, t) => ['Sewa ' + x.n, t]));
+  function catatSewa(S, n, ke, w) {
+    const t = PETAK[w]; if (t === undefined) return; const k = ke * N + t; S.pl[ke].st = (S.pl[ke].st | 0) + n; S.sw[k] = (S.sw[k] | 0) + n;
+    const L = Object.keys(S.sw); if (L.length > 60) delete S.sw[L.filter(x => +x !== k).sort((a, b) => S.sw[a] - S.sw[b])[0]];
+  }
+  // Kekayaan dipecah tiga; jumlahnya selalu sama dengan harta()
+  function rincian(S, i) {
+    const m = milik(S, i), uang = S.pl[i].m, kota = m.reduce((a, t) => a + T[t].p - (S.g[t] ? tebus(t) : 0), 0), total = harta(S, i);
+    const L = Object.entries(S.sw || {}).filter(([k]) => Math.floor(k / N) === i).map(([k, n]) => [k % N, n]).sort((a, b) => b[1] - a[1]);
+    return { uang, kota, bangunan: total - uang - kota, total, sewa: S.pl[i].st | 0, cuan: L[0] || null };
+  }
   // Tagihan langsung. Pemain yang bukan gilirannya (iuran, kado) dicarikan dananya otomatis.
   function tagih(S, i, n, ke, w) {
     const P = S.pl[i];
@@ -149,7 +162,7 @@
       lepasBank(S, i, a, 'terpaksa jual');
     }
     kas(S, i, -n, w);
-    if (ke >= 0) kas(S, ke, n, w); else S.ks += n;
+    if (ke >= 0) { kas(S, ke, n, w); catatSewa(S, n, ke, w); } else S.ks += n;
   }
   function lepasBank(S, i, t, kata) { const P = S.pl[i], h = jual(S, t); kas(S, i, h, 'Jual ' + T[t].n); log(S, `${P.n} ${kata} ${T[t].n}`); catatBank(S, i, t, 'jual', h, `${P.n} ${kata} ${T[t].n} ke bank, dapat ${fmt(h)}`); lepas(S, t); }
   function pindah(S, i, ke, cara) {
@@ -351,7 +364,7 @@
     S.f = S.pl[S.t].k ? 'macet' : 'kocok';
   }
   // Balikin state baru, atau null kalau aksinya nggak sah.
-  const salin = S => ({ ...S, pl: S.pl.map(p => ({ ...p })), o: S.o.slice(), l: S.l.slice(), g: S.g.slice(), d: S.d.slice(), ut: S.ut.map(u => u.slice()), bk: (S.bk || []).slice(), tw: S.tw && { ...S.tw }, ll: S.ll && { ...S.ll, m: S.ll.m.slice() }, rw: S.rw.slice(), mv: [], tr: [], dk: [], lg: S.lg.slice() });
+  const salin = S => ({ ...S, pl: S.pl.map(p => ({ ...p })), o: S.o.slice(), l: S.l.slice(), g: S.g.slice(), d: S.d.slice(), ut: S.ut.map(u => u.slice()), bk: (S.bk || []).slice(), tw: S.tw && { ...S.tw }, ll: S.ll && { ...S.ll, m: S.ll.m.slice() }, rw: S.rw.slice(), sw: { ...S.sw }, mv: [], tr: [], dk: [], lg: S.lg.slice() });
   // Pemain online yang kelamaan mikir ditandai diam dan dimainin bot sampai dia balik. dm = versi waktu ditandai, 0 = aktif.
   function tandai(S, a, i) {
     const P = S.pl[i], diam = a === 'diam'; if (!P || P.b || P.x || !P.dm !== diam || S.f === 'lobi' || S.f === 'tamat') return null;
@@ -578,5 +591,5 @@
   }
   const kembar = S => S.f === 'akhir' && !S.pl[S.t].x && !S.pl[S.t].k && !!S.d[0] && S.d[0] === S.d[1] && S.dd < 2;
   const berikut = S => { if (kembar(S)) return S.t; let i = S.t; do i = (i + 1) % S.pl.length; while (S.pl[i].x && i !== S.t); return i; };
-  root.G = { FASE, fase, adegan, otomatis, kembar, berikut, REG, T, N, LV, GAJI, MODAL, SUSUL, BEKAL, TOL, MAKS, TINGKAT, mk, baru, aksi, bot, OTAK, wni, sewa, naik, harta, nilai, jual, gadai, tebus, bisaGadai, mampu, totalUtang, bisaSelamat, danaGadai, hasilBongkar, sekomplek, ATURAN, isi, bunga, taksir, cekTukar, samaTukar, dampakTukar, bisaAjak, untungTukar, MAKSNEGO, MAKSAJAK, bolehGadai, biaya, bisaBangun, pelaku, minLelang, bisaLelang, botLelang, sisaBid, MAKSBID, bisaIncar, hargaIncar, bangunan, lengkap, milik, fmt };
+  root.G = { FASE, fase, adegan, otomatis, kembar, berikut, REG, T, N, LV, GAJI, MODAL, SUSUL, BEKAL, TOL, MAKS, TINGKAT, mk, baru, aksi, bot, OTAK, wni, sewa, naik, harta, rincian, nilai, jual, gadai, tebus, bisaGadai, mampu, totalUtang, bisaSelamat, danaGadai, hasilBongkar, sekomplek, ATURAN, isi, bunga, taksir, cekTukar, samaTukar, dampakTukar, bisaAjak, untungTukar, MAKSNEGO, MAKSAJAK, bolehGadai, biaya, bisaBangun, pelaku, minLelang, bisaLelang, botLelang, sisaBid, MAKSBID, bisaIncar, hargaIncar, bangunan, lengkap, milik, fmt };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -8,6 +8,8 @@
 | `engine.js` | Sumber asli | Semua aturan permainan dan bot |
 | `iso.js` | Sumber asli | Papan 3D |
 | `tutorial.js` | Sumber asli | Petunjuk pemain baru. Daftar langkah ada di `LANGKAH` |
+| `hasil.js` | Sumber asli | Layar akhir dan gambar hasil. Angkanya dari `G.rincian` |
+| `catat.js` | Sumber asli | Catatan anonim. Alamat dan kunci layanannya di `SETELAN` |
 | `bangunan.js` | Sumber asli | Tata letak dan model bangunan kota. Lama animasi ada di `ATUR` |
 | `kamera.js` | Sumber asli | Hitungan kamera papan 3D. Lama transisi ada di `ATUR` |
 | `gerak.js` | Sumber asli | Setelan animasi, tombol kamera, dan keterangan efek petak |
@@ -52,9 +54,11 @@ python3 -m playwright install chromium
 npm run test:online
 ```
 
-Satu tes saja: `python3 tests/online/jalan.py lelang`. Pilihannya `lelang`, `dagang`, `gadai`, `krisis`, `tersembunyi`, `kamera`, `bangunan`, `tutorial`, `diam`, dan `bajak`. Tes `tersembunyi` membuka Chrome berjendela. Di Linux tanpa layar, pasang `xvfb`.
+Satu tes saja: `python3 tests/online/jalan.py lelang`. Pilihannya `lelang`, `dagang`, `gadai`, `krisis`, `tersembunyi`, `kamera`, `bangunan`, `tutorial`, `diam`, `bajak`, `layar`, `lagi`, dan `catat`. Tes `tersembunyi` membuka Chrome berjendela. Di Linux tanpa layar, pasang `xvfb`.
 
 Tes `diam` menunggu batas waktu sungguhan, jadi makan sekitar 5 menit. Tes `bajak` menjalankan serangan, dan hanya boleh diarahkan ke relay lokal. Di mesin tanpa GPU, jalankan `kamera` dengan `LAMBAT=4` supaya frame-nya cukup.
+
+Tes `layar` menyimpan tangkapan layar 360x640 kalau dijalankan dengan `FOTO=<folder>`. Tes `catat` mengganti `SETELAN` ke server lokal, jadi tidak pernah mengirim ke layanan sungguhan.
 
 Waktu menambah tes online, tambahkan juga namanya ke matrix di `.github/workflows/tes.yml`. Syarat merge ke `main` adalah job `Semua tes`.
 
@@ -78,6 +82,28 @@ Pergantian tuan rumah:
 10. Dua pengganti dengan `e` sama: yang didukung pemain lain menang, kalau tidak ada, nomor kursi terkecil.
 
 Yang tidak dijaga: tuan rumah yang curang di HP-nya sendiri, pemain baru yang dibohongi pemegang kode waktu pertama masuk, relay yang membanjiri atau membuang pesan, dan room dua pemain yang jaringannya terbelah (tuan rumah lama yang menang).
+
+## Main lagi
+
+`mainLagi()` membuat state baru dengan `v` melanjutkan nomor lama dan `e` tetap, karena tamu menolak state yang nomornya mundur. Field state baru wajib ikut di `salin()` pada `engine.js` dan disaring di `bersih()` pada `src/index.html`.
+
+Sewa yang diterima dicatat di `st` (total per pemain) dan `sw` (per kota, kuncinya pemain x 36 + petak). `sw` dibatasi 60 entri supaya pesan online tetap di bawah 7.000 byte.
+
+## Catatan anonim
+
+Alamat dan kunci publik diisi di `SETELAN`, paling atas di `catat.js`. Kalau salah satunya kosong, tidak ada permintaan jaringan sama sekali. Kuncinya kelihatan semua orang yang membuka halaman, jadi pakai kunci yang cuma bisa mengirim. Di PostHog itu Project token (`phc_...`), dan alamatnya `https://us.i.posthog.com/i/v0/e/`. Sekarang terisi proyek PostHog 807921. Halaman yang dibuka dari localhost tidak pernah mengirim ke alamat itu, jadi pengembangan dan tes tidak mengotori datanya.
+
+| Kejadian | Isi |
+| --- | --- |
+| `gim_mulai`, `gim_selesai`, `gim_ditinggal` | versi, mode, jumlah orang dan bot, tingkat bot, ronde, durasi (detik), 2D atau 3D |
+| `room_gagal` | versi, alasan (`browser_lama`, `online_mati`, `gagal_masuk`, `nggak_ketemu`) |
+| `error` | versi, mode, 2D atau 3D, pesan yang sudah disaring, nama berkas. Paling banyak 5 per sesi |
+
+Semua kiriman lewat `Catat.kirim`, dan kolom di luar daftar `KEJADIAN` dibuang. Jangan menambah nama, kode room, kunci, ID pemain, isi state, atau URL. Yang perlu diingat waktu membaca angkanya:
+
+- Di room online tiap HP mencatat sendiri, dibedakan `online_tuan` dan `online_tamu`. Untuk menghitung jumlah gim, buang `online_tamu`.
+- `gim_ditinggal` juga tercatat waktu halaman di-refresh, walau gimnya dilanjutkan lagi.
+- `durasi` dihitung sejak gim dimulai, dan tidak ada kalau gimnya lanjutan dari sebelum refresh.
 
 ## Merilis versi
 

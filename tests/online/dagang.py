@@ -32,7 +32,7 @@ async def main():
         await a.dblclick('[data-k=terima]');await sama(H,'sepakat');[await h[1].close() for h in H]
         print('== B: giliran tamu: gadai dari HP tamu, ajak tuan, tuan terima & tamu batal barengan')
         H=await room('QBZB',1);a,d,s=[h[0] for h in H];await d.evaluate("document.querySelector('#k13').dispatchEvent(new MouseEvent('click',{bubbles:true}))");await d.click('[data-a=tanya][data-j=gadai]');await d.click('[data-a=gadai]');await tunggu(a,f"({J}).g===1");x=await sama(H,'gadai tamu');print('kota 13 digadai',x['g'])
-        await ajak(d,13,20,12);await tunggu(a,"!!document.querySelector('[data-k=terima]')");await asyncio.gather(d.click('[data-k=batal]'),a.click('[data-k=terima]'));await sama(H,'terima+batal barengan');[await h[1].close() for h in H]
+        await ajak(d,13,20,12);await tunggu(a,"!!document.querySelector('[data-k=terima]')");await asyncio.gather(*(q.evaluate(f"document.querySelector('[data-k={k}]')?.click()") for q,k in((d,'batal'),(a,'terima'))));await sama(H,'terima+batal barengan');[await h[1].close() for h in H]
         print('== C: yang diajak putus')
         H=await room('QBZC');a,d,s=[h[0] for h in H];await ajak(a,10,50,16);await tunggu(d,"!!document.querySelector('[data-k=terima]')");await H[1][1].close();print('nego ditutup setelah',await tunggu(a,f"({J}).f!=='dagang'",70),'dtk');await sama([H[0],H[2]],'putus');[await h[1].close() for h in(H[0],H[2])]
         print('== D: tuan rumah putus waktu nunggu jawaban')

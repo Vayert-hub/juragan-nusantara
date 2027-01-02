@@ -2,6 +2,23 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.13.0 (2 Januari 2027)
+
+**Baru**
+- Tombol Main sekarang di menu: satu ketukan langsung main lawan 3 bot Medium, 10 ronde. Kalau halaman dibuka dari undangan, tombol utamanya jadi Gabung.
+- Petunjuk main bisa dimatikan dan diulang dari Pengaturan.
+- Layar akhir: peringkat dengan rincian uang, kota, dan bangunan, sebab menang dari angka permainan, serta kota paling cuan.
+- Main lagi: pemain dan setelannya sama. Di room online, tuan rumah membawa semua orang balik ke lobi room yang sama.
+- Bagikan hasil: gambar PNG lewat menu bagikan HP, atau diunduh kalau menu itu tidak ada.
+- Catatan anonim buat tahu bagian mana yang bermasalah. Isinya tanpa nama, kode room, atau ID pemain. Bisa dimatikan di Pengaturan, dan ikut mati kalau browser meminta tidak dilacak.
+
+**Perbaikan**
+- Layar HP 360 px: nama dan uang 2 sampai 6 pemain kelihatan semua tanpa digeser, judul tidak terpotong, dan semua tombol minimal 44 px.
+
+**Pengembangan**
+- Tes online baru: `layar`, `lagi`, dan `catat`. Tes aturan baru: `rincian`.
+- Tes `bajak` membaca nomor versi dari sumber, supaya serangannya tidak ditolak cuma karena beda versi.
+
 ## 1.12.1 (1 Januari 2027)
 
 Room 1.12.1 tidak bisa digabung dengan versi sebelumnya, walau dua angka depannya sama. Semua pemain perlu refresh, dan room lama tidak bisa dilanjutkan.

@@ -79,5 +79,5 @@
     document.querySelectorAll('#ajk').forEach(x => x.remove()); const e = document.createElement('div'); e.id = 'ajk'; e.setAttribute('role', 'status'); const a = D.bidak(i), b = D.bidak(l[0]);
     e.innerHTML = (id === 'bayar' ? SEWA(a, b) : SEWA(b, a)) + (id === 'bayar' ? 'Mampir ke kota orang: bayar' : 'Ada yang mampir: lo dapat!'); D.layar.append(e); setTimeout(() => e.remove(), 3800);
   }
-  root.Ajar = { siap, cek, sembunyi, tutup, nyala, LANGKAH, baru: () => nyala() && !data().ok.kocok, ulang() { tulis({ mati: 0, ok: {} }); kilasV = ''; } };
+  root.Ajar = { siap, cek, sembunyi, tutup, nyala, LANGKAH, atur(b) { tulis({ ...data(), mati: b ? 0 : 1 }); if (!b) tutup(); }, ulang() { tulis({ mati: 0, ok: {} }); kilasV = ''; } };
 })(typeof window === 'undefined' ? globalThis : window);
