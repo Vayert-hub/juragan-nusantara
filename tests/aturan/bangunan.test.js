@@ -3,8 +3,9 @@ require('../../engine.js');require('../../bangunan.js');const A=require('assert'
 const kota=T.map((t,i)=>i).filter(i=>T[i].r),t=i=>({r:T[i].r,p:T[i].p,tengah:i%3===0}),id=(i,s)=>B.tata(i,t(i),{o:0,l:0,g:0,k:0,...s}).map(q=>q.id);
 uji('belum dimiliki: petak polos',()=>kota.forEach(i=>A.deepEqual(id(i,{o:-1}),[])));
 uji('sisi dekat kamera dapat alas warna komplek',()=>kota.forEach(i=>{const L=B.tata(i,{...t(i),dekat:true},{o:1,l:2});A.equal(L[0].id,'alas');A.equal(L[0].v,T[i].r)}));
-uji('dimiliki: bangunan dasar kawasan, tapak dan bendera pemilik',()=>kota.forEach(i=>{const L=B.tata(i,t(i),{o:2,l:0,g:0,k:0});A.deepEqual(L.map(q=>q.id),['tapak','bendera','dasar']);A.equal(L[2].v,T[i].r)}));
-uji('jumlah rumah sama dengan tingkat di engine',()=>kota.forEach(i=>[1,2].forEach(l=>{const L=id(i,{l});A.equal(L.filter(q=>q.startsWith('rumah')).length,l);A(!L.includes('hotel')&&!L.includes('dasar'))})));
+uji('komplek lengkap: rumah adat kawasan, tapak dan bendera pemilik',()=>kota.forEach(i=>{const L=B.tata(i,t(i),{o:2,l:0,g:0,k:1});A.deepEqual(L.map(q=>q.id),['tapak','bendera','dasar']);A.equal(L[2].v,T[i].r);A.equal(L[0].v,0)}));
+uji('dimiliki tapi komplek belum lengkap: lahan cokelat dan bendera, tanpa rumah adat',()=>kota.forEach(i=>{const L=B.tata(i,t(i),{o:2,l:0,g:0,k:0});A.deepEqual(L.map(q=>q.id),['tapak','bendera','lahan']);A.equal(L[0].v,2)}));
+uji('jumlah rumah sama dengan tingkat di engine',()=>kota.forEach(i=>[1,2].forEach(l=>{const L=id(i,{l});A.equal(L.filter(q=>q.startsWith('rumah')).length,l);A(!L.includes('hotel')&&!L.includes('dasar')&&!L.includes('lahan'))})));
 uji('hotel berdiri sendiri, rumahnya hilang',()=>kota.forEach(i=>{const L=id(i,{l:3});A(L.includes('hotel')&&!L.some(q=>q.startsWith('rumah')))}));
 uji('G.LV dan tingkat hotel masih cocok',()=>{A.equal(G.LV.length,4);A.equal(G.LV[3],'Hotel')});
 uji('digadai: gembok muncul, bangunan tetap ada',()=>kota.forEach(i=>[0,1,2,3].forEach(l=>A.deepEqual(id(i,{l,g:1}),[...id(i,{l}),'gembok']))));

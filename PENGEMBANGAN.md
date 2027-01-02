@@ -4,7 +4,11 @@
 
 | Berkas | Jenis | Keterangan |
 | --- | --- | --- |
-| `src/index.html` | Sumber asli | Halaman, gaya, data peta, dan kode layar. **Ubah di sini, bukan di `index.html`** |
+| `src/index.html` | Sumber asli | Halaman, gaya, data peta, tampilan papan dan panel. **Ubah di sini, bukan di `index.html`** |
+| `putar.js` | Sumber asli | Antrean state dan animasi satu langkah |
+| `sinkron.js` | Sumber asli | Aksi pemain, giliran bot, batas waktu, dan sinkronisasi room online |
+| `menu.js` | Sumber asli | Layar menu, pengaturan kursi, catatan versi, dan pemasangan `sw.js` |
+| `sw.js` | Sumber asli | Service worker buat main tanpa internet |
 | `engine.js` | Sumber asli | Semua aturan permainan dan bot |
 | `iso.js` | Sumber asli | Papan 3D |
 | `tutorial.js` | Sumber asli | Petunjuk pemain baru. Daftar langkah ada di `LANGKAH` |
@@ -17,9 +21,12 @@
 | `lelang.js`, `dagang.js`, `gadai.js`, `krisis.js`, `suara.js` | Sumber asli | Layar tiap fitur dan suara |
 | `manifest.webmanifest`, `ikon-*.png`, `thumbnail.jpg` | Aset | `thumbnail.jpg` tangkapan layar game, dibuat manual |
 | `index.html`, `gaya.css`, `peta.js` | **Hasil build** | Jangan diubah langsung, akan tertimpa |
-| `tools/build.py` | Skrip build | Membuat tiga berkas di atas |
+| `tools/build.py` | Skrip build | Membuat tiga berkas di atas: nomor versi berkas, pemisahan CSS, dan pemisahan data peta |
+| `tools/simulasi.js` | Alat | Simulasi bot lawan bot, buat mengecek keseimbangan |
 | `tests/` | Tes | Aturan (Node) dan online (Python). Kunci pemain di `tests/online/identitas.py` cuma buat relay lokal |
 | `.github/workflows/tes.yml` | CI | Semua tes, tiap push dan pull request |
+
+Kode layar dipecah jadi skrip biasa yang berbagi nama global, jadi **urutannya di `src/index.html` penting**: `src/index.html` bagian awal, `putar.js`, `sinkron.js`, bagian akhir, lalu `menu.js`. Berkas `.js` baru didaftarkan di `SKRIP` pada `tools/build.py`. Yang dikecualikan `sw.js`: dia dipasang browser, bukan lewat tag `<script>`, jadi ada di `STATIS`.
 
 ## Cara terbit
 
@@ -54,11 +61,13 @@ python3 -m playwright install chromium
 npm run test:online
 ```
 
-Satu tes saja: `python3 tests/online/jalan.py lelang`. Pilihannya `lelang`, `dagang`, `gadai`, `krisis`, `tersembunyi`, `kamera`, `bangunan`, `tutorial`, `diam`, `bajak`, `layar`, `lagi`, dan `catat`. Tes `tersembunyi` membuka Chrome berjendela. Di Linux tanpa layar, pasang `xvfb`.
+Satu tes saja: `python3 tests/online/jalan.py lelang`. Pilihannya `lelang`, `dagang`, `gadai`, `krisis`, `tersembunyi`, `kamera`, `bangunan`, `tutorial`, `diam`, `bajak`, `layar`, `lagi`, `catat`, `ajak`, dan `offline`. Tes `tersembunyi` membuka Chrome berjendela. Di Linux tanpa layar, pasang `xvfb`.
 
 Tes `diam` menunggu batas waktu sungguhan, jadi makan sekitar 5 menit. Tes `bajak` menjalankan serangan, dan hanya boleh diarahkan ke relay lokal. Di mesin tanpa GPU, jalankan `kamera` dengan `LAMBAT=4` supaya frame-nya cukup.
 
 Tes `layar` menyimpan tangkapan layar 360x640 kalau dijalankan dengan `FOTO=<folder>`. Tes `catat` mengganti `SETELAN` ke server lokal, jadi tidak pernah mengirim ke layanan sungguhan.
+
+Tes `offline` butuh `openssl` dan satu berkas `.ttf` di `/usr/share/fonts`. Dia menjalankan server HTTPS lokal yang pura-pura jadi situs game, CDN, dan Google Fonts, jadi yang diuji berkas terbit apa adanya.
 
 Waktu menambah tes online, tambahkan juga namanya ke matrix di `.github/workflows/tes.yml`. Syarat merge ke `main` adalah job `Semua tes`.
 
@@ -82,6 +91,25 @@ Pergantian tuan rumah:
 10. Dua pengganti dengan `e` sama: yang didukung pemain lain menang, kalau tidak ada, nomor kursi terkecil.
 
 Yang tidak dijaga: tuan rumah yang curang di HP-nya sendiri, pemain baru yang dibohongi pemegang kode waktu pertama masuk, relay yang membanjiri atau membuang pesan, dan room dua pemain yang jaringannya terbelah (tuan rumah lama yang menang).
+
+## Keseimbangan
+
+```
+node tools/simulasi.js --gim 2000 --ronde 15 --bot hard
+node tools/simulasi.js --gim 2000 --ronde 0 --bot hard     # 0 = Unlimited
+```
+
+Pakai `--mesin <engine.js lama>` buat membandingkan, dan `--benih` buat mengganti dadu. Dengan 2000 gim, angka menang per kursi bisa meleset sekitar 2% dari nilai sebenarnya. Pakai 20.000 gim kalau hasilnya mepet.
+
+Setelannya di `engine.js`: `AWET` dan `LAJU` (kenaikan sewa Unlimited), `SUSUL` (tambahan modal per urutan jalan), `SETARA` (seberapa mahal bot menghargai petak yang dia lepas kalau dia sendiri dapat komplek), dan `JEDA` (ronde sebelum orang yang menolak boleh diajak lagi).
+
+Pencarian ajakan bot ada di `ajakan()`, dipanggil dari `bot()`. Jangan dipindah ke `otakJago`: simulasi `wni()` memutar fungsi itu ribuan kali, jadi bakal lambat dan bisa berputar tanpa akhir. Riwayat penolakan disimpan di `S.tl`, kuncinya pengajak x 6 + yang diajak.
+
+## Tanpa internet
+
+`sw.js` menyimpan satu versi utuh. Daftar berkasnya dibaca dari `index.html` yang baru diterima, tiap berkas dicocokkan dengan sidik di `?v=`, dan halamannya disimpan paling akhir. Kalau ada yang tidak cocok, versi lama tetap dipakai. Halaman selalu mencoba jaringan dulu, dan pindah ke simpanan kalau 4 detik tidak dijawab. MQTT sengaja tidak disimpan.
+
+Pembaruan tidak pernah memuat ulang gim yang lagi jalan. Di `http://localhost` service worker tidak dipasang, jadi perubahan kode langsung kelihatan.
 
 ## Main lagi
 
@@ -107,7 +135,7 @@ Semua kiriman lewat `Catat.kirim`, dan kolom di luar daftar `KEJADIAN` dibuang. 
 
 ## Merilis versi
 
-1. Naikkan `VERSI` dan isi `BARU` di `src/index.html`. Angka ketiga untuk perbaikan, kedua untuk fitur.
+1. Naikkan `VERSI` di `src/index.html` dan isi `BARU` di `menu.js`. Angka ketiga untuk perbaikan, kedua untuk fitur.
 2. Tambah catatan di `CHANGELOG.md`.
 3. Jalankan build, `npm test`, lalu `npm run test:online`.
 4. Commit sumber dan hasil build bersamaan.

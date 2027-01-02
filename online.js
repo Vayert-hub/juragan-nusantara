@@ -6,12 +6,22 @@
 //   pesan = IV (12 byte) + AES-GCM( tanda tangan (64) + kunci publik (65) + JSON {n, c, g, d} )
 //   n nomor urut yang selalu naik, c nomor sesi pengirim, g sesi-sesi yang dia dengar, d isi
 // Isi baru dipakai kalau g memuat sesi kita. Rekaman lama nggak mungkin memuatnya, jadi HP yang baru masuk pun nggak ketipu.
+// Pustaka MQTT baru diunduh waktu pertama kali bikin atau masuk room. Kalau gagal, boleh dicoba lagi.
+const muatMqtt = () => {
+  if (window.mqtt) return Promise.resolve();
+  return new Promise((ok, gagal) => {
+    const s = document.createElement('script'); s.src = window.JN_MQTT || 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
+    if (!window.JN_MQTT) { s.integrity = 'sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W'; s.crossOrigin = 'anonymous'; }
+    s.onload = ok; s.onerror = () => { s.remove(); gagal(Error('pustaka online gagal dimuat')); }; document.head.append(s);
+  });
+};
 window.claude = {
   use: async nama => {
     const SUB = window.crypto && crypto.subtle;
-    if (nama !== 'room' || !window.mqtt || !SUB) return null;
+    if (nama !== 'room' || !SUB) return null;
+    await muatMqtt();
     const RELAY = window.JN_RELAY || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-    // MAKS: pesan terbesar di simulasi 5.529 byte (6 pemain, nego dua pihak, nama huruf tiga byte)
+    // MAKS: pesan terbesar di simulasi 5.866 byte (6 pemain, nego dua pihak, nama huruf tiga byte)
     const DETAK = 2500, HILANG = 9000, MAKS = 7000, EC = { name: 'ECDSA', namedCurve: 'P-256' }, TTD = { name: 'ECDSA', hash: 'SHA-256' };
     const byte = s => new TextEncoder().encode(s), acak = n => crypto.getRandomValues(new Uint8Array(n));
     const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');

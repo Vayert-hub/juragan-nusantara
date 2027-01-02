@@ -153,7 +153,7 @@ const w1=(()=>{const g=new H.Group(),w=.84,d=1.34;[[w-.02,.045,0,d/2-.025],[w-.0
 // tiap bangunan punya versi dekat (rinci) dan jauh (polos, sedikit lebih besar)
 const dua=(f,k=1.12)=>[true,false].map(r=>{const g=f(r);if(!r)g.scale.setScalar(k);return gabung(g)});
 // Gudang model bangunan: dibuat sekali waktu pertama dipakai, lalu dipakai bareng semua petak
-const BG=root.Bangunan,AB={H,kt,sil,limas,mesh,mt,bulat,adat:(r,g,rinci)=>landmark(r,g,rinci),warna:r=>REG[r].c},gBG={},NETRAL=new Set(['alas','taman','adat','gembok','perancah']),PAS=new Set(['alas','tapak','hotel','perancah']);
+const BG=root.Bangunan,AB={H,kt,sil,limas,mesh,mt,bulat,adat:(r,g,rinci)=>landmark(r,g,rinci),warna:r=>REG[r].c},gBG={},NETRAL=new Set(['alas','taman','adat','lahan','gembok','perancah']),PAS=new Set(['alas','tapak','hotel','perancah']);
 const modelB=(j,v,ow)=>{const k=[j,v,NETRAL.has(j)?'':ow].join();return gBG[k]||(gBG[k]=dua(r=>BG.model(AB,j,v,ow>=0?WARNA[ow%6]:'#b9b2a2',r),PAS.has(j)?1:1.12))};
 // Digadai: warna luntur dan lampunya redup, bentuk dan jumlah bangunannya tetap
 const VMG=new H.MeshLambertMaterial({vertexColors:true});VMG.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat abu=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(abu),diffuseColor.rgb,.12)*.72;')};
