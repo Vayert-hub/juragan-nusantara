@@ -21,7 +21,7 @@ async def main():
         beres=lambda q,t:q.wait_for_function(f"Iso.x.periksa().petak[{t}].mati===0",timeout=15000)
         P={'1':0,'2':0,'4':0,'5':0,'10':1}
         q=await buka({'punya':P,'pos':[20,21,22]})
-        nilai('1 kota kosong tampil polos',(await isi(q,6))['id']==[]);nilai('2 kota milik: tapak, bendera, bangunan dasar',(await isi(q,1))['id']==['tapak','bendera','dasar'] and (await isi(q,10))['id']==['alas','tapak','bendera','dasar'])
+        nilai('1 kota kosong tampil polos',(await isi(q,6))['id']==[]);nilai('2 komplek lengkap: rumah adat; belum lengkap: lahan kosong berbendera',(await isi(q,1))['id']==['tapak','bendera','dasar'] and (await isi(q,10))['id']==['alas','tapak','bendera','lahan'])
         for l,harap in((1,['tapak','bendera','rumah0','taman']),(2,['tapak','bendera','rumah0','rumah1']),(3,['tapak','hotel'])):
             m0=await q.evaluate(S+'.pl[0].m');await q.evaluate(AKSI,['bangun',2]);d=await q.evaluate(f"(()=>{{const s={S};return[s.l[2],s.pl[0].m,G.biaya(2)]}})()");x=await isi(q,2);await asyncio.sleep(.1);await q.wait_for_timeout(2600);y=await isi(q,2)
             nilai(f'{l+2} bangun tingkat {l}: state dulu, lalu gambar',d[0]==l and d[1]==m0-d[2] and y['id']==harap and y['anak']==len(harap) and y['mati']==0,str(y['id'])+f' waktu animasi ada {x["anak"]} benda')
