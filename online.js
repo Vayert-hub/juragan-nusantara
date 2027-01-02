@@ -21,7 +21,7 @@ window.claude = {
     if (nama !== 'room' || !SUB) return null;
     await muatMqtt();
     const RELAY = window.JN_RELAY || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
-    // MAKS: pesan terbesar di simulasi 5.529 byte (6 pemain, nego dua pihak, nama huruf tiga byte)
+    // MAKS: pesan terbesar di simulasi 5.866 byte (6 pemain, nego dua pihak, nama huruf tiga byte)
     const DETAK = 2500, HILANG = 9000, MAKS = 7000, EC = { name: 'ECDSA', namedCurve: 'P-256' }, TTD = { name: 'ECDSA', hash: 'SHA-256' };
     const byte = s => new TextEncoder().encode(s), acak = n => crypto.getRandomValues(new Uint8Array(n));
     const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');

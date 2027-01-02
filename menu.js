@@ -13,6 +13,14 @@ $('nama').value = simpan('localStorage', 'jn-nama') || '';
 $('versi').textContent = 'Versi ' + VERSI + ' · yang baru';
 const BARU = [
   [
+    '1.14.0',
+    'Bot sekarang bisa ngajak lo tukar aset buat ngelengkapin komplek.',
+    'Mode Unlimited lebih cepat kelar, dan yang jalan belakangan dapat modal lebih.',
+    'Lawan bot bisa dimainin tanpa internet, asal udah pernah dibuka sekali.',
+    'Aset yang dibeli jadi lahan berbendera. Rumah adatnya baru berdiri kalau satu komplek lengkap.',
+    'Buka halamannya lebih enteng. Semua HP harus refresh dulu kalau mau main online.'
+  ],
+  [
     '1.13.0',
     'Main sekarang: sekali pencet langsung lawan 3 bot, 10 ronde.',
     'Layar akhir baru: kenapa menang, kekayaannya dari mana, main lagi bareng orang yang sama, dan gambar hasil buat dibagikan.',

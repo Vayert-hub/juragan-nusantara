@@ -2,6 +2,24 @@
 
 Versi terbaru di atas. Angka ketiga naik untuk perbaikan, angka kedua untuk fitur baru. Kalau main online, semua pemain harus pakai dua angka depan yang sama.
 
+## 1.14.0 (2 Januari 2027)
+
+**Baru**
+- Bot Medium ke atas bisa mengajak tukar aset kalau itu melengkapi kompleknya dan kedua pihak untung. Paling banyak sekali per giliran. Orang yang baru menolak tidak diajak lagi selama tiga ronde.
+- Lawan bot jalan tanpa internet setelah halaman pernah dibuka sekali, termasuk papan 3D dan hurufnya.
+
+**Perubahan**
+- Unlimited lebih cepat selesai: sewa mulai naik setelah ronde 15 (tadinya 20), 15% tiap ronde (tadinya 10%).
+- Unlimited: tambahan modal per urutan jalan ikut jumlah pemain, Rp100 jt sampai Rp250 jt. Mode beronde tetap Rp100 jt.
+- Bot lebih mau melepas satu kota kalau tukarannya bikin dia sendiri punya komplek baru.
+- Papan 3D: aset yang sudah dibeli jadi lahan cokelat berbendera. Rumah adat baru berdiri kalau satu komplek lengkap. Rumah dan hotel tetap sama.
+- Pustaka online baru diunduh waktu bikin atau masuk room, jadi unduhan awal turun dari sekitar 218 KB ke 130 KB (gzip, di luar Three.js dan huruf).
+
+**Pengembangan**
+- `tools/simulasi.js` buat mengukur keseimbangan bot lawan bot.
+- Kode layar dipecah: `sinkron.js`, `putar.js`, dan `menu.js`. `src/index.html` sekarang langsung versi web, tambalan pratinjau di `tools/build.py` dihapus.
+- Tes baru: `ajakan` (aturan), `ajak` dan `offline` (online).
+
 ## 1.13.0 (2 Januari 2027)
 
 **Baru**

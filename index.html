@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="gaya.css?v=46f1737a">
 <script src="peta.js?v=2813cb61"></script>
 <script src="engine.js?v=6c37dc10"></script>
-<script src="online.js?v=b07f9219"></script>
+<script src="online.js?v=814c0ceb"></script>
 <script src="suara.js?v=f0f115dd"></script>
 <script src="kamera.js?v=6b9c4736"></script>
 <script src="gerak.js?v=659abfe9"></script>
@@ -135,7 +135,7 @@ $('peta').innerHTML=`<defs><linearGradient id="air" x2="0" y2="1"><stop stop-col
 const mata=n=>`<svg viewBox="0 0 50 54"><rect y="4" width="50" height="50" rx="11" fill="#07414d"/><rect width="50" height="50" rx="11" fill="#fff"/>${[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n].map(q=>`<circle cx="${12+q%3*13}" cy="${12+(q/3|0)*13}" r="4.8" fill="#c2321a"/>`).join('')}</svg>`;
 
 // Naikkan angka ketiga buat perbaikan bug, kedua buat fitur baru, pertama kalau nggak bisa main bareng versi lama
-const VERSI='1.13.0',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
+const VERSI='1.14.0',seri=v=>String(v||'').split('.').slice(0,2).join('.');let bedaVersi=false;
 /* ---------- keadaan ---------- */
 let S=null,mode=null,sibuk=false,skala=1,zum=1,utuh=!Gerak.set.ikut,room=null,rumahan=null,kode='',lihat={},botT=0,kabT=0,offs=[],ulang=0,namaku='',kunciku=null;
 let aku=simpan('sessionStorage','jn-id')||simpan('sessionStorage','jn-id',acak())||acak();
@@ -350,6 +350,6 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('[data-pulang]'))keluar();
 });
 </script>
-<script src="menu.js?v=3542fdff"></script>
+<script src="menu.js?v=2111fa35"></script>
 </body>
 </html>
