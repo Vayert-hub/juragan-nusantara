@@ -3,7 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>Juragan Nusantara</title>
-<meta name="claude:search" content="Game papan properti multiplayer bertema kota Indonesia. Pemain keliling papan persegi 36 petak, beli kota, lengkapi komplek tiga kota berdekatan, bangun rumah dan hotel, lalu tarik sewa. Ada kartu Kabar dan Gotong Royong, simpul transportasi, Macet Total, dan Pasar Malam. Main online pakai kode room, gantian di satu layar, atau lawan bot. Property trading board game, permainan jual beli kota.">
+<meta name="description" content="Game properti bertema kota Indonesia. Beli kota, lengkapi komplek, bangun hotel. Main bareng temen atau lawan bot, gratis di browser.">
+<meta property="og:title" content="Juragan Nusantara">
+<meta property="og:description" content="Beli kota, tarik sewa, jadi juragan. Main bareng temen langsung di browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vayert-hub.github.io/juragan-nusantara/">
+<meta property="og:image" content="https://vayert-hub.github.io/juragan-nusantara/thumbnail.jpg?v=2">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Papan permainan Juragan Nusantara">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230b7285'/%3E%3Cpath d='M5 25h30l-5 8H11z' fill='%23e5383b'/%3E%3Cpath d='M19 5v18H7z' fill='%23fff'/%3E%3Cpath d='M21 8l11 15H21z' fill='%23ffd43b'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<meta name="theme-color" content="#07414d">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -21,6 +35,8 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="engine.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
+<script src="online.js"></script>
 <script src="suara.js"></script>
 <script src="kamera.js"></script>
 <script src="gerak.js"></script>
@@ -40,7 +56,6 @@ input,select{width:100%;font-size:16px;background:#fff;border:2px solid #7fb9c2;
 #atas h1{font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #atas button{min-height:38px;padding:4px 11px;font-size:14px;background:#ffffff24;color:#fff;flex:none}
 #info{font-size:14px;font-weight:700;white-space:nowrap}
-claude-share{--claude-color:#fff;--claude-background:transparent}
 #layar{flex:1;position:relative;overflow:hidden}
 #gulir{position:absolute;inset:0;overflow:auto;scrollbar-width:none;background:var(--laut)}
 #gulir::-webkit-scrollbar{display:none}
@@ -53,7 +68,7 @@ claude-share{--claude-color:#fff;--claude-background:transparent}
 #suara{display:grid;place-items:center;padding:4px 9px!important}.bisu{display:none}.diam .bisu{display:block}
 @media(max-width:480px){#atas{gap:6px;padding-inline:8px}#atas button{padding-inline:9px}#info{font-size:13px;line-height:1.25}#atas h1{font-size:17px}.main #atas h1{display:none}.main #info{flex:1}}
 </style>
-<header id="atas"><h1>Juragan Nusantara</h1><span id="info"></span><button id="zoom">Papan utuh</button><button id="aturan">Aturan</button><button id="suara" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/><path class="bisu" d="M3 3l18 18" stroke="#ffd43b" stroke-width="3"/></svg></button><claude-share></claude-share></header>
+<header id="atas"><h1>Juragan Nusantara</h1><span id="info"></span><button id="zoom">Papan utuh</button><button id="aturan">Aturan</button><button id="suara" aria-label="Pengaturan"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/><path class="bisu" d="M3 3l18 18" stroke="#ffd43b" stroke-width="3"/></svg></button></header>
 <main id="layar">
   <div id="gulir" tabindex="0" aria-label="Papan"><svg id="peta" viewBox="-20 -20 1040 1040" role="img" aria-label="Papan persegi 36 petak"></svg></div>
   <style>
@@ -124,7 +139,7 @@ claude-share{--claude-color:#fff;--claude-background:transparent}
     <div class="dua"><button data-pulang>Kembali</button><button id="mulai1" class="u">Mulai</button></div>
   </div></section>
   <section id="lobi" class="tabir" hidden><div class="kotak">
-    <p>Kode room</p><h2 id="kode"></h2><p>Undang temen ke halaman ini lewat Share, lalu suruh masukin kode di atas. Mereka perlu login Claude.</p>
+    <p>Kode room</p><h2 id="kode"></h2><p>Kirim link ini ke temen. Kodenya otomatis keisi.</p><button id="salin">Salin link undangan</button><input id="tautan" readonly aria-label="Link undangan">
     <div id="hadir" class="daftar"></div>
     <label id="lbot">Kemampuan bot<select id="bot2" data-bot><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">WNI</option></select><small></small></label>
     <label id="lronde">Lama main<select id="ronde2"><option value="10">Cepat, 10 ronde</option><option value="15" selected>Sedang, 15 ronde</option><option value="25">Panjang, 25 ronde</option><option value="0">Unlimited, sampai bangkrut</option></select></label>
@@ -257,7 +272,7 @@ function tampil(){
   if(!S)return;
   document.body.className='main';
   if(tiga())kunciKamera();$('ganti').hidden=$('laju').hidden=kam.el.hidden=S.f==='lobi';
-  if(S.f==='lobi'){if(!$('bawah').hidden)bersihPapan();if(tiga())tiga().state(null);bukaLayar('lobi');$('bawah').hidden=true;$('kode').textContent=rapiKode(kode);$('info').textContent='';
+  if(S.f==='lobi'){if(!$('bawah').hidden)bersihPapan();if(tiga())tiga().state(null);bukaLayar('lobi');$('bawah').hidden=true;$('kode').textContent=rapiKode(kode);$('tautan').value=location.href.split(/[?#]/)[0]+'?room='+rapiKode(kode);$('info').textContent='';
     $('hadir').innerHTML=S.pl.map((p,i)=>`<div class="kursi">${spr(rupa(i))}<span>${esc(p.n)}${p.id===aku?' (lo)':''}</span>${p.b?'bot '+G.TINGKAT[p.b-1]:p.id===S.h?'tuan rumah':''}</div>`).join('');
     const t=tuan();$('hostbtn').hidden=$('lbot').hidden=$('lronde').hidden=$('mulai2').hidden=!t;$('mulai2').disabled=S.pl.length<2;
     $('tunggu').textContent=t?(S.pl.length<2?'Tunggu temen masuk atau tambah bot.':''):S.pl.some(p=>p.id===aku)?'Tunggu tuan rumah mulai.':'Belum kebagian kursi. Kalau room penuh, lo jadi penonton.';if(bedaVersi)$('tunggu').textContent='Versi game di HP kalian beda. Refresh semua HP dulu, baru mulai.';return}
@@ -555,8 +570,8 @@ async function masuk(k,buat,saved,kunci){
   const gagal=(s,alasan)=>{Catat.kirim('room_gagal',{versi:VERSI,alasan});tombolAwal(false);bukaLayar('awal');$('pesan').textContent=s};
   if(!window.crypto||!crypto.subtle)return gagal('Browser ini nggak bisa ngunci room, jadi nggak bisa main online. Update browser lo, atau buka lewat alamat https. Main satu layar tetap bisa.','browser_lama');
   await Promise.race([siapRoom,tunda(15000)]);
-  if(!room)return gagal('Online butuh login Claude dan undangan ke halaman ini. Main satu layar tetap bisa.','online_mati');
-  try{const d=simpan('localStorage','jn-papan');rumahan=await room.join(k,kunci||!buat&&d&&d.kode===k&&d.kunci||null)}catch(e){return gagal('Gagal masuk room. Coba lagi sebentar.','gagal_masuk')}
+  if(!room)return gagal('Browser ini nggak bisa main online. Main satu layar tetap bisa.','online_mati');
+  try{const d=simpan('localStorage','jn-papan');rumahan=await room.join(k,kunci||!buat&&d&&d.kode===k&&d.kunci||null)}catch(e){return gagal('Gagal nyambung. Coba lagi, atau ganti jaringan (misalnya dari WiFi ke data).','gagal_masuk')}
   aku=rumahan.id;kunciku=rumahan.kunci;ik={};hilang=sengketa=diamSampai=pulangSampai=0;tertahan=!!saved;if(!saved)klaimku=null;
   mode='online';kode=k;lihat={[aku]:1};S=saved||null;if(saved)pulang(rumahan.tidur);
   if(buat){S=G.baru(aku,15);S.pl=[G.mk(aku,namaku,0,bidakku)]}
@@ -730,6 +745,8 @@ $('ronde2').onchange=()=>ubahLobi(n=>n.max=+$('ronde2').value);
 function lanjutkan(d){const s=utuhState(bersih(d&&d.S));if(!s)return false;aku=String(d.aku);simpan('sessionStorage','jn-id',aku);namaku=d.namaku||'';s.mv=[];s.tr=[];s.dk=[];if(d.mode==='online'){klaimku=d.kl&&typeof d.kl.dari==='string'?{dari:d.kl.dari}:null;masuk(d.kode,false,s,d.kunci)}else{mode='lokal';S=s;tampil();jadwal()}return true}
 function tawar(){const d=simpan('localStorage','jn-papan'),b=$('lagi');b.hidden=!d||!d.S||d.mode==='online'&&!d.kunci;if(b.hidden)return;b.textContent=d.mode==='online'?`Balik ke room ${rapiKode(d.kode)}`:'Lanjutin main terakhir';b.onclick=()=>{if(!lanjutkan(d)){simpan('localStorage','jn-papan',null);b.hidden=true}}}
 tawar();
+const undangan=new URLSearchParams(location.search).get('room');if(undangan&&/^[A-Za-z]{4}-?[A-Za-z]{4}$/.test(undangan))$('kodeIn').value=rapiKode(undangan.replace('-','').toUpperCase());
+$('salin').onclick=()=>{const t=$('tautan'),ok=()=>{$('salin').textContent='Link tersalin';setTimeout(()=>$('salin').textContent='Salin link undangan',2000)};navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,()=>t.select()):t.select()};
 // Main sekarang: langsung masuk lawan tiga bot Medium tanpa isi apa-apa dulu.
 const akuKe=s=>online()?s.pl.findIndex(p=>p.id===aku):s.pl.findIndex(p=>!p.b);
 Ajar.siap({giliranku,layar:$('layar'),aku:akuKe,bidak:i=>lencana(rupa(i)),state:()=>S&&!sibuk&&S.f!=='lobi'?S:null,kotaku:()=>G.milik(S,akuKe(S)).filter(t=>T[t].r).length,warna:()=>{const i=akuKe(S);return[REG[T[G.milik(S,i).find(t=>T[t].r)].r].c,WARNA[rupa(i)]]}});
@@ -739,9 +756,6 @@ $('sekarang').onclick=mainSekarang;
 if(/[?&]room=/.test(location.search)){$('sekarang').classList.remove('u');$('gabung').classList.add('u');$('sekarang').before($('lnama'),$('masukkode'),$('pesan'))}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-ajar]'))return;Ajar.ulang();$('lembar').hidden=true;S&&S.f!=='lobi'?Ajar.cek(S):S||mainSekarang()});
 const mauTampil=simpan('localStorage','jn-tampil');if(mauTampil==='3d'||!mauTampil&&!(navigator.deviceMemory<=2))mode3D();
-const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>S?{mode,kode,aku,namaku,S}:{});
-if(hot&&hot.ready)hot.ready(d=>{if(d&&d.S&&!S)lanjutkan(d)});
 }
 </script>
 </body>

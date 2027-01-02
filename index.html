@@ -611,9 +611,6 @@ $('sekarang').onclick=mainSekarang;
 if(/[?&]room=/.test(location.search)){$('sekarang').classList.remove('u');$('gabung').classList.add('u');$('sekarang').before($('lnama'),$('masukkode'),$('pesan'))}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-ajar]'))return;Ajar.ulang();$('lembar').hidden=true;S&&S.f!=='lobi'?Ajar.cek(S):S||mainSekarang()});
 const mauTampil=simpan('localStorage','jn-tampil');if(mauTampil==='3d'||!mauTampil&&!(navigator.deviceMemory<=2))mode3D();
-const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>S?{mode,kode,aku,namaku,S}:{});
-if(hot&&hot.ready)hot.ready(d=>{if(d&&d.S&&!S)lanjutkan(d)});
 }
 </script>
 </body>
