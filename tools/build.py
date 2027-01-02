@@ -25,9 +25,7 @@ def bangun():
     css='\n'.join(b.strip('\n') for b in re.findall(r'[ \t]*<style>\n?(.*?)</style>\n?',s,re.S))+'\n'
     s=re.sub(r'[ \t]*<style>\n?.*?</style>\n?','',s,flags=re.S)
     s=sub(s,'<script src="engine.js','<link rel="stylesheet" href="gaya.css?v=%s">\n<script src="engine.js'%sidik(css.encode()))
-    # 3. Buang baris komentar dan spasi di awal baris
-    s=re.sub(r'(?m)^[ \t]*//[^\n]*\n','',s);s=re.sub(r'(?m)^[ \t]+','',s)
-    # 4. Data garis pantai dipisah ke peta.js
+    # 3. Data garis pantai dipisah ke peta.js
     m=re.search(r'const GUGUS=(\[\[.*?\]\]\]\]),PULAU=',s,re.S)
     peta='// Garis pantai disederhanakan dari Natural Earth (domain publik).\n// Isi: gugus, geser bujur dan lintang di papan 3D, lalu [pembesaran, garis pantai].\nwindow.GUGUS='+m[1].replace('],["','],\n["')+';\n'
     s=s[:m.start()]+'const GUGUS=window.GUGUS,PULAU='+s[m.end():]
